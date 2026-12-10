@@ -22,4 +22,4 @@
 產品圖片位於 `images/` 資料夾。
 
 ---
-製作於 2026，可直接部署至任何靜態網站主機（GitHub Pages、Netlify 等）。
+製作於 2026，可直接部署至任何靜態網站主機（GitHub Pages、Netlify 等）。  
