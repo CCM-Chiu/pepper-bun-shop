@@ -215,7 +215,31 @@ function renderCustomers() {
 }
 function renderOrders() {
   const orders = JSON.parse(localStorage.getItem('orders') || '[]').sort((a,b)=>(b.created||'').localeCompare(a.created||''));
-  document.getElementById('ordersTable').innerHTML = orders.map(o => `<tr class="border-t"><td class="p-3">${o.created?new Date(o.created).toLocaleString():'-'}</td><td class="p-3">${o.name}</td><td class="p-3 font-bold">$${o.total}</td><td class="p-3">${o.status==='completed'?'完成':'待處理'}</td></tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
+  const PRODUCTS = getProducts();
+  document.getElementById('ordersTable').innerHTML = orders.map(o => {
+    const items = (o.items||[]).map(i => {
+      const p = PRODUCTS.find(x => x.id === i.id);
+      return (p ? p.name : (i.name||'')) + ' x ' + i.qty;
+    }).join(', ');
+    return `<tr class="border-t align-top">
+      <td class="p-3 text-sm">${o.created?new Date(o.created).toLocaleString():'-'}<br><span class="text-xs text-gray-500">${o.id}</span></td>
+      <td class="p-3 text-sm">${o.name}<br>${o.phone||''}<br>${o.email||''}<br>${o.address||''}</td>
+      <td class="p-3 text-sm">${items}<br><strong>$${o.total}</strong></td>
+      <td class="p-3 text-sm">
+        <div>${o.status==='completed'?'完成':'待處理'}</div>
+        <input type="date" id="ship-${o.id}" value="${o.shipTime||''}" class="border p-1 rounded text-xs mt-1">
+        <button onclick="setShipTime(${o.id})" class="bg-blue-600 text-white px-2 py-1 rounded text-xs mt-1">儲存出貨日</button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
+}
+function setShipTime(id) {
+  const val = document.getElementById('ship-'+id).value;
+  let orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const o = orders.find(x => x.id === id);
+  if (o) o.shipTime = val;
+  localStorage.setItem('orders', JSON.stringify(orders));
+  alert('預計出貨時間已更新，前台查詢會同步顯示');
 }
 function renderInventory() {
   const inv = getInventory();
