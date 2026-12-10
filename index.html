@@ -27,10 +27,14 @@ body { font-family: 'Noto Sans TC', sans-serif; }
         <p class="text-xs text-amber-200">訂購與管理系統</p>
       </div>
     </div>
-    <div class="flex items-center gap-4">
-      <a href="admin.html" class="text-sm hover:underline">後台管理</a>
+    <div class="flex items-center gap-3">
+      <span id="userInfo" class="text-sm hidden"></span>
+      <button id="loginBtn" onclick="openAuth('login')" class="bg-amber-700 px-3 py-1.5 rounded text-sm">登入</button>
+      <button id="registerBtn" onclick="openAuth('register')" class="bg-amber-600 px-3 py-1.5 rounded text-sm">註冊</button>
+      <a id="adminLink" href="admin.html" class="hidden bg-red-700 px-3 py-1.5 rounded text-sm">後台管理</a>
+      <button id="logoutBtn" onclick="logout()" class="hidden bg-gray-600 px-3 py-1.5 rounded text-sm">登出</button>
       <button onclick="toggleCart()" class="relative bg-amber-700 px-4 py-2 rounded-full">
-        🛒 購物車 <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+        🛒 <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
       </button>
     </div>
   </div>
@@ -39,6 +43,19 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <!-- Logo Modal -->
 <div id="logoModal" onclick="closeLogo()">
   <img src="images/logo.jpg" alt="Logo">
+</div>
+
+<!-- Auth Modal -->
+<div id="authModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
+    <h3 id="authTitle" class="text-2xl font-bold mb-4">會員登入</h3>
+    <input id="authUser" placeholder="帳號" class="w-full border p-3 mb-3 rounded">
+    <input id="authPass" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded">
+    <div class="flex gap-3">
+      <button onclick="closeAuth()" class="flex-1 border py-2 rounded">取消</button>
+      <button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">登入</button>
+    </div>
+  </div>
 </div>
 
 <!-- Promo DM at top -->
@@ -93,18 +110,90 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </div>
 
 <script>
+// === 會員系統 ===
+function getUsers() {
+  let users = JSON.parse(localStorage.getItem('users') || 'null');
+  if (!users) {
+    users = [{username:'admin', password:'admin123', role:'admin', name:'管理員'}];
+    localStorage.setItem('users', JSON.stringify(users));
+  }
+  return users;
+}
+function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
+function getCurrentUser() { return JSON.parse(localStorage.getItem('currentUser') || 'null'); }
+function setCurrentUser(u) { localStorage.setItem('currentUser', JSON.stringify(u)); }
+
+let authMode = 'login';
+function openAuth(mode) {
+  authMode = mode;
+  document.getElementById('authTitle').textContent = mode === 'login' ? '會員登入' : '會員註冊';
+  document.getElementById('authSubmit').textContent = mode === 'login' ? '登入' : '註冊';
+  document.getElementById('authModal').classList.remove('hidden');
+}
+function closeAuth() { document.getElementById('authModal').classList.add('hidden'); }
+
+function doAuth() {
+  const username = document.getElementById('authUser').value.trim();
+  const password = document.getElementById('authPass').value;
+  if (!username || !password) return alert('請填寫帳號與密碼');
+  const users = getUsers();
+  if (authMode === 'register') {
+    if (users.find(u => u.username === username)) return alert('帳號已存在');
+    users.push({username, password, role:'member', name:username});
+    saveUsers(users);
+    alert('註冊成功，請登入');
+    openAuth('login');
+    return;
+  }
+  const user = users.find(u => u.username === username && u.password === password);
+  if (!user) return alert('帳號或密碼錯誤');
+  setCurrentUser(user);
+  closeAuth();
+  updateAuthUI();
+}
+
+function logout() {
+  localStorage.removeItem('currentUser');
+  updateAuthUI();
+}
+
+function updateAuthUI() {
+  const user = getCurrentUser();
+  const loginBtn = document.getElementById('loginBtn');
+  const registerBtn = document.getElementById('registerBtn');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const adminLink = document.getElementById('adminLink');
+  const userInfo = document.getElementById('userInfo');
+  if (user) {
+    loginBtn.classList.add('hidden');
+    registerBtn.classList.add('hidden');
+    logoutBtn.classList.remove('hidden');
+    userInfo.classList.remove('hidden');
+    userInfo.textContent = user.name || user.username;
+    if (user.role === 'admin') adminLink.classList.remove('hidden');
+    else adminLink.classList.add('hidden');
+  } else {
+    loginBtn.classList.remove('hidden');
+    registerBtn.classList.remove('hidden');
+    logoutBtn.classList.add('hidden');
+    adminLink.classList.add('hidden');
+    userInfo.classList.add('hidden');
+  }
+}
+
+// === Logo ===
+function openLogo() { document.getElementById('logoModal').classList.add('show'); }
+function closeLogo() { document.getElementById('logoModal').classList.remove('show'); }
+
+// === 購物車 ===
 const PRODUCTS = [
   {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
   {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味', img:'images/pepper2.jpg'},
   {id:3, name:'爆漿芝士胡椒餅', price:60, desc:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
 ];
-
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 
-function openLogo() { document.getElementById('logoModal').classList.add('show'); }
-function closeLogo() { document.getElementById('logoModal').classList.remove('show'); }
-
-function init() { renderProducts(); updateCartUI(); }
+function init() { renderProducts(); updateCartUI(); updateAuthUI(); }
 
 function renderProducts() {
   document.getElementById('productList').innerHTML = PRODUCTS.map(p => `
@@ -124,8 +213,7 @@ function renderProducts() {
 
 function addToCart(id) {
   const item = cart.find(i => i.id === id);
-  if (item) item.qty++;
-  else cart.push({id, qty:1});
+  if (item) item.qty++; else cart.push({id, qty:1});
   saveCart(); updateCartUI();
 }
 
@@ -158,20 +246,16 @@ function changeQty(id, delta) {
   if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
   saveCart(); updateCartUI();
 }
-
 function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
-
 function toggleCart() {
   document.getElementById('cartSidebar').classList.toggle('translate-x-full');
   document.getElementById('overlay').classList.toggle('hidden');
 }
-
 function openCheckout() {
   if (!cart.length) return alert('購物車是空的');
   document.getElementById('checkoutModal').classList.remove('hidden');
 }
 function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
-
 function placeOrder() {
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
@@ -183,15 +267,13 @@ function placeOrder() {
     notes: document.getElementById('notes').value,
     items: cart.map(i => ({...i, price: PRODUCTS.find(p=>p.id===i.id).price})),
     total: cart.reduce((s,i)=>s+PRODUCTS.find(p=>p.id===i.id).price*i.qty,0),
-    status: 'pending',
-    created: new Date().toISOString()
+    status: 'pending', created: new Date().toISOString()
   };
   orders.push(order);
   localStorage.setItem('orders', JSON.stringify(orders));
   cart = []; saveCart(); updateCartUI(); closeCheckout();
   alert('訂單已送出！訂單編號: ' + order.id);
 }
-
 init();
 </script>
 </body>
