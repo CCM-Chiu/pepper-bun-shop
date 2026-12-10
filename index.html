@@ -30,6 +30,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <span id="userInfo" class="text-sm hidden"></span>
       <button id="loginBtn" onclick="openAuth('login')" class="bg-amber-700 px-3 py-1.5 rounded text-sm">登入</button>
       <button id="registerBtn" onclick="openAuth('register')" class="bg-amber-600 px-3 py-1.5 rounded text-sm">註冊</button>
+      <button id="changePwBtn" onclick="openChangePw()" class="hidden bg-blue-600 px-3 py-1.5 rounded text-sm">修改密碼</button>
       <a id="adminLink" href="admin.html" class="hidden bg-red-700 px-3 py-1.5 rounded text-sm">後台管理</a>
       <button id="logoutBtn" onclick="logout()" class="hidden bg-gray-600 px-3 py-1.5 rounded text-sm">登出</button>
       <button onclick="toggleCart()" class="relative bg-amber-700 px-4 py-2 rounded-full">
@@ -53,6 +54,20 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <div class="flex gap-3">
       <button onclick="closeAuth()" class="flex-1 border py-2 rounded">取消</button>
       <button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">登入</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="changePwModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
+    <h3 class="text-2xl font-bold mb-4">修改密碼</h3>
+    <input id="oldPass" type="password" placeholder="舊密碼" class="w-full border p-3 mb-3 rounded">
+    <input id="newPass" type="password" placeholder="新密碼" class="w-full border p-3 mb-3 rounded">
+    <input id="confirmPass" type="password" placeholder="確認新密碼" class="w-full border p-3 mb-4 rounded">
+    <div class="flex gap-3">
+      <button onclick="closeChangePw()" class="flex-1 border py-2 rounded">取消</button>
+      <button onclick="changePassword()" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold">確認修改</button>
     </div>
   </div>
 </div>
@@ -156,17 +171,45 @@ function logout() {
   updateAuthUI();
 }
 
+function openChangePw() { document.getElementById('changePwModal').classList.remove('hidden'); }
+function closeChangePw() { document.getElementById('changePwModal').classList.add('hidden'); }
+
+function changePassword() {
+  const oldPass = document.getElementById('oldPass').value;
+  const newPass = document.getElementById('newPass').value;
+  const confirmPass = document.getElementById('confirmPass').value;
+  if (!oldPass || !newPass || !confirmPass) return alert('請填寫所有欄位');
+  if (newPass !== confirmPass) return alert('新密碼與確認密碼不相符');
+  if (newPass.length < 4) return alert('新密碼至少 4 個字元');
+  const user = getCurrentUser();
+  if (!user) return alert('請先登入');
+  const users = getUsers();
+  const idx = users.findIndex(u => u.username === user.username);
+  if (idx === -1) return alert('找不到帳號');
+  if (users[idx].password !== oldPass) return alert('舊密碼錯誤');
+  users[idx].password = newPass;
+  saveUsers(users);
+  setCurrentUser(users[idx]);
+  closeChangePw();
+  document.getElementById('oldPass').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('confirmPass').value = '';
+  alert('密碼修改成功');
+}
+
 function updateAuthUI() {
   const user = getCurrentUser();
   const loginBtn = document.getElementById('loginBtn');
   const registerBtn = document.getElementById('registerBtn');
   const logoutBtn = document.getElementById('logoutBtn');
+  const changePwBtn = document.getElementById('changePwBtn');
   const adminLink = document.getElementById('adminLink');
   const userInfo = document.getElementById('userInfo');
   if (user) {
     loginBtn.classList.add('hidden');
     registerBtn.classList.add('hidden');
     logoutBtn.classList.remove('hidden');
+    changePwBtn.classList.remove('hidden');
     userInfo.classList.remove('hidden');
     userInfo.textContent = user.name || user.username;
     if (user.role === 'admin') adminLink.classList.remove('hidden');
@@ -175,6 +218,7 @@ function updateAuthUI() {
     loginBtn.classList.remove('hidden');
     registerBtn.classList.remove('hidden');
     logoutBtn.classList.add('hidden');
+    changePwBtn.classList.add('hidden');
     adminLink.classList.add('hidden');
     userInfo.classList.add('hidden');
   }
