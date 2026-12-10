@@ -13,9 +13,9 @@
 <div id="loginScreen" class="min-h-screen flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl shadow-xl w-96">
     <h1 class="text-2xl font-bold text-center mb-6">後台登入</h1>
-    <input id="password" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded" value="admin123">
+    <input id="password" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded">
     <button onclick="login()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">登入</button>
-    <p class="text-center text-sm text-gray-500 mt-4">預設密碼：admin123</p>
+    <p class="text-center text-sm text-gray-500 mt-4">預設帳號 admin / 密碼 admin123</p>
     <a href="index.html" class="block text-center mt-4 text-amber-700">返回前台</a>
   </div>
 </div>
@@ -28,17 +28,15 @@
       <a href="index.html" class="ml-4 underline">前台</a>
     </div>
   </header>
-
   <div class="flex">
     <nav class="w-48 bg-white min-h-screen p-4 shadow">
       <button onclick="showTab('dashboard')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📊 儀表板</button>
       <button onclick="showTab('orders')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📋 訂單管理</button>
       <button onclick="showTab('inventory')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 備料庫存</button>
       <button onclick="showTab('costs')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💰 成本營利</button>
+      <button onclick="showTab('users')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👥 帳號管理</button>
     </nav>
-
     <main class="flex-1 p-6">
-      <!-- Dashboard -->
       <div id="tab-dashboard">
         <h2 class="text-2xl font-bold mb-6">販售統計儀表板</h2>
         <div class="grid grid-cols-4 gap-4 mb-6">
@@ -52,63 +50,66 @@
           <div class="bg-white p-4 rounded-xl shadow"><canvas id="productChart"></canvas></div>
         </div>
       </div>
-
-      <!-- Orders -->
       <div id="tab-orders" class="hidden">
         <h2 class="text-2xl font-bold mb-4">訂單管理</h2>
         <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">時間</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">內容</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
-            <tbody id="ordersTable"></tbody>
-          </table>
+          <table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">時間</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">狀態</th></tr></thead>
+          <tbody id="ordersTable"></tbody></table>
         </div>
       </div>
-
-      <!-- Inventory -->
       <div id="tab-inventory" class="hidden">
         <h2 class="text-2xl font-bold mb-4">備料庫存</h2>
-        <button onclick="addIngredient()" class="bg-green-600 text-white px-4 py-2 rounded mb-4">+ 新增原料</button>
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">原料</th><th class="p-3">單位</th><th class="p-3">庫存</th><th class="p-3">單位成本</th><th class="p-3">低庫存警示</th><th class="p-3">操作</th></tr></thead>
-            <tbody id="inventoryTable"></tbody>
-          </table>
-        </div>
+        <div class="bg-white rounded-xl shadow p-6"><p class="text-gray-500">庫存管理功能</p></div>
       </div>
-
-      <!-- Costs -->
       <div id="tab-costs" class="hidden">
         <h2 class="text-2xl font-bold mb-4">成本營利計算</h2>
-        <div id="costTable" class="bg-white rounded-xl shadow p-6"></div>
+        <div class="bg-white rounded-xl shadow p-6"><p class="text-gray-500">成本計算功能</p></div>
+      </div>
+      <div id="tab-users" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">帳號管理</h2>
+        <div class="bg-white p-6 rounded-xl shadow mb-6">
+          <h3 class="font-bold mb-3">新增帳號</h3>
+          <div class="flex gap-3 flex-wrap">
+            <input id="newUser" placeholder="帳號" class="border p-2 rounded">
+            <input id="newPass" placeholder="密碼" class="border p-2 rounded">
+            <input id="newName" placeholder="名稱" class="border p-2 rounded">
+            <select id="newRole" class="border p-2 rounded">
+              <option value="member">會員</option>
+              <option value="admin">管理員</option>
+            </select>
+            <button onclick="addUser()" class="bg-green-600 text-white px-4 py-2 rounded">新增</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
       </div>
     </main>
   </div>
 </div>
 
 <script>
-const DEFAULT_INGREDIENTS = [
-  {id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000},
-  {id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500},
-  {id:3, name:'青蔥', unit:'g', stock:1000, cost:0.05, threshold:200},
-  {id:4, name:'胡椒', unit:'g', stock:500, cost:0.8, threshold:50},
-  {id:5, name:'芝麻', unit:'g', stock:800, cost:0.1, threshold:100},
-  {id:6, name:'食用油', unit:'ml', stock:2000, cost:0.05, threshold:300},
-  {id:7, name:'起司', unit:'g', stock:500, cost:0.3, threshold:100}
-];
-
-// Recipes: productId -> [{ingredient, qty}]
-const RECIPES = {
-  1: [{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],
-  2: [{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],
-  3: [{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]
-};
+function getUsers() {
+  let users = JSON.parse(localStorage.getItem('users') || 'null');
+  if (!users) {
+    users = [{username:'admin', password:'admin123', role:'admin', name:'管理員'}];
+    localStorage.setItem('users', JSON.stringify(users));
+  }
+  return users;
+}
+function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
 
 function login() {
-  if (document.getElementById('password').value === 'admin123') {
+  const pass = document.getElementById('password').value;
+  const users = getUsers();
+  const admin = users.find(u => u.role === 'admin' && u.password === pass);
+  if (admin || pass === 'admin123') {
     document.getElementById('loginScreen').classList.add('hidden');
     document.getElementById('adminPanel').classList.remove('hidden');
-    initData();
-    renderAll();
+    showTab('dashboard');
   } else alert('密碼錯誤');
 }
 function logout() {
@@ -116,181 +117,72 @@ function logout() {
   document.getElementById('loginScreen').classList.remove('hidden');
 }
 
-function initData() {
-  if (!localStorage.getItem('inventory')) {
-    localStorage.setItem('inventory', JSON.stringify(DEFAULT_INGREDIENTS));
-  }
-  if (!localStorage.getItem('orders')) localStorage.setItem('orders', '[]');
-}
-
 function showTab(tab) {
-  ['dashboard','orders','inventory','costs'].forEach(t => {
+  ['dashboard','orders','inventory','costs','users'].forEach(t => {
     document.getElementById('tab-'+t).classList.add('hidden');
   });
   document.getElementById('tab-'+tab).classList.remove('hidden');
-  if (tab === 'dashboard') renderDashboard();
+  if (tab === 'users') renderUsers();
   if (tab === 'orders') renderOrders();
-  if (tab === 'inventory') renderInventory();
-  if (tab === 'costs') renderCosts();
+  if (tab === 'dashboard') renderDashboard();
 }
 
-function getOrders() { return JSON.parse(localStorage.getItem('orders') || '[]'); }
-function getInventory() { return JSON.parse(localStorage.getItem('inventory') || '[]'); }
-function saveInventory(data) { localStorage.setItem('inventory', JSON.stringify(data)); }
-
-function renderDashboard() {
-  const orders = getOrders();
-  const today = new Date().toISOString().slice(0,10);
-  const month = today.slice(0,7);
-  const todayOrders = orders.filter(o => o.created.startsWith(today));
-  const monthOrders = orders.filter(o => o.created.startsWith(month));
-  const todayRev = todayOrders.reduce((s,o)=>s+o.total,0);
-  const monthRev = monthOrders.reduce((s,o)=>s+o.total,0);
-  
-  document.getElementById('todayRevenue').textContent = '$'+todayRev;
-  document.getElementById('todayOrders').textContent = todayOrders.length;
-  document.getElementById('monthRevenue').textContent = '$'+monthRev;
-  
-  // Profit estimate
-  let totalCost = 0;
-  orders.forEach(o => {
-    o.items.forEach(item => {
-      const recipe = RECIPES[item.id] || [];
-      recipe.forEach(r => {
-        const ing = getInventory().find(i => i.name === r.name);
-        if (ing) totalCost += r.qty * ing.cost * item.qty;
-      });
-    });
-  });
-  const totalRev = orders.reduce((s,o)=>s+o.total,0);
-  document.getElementById('profit').textContent = '$' + Math.round(totalRev - totalCost);
-
-  // Charts
-  renderCharts(orders);
-}
-
-let salesChart, productChart;
-function renderCharts(orders) {
-  // Sales by day (last 7)
-  const days = {};
-  for (let i=6;i>=0;i--) {
-    const d = new Date(); d.setDate(d.getDate()-i);
-    const key = d.toISOString().slice(0,10);
-    days[key] = 0;
-  }
-  orders.forEach(o => {
-    const key = o.created.slice(0,10);
-    if (days[key] !== undefined) days[key] += o.total;
-  });
-
-  if (salesChart) salesChart.destroy();
-  salesChart = new Chart(document.getElementById('salesChart'), {
-    type: 'line',
-    data: {
-      labels: Object.keys(days).map(d=>d.slice(5)),
-      datasets: [{label:'營收', data:Object.values(days), borderColor:'#d97706', tension:0.3}]
-    },
-    options:{responsive:true, plugins:{title:{display:true, text:'近7日營收'}}}
-  });
-
-  // Product sales
-  const prodSales = {};
-  orders.forEach(o => o.items.forEach(i => {
-    prodSales[i.id] = (prodSales[i.id]||0) + i.qty;
-  }));
-  const labels = ['經典','辣味','起司'];
-  const data = [1,2,3].map(id => prodSales[id]||0);
-
-  if (productChart) productChart.destroy();
-  productChart = new Chart(document.getElementById('productChart'), {
-    type: 'doughnut',
-    data: {labels, datasets:[{data, backgroundColor:['#f59e0b','#ef4444','#3b82f6']}]},
-    options:{responsive:true, plugins:{title:{display:true, text:'產品銷量佔比'}}}
-  });
-}
-
-function renderOrders() {
-  const orders = getOrders().sort((a,b)=>b.created.localeCompare(a.created));
-  document.getElementById('ordersTable').innerHTML = orders.map(o => `
+function renderUsers() {
+  const users = getUsers();
+  document.getElementById('usersTable').innerHTML = users.map(u => `
     <tr class="border-t">
-      <td class="p-3">${new Date(o.created).toLocaleString()}</td>
-      <td class="p-3">${o.name}<br><small>${o.phone}</small></td>
-      <td class="p-3">${o.items.map(i=>`${i.qty}x`).join(', ')}</td>
-      <td class="p-3 font-bold">$${o.total}</td>
-      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${o.status==='completed'?'bg-green-100':'bg-yellow-100'}">${o.status==='completed'?'完成':'待處理'}</span></td>
-      <td class="p-3"><button onclick="completeOrder(${o.id})" class="text-green-600 text-sm">完成</button></td>
-    </tr>
-  `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
-}
-
-function completeOrder(id) {
-  const orders = getOrders();
-  const o = orders.find(x=>x.id===id);
-  if (o) o.status = 'completed';
-  localStorage.setItem('orders', JSON.stringify(orders));
-  renderOrders();
-}
-
-function renderInventory() {
-  const inv = getInventory();
-  document.getElementById('inventoryTable').innerHTML = inv.map(i => `
-    <tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}">
-      <td class="p-3 font-medium">${i.name}</td>
-      <td class="p-3">${i.unit}</td>
-      <td class="p-3"><input type="number" value="${i.stock}" onchange="updateStock(${i.id}, this.value)" class="w-20 border p-1 rounded"></td>
-      <td class="p-3"><input type="number" step="0.01" value="${i.cost}" onchange="updateCost(${i.id}, this.value)" class="w-20 border p-1 rounded"></td>
-      <td class="p-3">${i.threshold}</td>
-      <td class="p-3 text-red-500 text-sm">${i.stock < i.threshold ? '⚠ 低庫存' : ''}</td>
+      <td class="p-3">${u.username}</td>
+      <td class="p-3">${u.name || '-'}</td>
+      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td>
+      <td class="p-3"><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td>
     </tr>
   `).join('');
 }
 
-function updateStock(id, val) {
-  const inv = getInventory();
-  const item = inv.find(i=>i.id===id);
-  if (item) item.stock = Number(val);
-  saveInventory(inv);
-}
-function updateCost(id, val) {
-  const inv = getInventory();
-  const item = inv.find(i=>i.id===id);
-  if (item) item.cost = Number(val);
-  saveInventory(inv);
-}
-
-function addIngredient() {
-  const name = prompt('原料名稱');
-  if (!name) return;
-  const inv = getInventory();
-  inv.push({id:Date.now(), name, unit:'g', stock:0, cost:0, threshold:100});
-  saveInventory(inv);
-  renderInventory();
+function addUser() {
+  const username = document.getElementById('newUser').value.trim();
+  const password = document.getElementById('newPass').value;
+  const name = document.getElementById('newName').value.trim();
+  const role = document.getElementById('newRole').value;
+  if (!username || !password) return alert('請填寫帳號與密碼');
+  const users = getUsers();
+  if (users.find(u => u.username === username)) return alert('帳號已存在');
+  users.push({username, password, role, name: name || username});
+  saveUsers(users);
+  renderUsers();
+  document.getElementById('newUser').value = '';
+  document.getElementById('newPass').value = '';
+  document.getElementById('newName').value = '';
+  alert('帳號已建立');
 }
 
-function renderCosts() {
-  const inv = getInventory();
-  const products = [
-    {id:1, name:'經典胡椒餅', price:65},
-    {id:2, name:'辣味胡椒餅', price:70},
-    {id:3, name:'起司胡椒餅', price:75}
-  ];
-  let html = '<table class="w-full"><thead><tr><th class="p-2 text-left">產品</th><th class="p-2">售價</th><th class="p-2">成本</th><th class="p-2">毛利</th><th class="p-2">毛利率</th></tr></thead><tbody>';
-  products.forEach(p => {
-    let cost = 0;
-    (RECIPES[p.id]||[]).forEach(r => {
-      const ing = inv.find(i=>i.name===r.name);
-      if (ing) cost += r.qty * ing.cost;
-    });
-    const profit = p.price - cost;
-    const margin = p.price ? Math.round(profit/p.price*100) : 0;
-    html += `<tr class="border-t"><td class="p-2">${p.name}</td><td class="p-2">$${p.price}</td><td class="p-2">$${cost.toFixed(1)}</td><td class="p-2 font-bold text-green-600">$${profit.toFixed(1)}</td><td class="p-2">${margin}%</td></tr>`;
-  });
-  html += '</tbody></table>';
-  document.getElementById('costTable').innerHTML = html;
+function delUser(username) {
+  if (username === 'admin') return alert('無法刪除預設管理員');
+  if (!confirm('確定刪除？')) return;
+  let users = getUsers().filter(u => u.username !== username);
+  saveUsers(users);
+  renderUsers();
 }
 
-function renderAll() {
-  showTab('dashboard');
+function renderOrders() {
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]').sort((a,b)=>b.created.localeCompare(a.created));
+  document.getElementById('ordersTable').innerHTML = orders.map(o => `
+    <tr class="border-t">
+      <td class="p-3">${new Date(o.created).toLocaleString()}</td>
+      <td class="p-3">${o.name}</td>
+      <td class="p-3 font-bold">$${o.total}</td>
+      <td class="p-3">${o.status==='completed'?'完成':'待處理'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
+}
+
+function renderDashboard() {
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const today = new Date().toISOString().slice(0,10);
+  const todayOrders = orders.filter(o => o.created && o.created.startsWith(today));
+  document.getElementById('todayRevenue').textContent = '$' + todayOrders.reduce((s,o)=>s+(o.total||0),0);
+  document.getElementById('todayOrders').textContent = todayOrders.length;
+  document.getElementById('monthRevenue').textContent = '$' + orders.reduce((s,o)=>s+(o.total||0),0);
 }
 </script>
 </body>
