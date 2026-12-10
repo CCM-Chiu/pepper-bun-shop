@@ -99,7 +99,11 @@ function getProducts() {
 function saveProducts(p) { localStorage.setItem('products', JSON.stringify(p)); }
 function getUsers() {
   let users = JSON.parse(localStorage.getItem('users') || 'null');
-  if (!users) { users = [{username:'admin', password:'admin123', role:'admin', name:'管理員'}]; localStorage.setItem('users', JSON.stringify(users)); }
+  if (!users || !Array.isArray(users)) users = [];
+  if (!users.find(u => u.username === 'admin')) {
+    users.push({username:'admin', password:'admin123', role:'admin', name:'管理員'});
+    localStorage.setItem('users', JSON.stringify(users));
+  }
   return users;
 }
 function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
