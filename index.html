@@ -26,7 +26,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <span id="userInfo" class="text-sm hidden"></span>
       <button id="loginBtn" onclick="openAuth('login')" class="bg-amber-700 px-3 py-1.5 rounded text-sm">登入</button>
       <button id="registerBtn" onclick="openAuth('register')" class="bg-amber-600 px-3 py-1.5 rounded text-sm">註冊</button>
-      <button onclick="openOrderLookup()" class="bg-green-700 px-3 py-1.5 rounded text-sm">查詢訂單</button>
+      <button id="lookupBtn" onclick="openOrderLookup()" class="hidden bg-green-700 px-3 py-1.5 rounded text-sm">查詢訂單</button>
       <button id="changePwBtn" onclick="openChangePw()" class="hidden bg-blue-600 px-3 py-1.5 rounded text-sm">修改密碼</button>
       <a id="adminLink" href="admin.html" class="hidden bg-red-700 px-3 py-1.5 rounded text-sm">後台管理</a>
       <button id="logoutBtn" onclick="logout()" class="hidden bg-gray-600 px-3 py-1.5 rounded text-sm">登出</button>
@@ -157,11 +157,13 @@ function updateAuthUI() {
   const registerBtn = document.getElementById('registerBtn');
   const logoutBtn = document.getElementById('logoutBtn');
   const changePwBtn = document.getElementById('changePwBtn');
+  const lookupBtn = document.getElementById('lookupBtn');
   const adminLink = document.getElementById('adminLink');
   const userInfo = document.getElementById('userInfo');
   if (user) {
     loginBtn.classList.add('hidden'); registerBtn.classList.add('hidden');
     logoutBtn.classList.remove('hidden'); changePwBtn.classList.remove('hidden');
+    lookupBtn.classList.remove('hidden');
     userInfo.classList.remove('hidden');
     userInfo.textContent = user.name || user.username;
     if (user.role === 'admin') adminLink.classList.remove('hidden');
@@ -169,6 +171,7 @@ function updateAuthUI() {
   } else {
     loginBtn.classList.remove('hidden'); registerBtn.classList.remove('hidden');
     logoutBtn.classList.add('hidden'); changePwBtn.classList.add('hidden');
+    lookupBtn.classList.add('hidden');
     adminLink.classList.add('hidden'); userInfo.classList.add('hidden');
   }
 }
