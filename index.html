@@ -10,9 +10,9 @@
 body { font-family: 'Noto Sans TC', sans-serif; }
 .hero-bg { background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('images/pepper2.jpg') center/cover; }
 .product-card:hover { transform: translateY(-5px); transition: 0.3s; }
-#logoModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 999; align-items: center; justify-content: center; }
-#logoModal.show { display: flex; }
-#logoModal img { max-width: 90vw; max-height: 90vh; border-radius: 50%; }
+#imgModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; align-items: center; justify-content: center; }
+#imgModal.show { display: flex; }
+#imgModal img { max-width: 95vw; max-height: 95vh; border-radius: 8px; }
 </style>
 </head>
 <body class="bg-amber-50">
@@ -21,7 +21,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <header class="bg-amber-900 text-white sticky top-0 z-50 shadow-lg">
   <div class="container mx-auto px-4 py-3 flex justify-between items-center">
     <div class="flex items-center gap-3">
-      <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openLogo()">
+      <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
       <div>
         <h1 class="text-xl font-black">越來越胡椒餅</h1>
         <p class="text-xs text-amber-200">訂購與管理系統</p>
@@ -41,8 +41,8 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </header>
 
 <!-- Logo Modal -->
-<div id="logoModal" onclick="closeLogo()">
-  <img src="images/logo.jpg" alt="Logo">
+<div id="imgModal" onclick="closeImg()">
+  <img id="imgModalSrc" src="" alt="">
 </div>
 
 <!-- Auth Modal -->
@@ -61,7 +61,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <!-- Promo DM at top -->
 <section class="container mx-auto px-4 py-6">
   <div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto">
-    <img src="images/promo.jpg" class="w-full object-contain" alt="促銷DM">
+    <img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)">
   </div>
 </section>
 
@@ -182,8 +182,11 @@ function updateAuthUI() {
 }
 
 // === Logo ===
-function openLogo() { document.getElementById('logoModal').classList.add('show'); }
-function closeLogo() { document.getElementById('logoModal').classList.remove('show'); }
+function openImg(src) {
+  document.getElementById('imgModalSrc').src = src;
+  document.getElementById('imgModal').classList.add('show');
+}
+function closeImg() { document.getElementById('imgModal').classList.remove('show'); }
 
 // === 購物車 ===
 const PRODUCTS = [
@@ -198,7 +201,7 @@ function init() { renderProducts(); updateCartUI(); updateAuthUI(); }
 function renderProducts() {
   document.getElementById('productList').innerHTML = PRODUCTS.map(p => `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
-      <img src="${p.img}" class="w-full h-48 object-cover">
+      <img src="${p.img}" class="w-full h-48 object-cover cursor-pointer" onclick="openImg('${p.img}')">
       <div class="p-6">
         <h3 class="text-xl font-bold">${p.name}</h3>
         <p class="text-gray-600 text-sm mt-1">${p.desc}</p>
