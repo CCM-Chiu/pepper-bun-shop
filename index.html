@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>香酥胡椒餅 | 現烤訂購</title>
+<title>艋舺林董 | 台灣手工胡椒餅</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -15,8 +15,14 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <body class="bg-amber-50">
 <!-- Header -->
 <header class="bg-amber-900 text-white sticky top-0 z-50 shadow-lg">
-  <div class="container mx-auto px-4 py-4 flex justify-between items-center">
-    <h1 class="text-2xl font-black">🔥 香酥胡椒餅</h1>
+  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover">
+      <div>
+        <h1 class="text-xl font-black">艋舺林董</h1>
+        <p class="text-xs text-amber-200">台灣手工胡椒餅</p>
+      </div>
+    </div>
     <div class="flex items-center gap-4">
       <a href="admin.html" class="text-sm hover:underline">後台管理</a>
       <button onclick="toggleCart()" class="relative bg-amber-700 px-4 py-2 rounded-full">
@@ -72,9 +78,9 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 
 <script>
 const PRODUCTS = [
-  {id:1, name:'經典胡椒餅', price:65, desc:'傳統豬肉蔥餡，胡椒香濃，外皮酥脆', img:'images/pepper1.jpg'},
-  {id:2, name:'辣味胡椒餅', price:70, desc:'微辣升級，愛吃辣的必選', img:'images/pepper2.jpg'},
-  {id:3, name:'起司胡椒餅', price:75, desc:'牽絲起司＋胡椒肉餡，創新美味', img:'images/pepper3.jpg'}
+  {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃，外皮酥脆', img:'images/pepper1.jpg'},
+  {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味，適合喜歡清淡的朋友', img:'images/pepper2.jpg'},
+  {id:3, name:'爆漿芝士胡椒餅', price:60, desc:'牽絲起司＋胡椒肉餡，創新美味', img:'images/pepper3.jpg'}
 ];
 
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
@@ -178,7 +184,6 @@ function placeOrder() {
   orders.push(order);
   localStorage.setItem('orders', JSON.stringify(orders));
   
-  // Deduct inventory (simple)
   deductInventory(order.items);
 
   cart = [];
@@ -191,7 +196,6 @@ function placeOrder() {
 function deductInventory(items) {
   let inv = JSON.parse(localStorage.getItem('inventory') || 'null');
   if (!inv) {
-    // Initialize if not exists
     inv = [
       {id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000},
       {id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500},
