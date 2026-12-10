@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>越來越胡椒餅 訂購與管理系統</title>
+<title>越來越胡椒餅</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -24,7 +24,6 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
       <div>
         <h1 class="text-xl font-black">越來越胡椒餅</h1>
-        <p class="text-xs text-amber-200">訂購與管理系統</p>
       </div>
     </div>
     <div class="flex items-center gap-3">
@@ -40,7 +39,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   </div>
 </header>
 
-<!-- Logo Modal -->
+<!-- Image Modal -->
 <div id="imgModal" onclick="closeImg()">
   <img id="imgModalSrc" src="" alt="">
 </div>
@@ -111,7 +110,6 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </div>
 
 <script>
-// === 會員系統 ===
 function getUsers() {
   let users = JSON.parse(localStorage.getItem('users') || 'null');
   if (!users) {
@@ -182,14 +180,12 @@ function updateAuthUI() {
   }
 }
 
-// === Logo ===
 function openImg(src) {
   document.getElementById('imgModalSrc').src = src;
   document.getElementById('imgModal').classList.add('show');
 }
 function closeImg() { document.getElementById('imgModal').classList.remove('show'); }
 
-// === 購物車 ===
 const PRODUCTS = [
   {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
   {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味', img:'images/pepper2.jpg'},
