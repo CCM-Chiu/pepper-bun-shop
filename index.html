@@ -16,15 +16,11 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </style>
 </head>
 <body class="bg-amber-50">
-
-<!-- Header -->
 <header class="bg-amber-900 text-white sticky top-0 z-50 shadow-lg">
   <div class="container mx-auto px-4 py-3 flex justify-between items-center">
     <div class="flex items-center gap-3">
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
-      <div>
-        <h1 class="text-xl font-black">越來越胡椒餅</h1>
-      </div>
+      <div><h1 class="text-xl font-black">越來越胡椒餅</h1></div>
     </div>
     <div class="flex items-center gap-3">
       <span id="userInfo" class="text-sm hidden"></span>
@@ -33,83 +29,37 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <button id="changePwBtn" onclick="openChangePw()" class="hidden bg-blue-600 px-3 py-1.5 rounded text-sm">修改密碼</button>
       <a id="adminLink" href="admin.html" class="hidden bg-red-700 px-3 py-1.5 rounded text-sm">後台管理</a>
       <button id="logoutBtn" onclick="logout()" class="hidden bg-gray-600 px-3 py-1.5 rounded text-sm">登出</button>
-      <button onclick="toggleCart()" class="relative bg-amber-700 px-4 py-2 rounded-full">
-        🛒 <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
-      </button>
+      <button onclick="toggleCart()" class="relative bg-amber-700 px-4 py-2 rounded-full">🛒 <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span></button>
     </div>
   </div>
 </header>
-
-<!-- Image Modal -->
-<div id="imgModal" onclick="closeImg()">
-  <img id="imgModalSrc" src="" alt="">
-</div>
-
-<!-- Auth Modal -->
+<div id="imgModal" onclick="closeImg()"><img id="imgModalSrc" src="" alt=""></div>
 <div id="authModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
     <h3 id="authTitle" class="text-2xl font-bold mb-4">會員登入</h3>
     <input id="authUser" placeholder="帳號" class="w-full border p-3 mb-3 rounded">
     <input id="authPass" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded">
-    <div class="flex gap-3">
-      <button onclick="closeAuth()" class="flex-1 border py-2 rounded">取消</button>
-      <button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">登入</button>
-    </div>
+    <div class="flex gap-3"><button onclick="closeAuth()" class="flex-1 border py-2 rounded">取消</button><button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">登入</button></div>
   </div>
 </div>
-
-<!-- Change Password Modal -->
 <div id="changePwModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
     <h3 class="text-2xl font-bold mb-4">修改密碼</h3>
     <input id="oldPass" type="password" placeholder="舊密碼" class="w-full border p-3 mb-3 rounded">
     <input id="newPass" type="password" placeholder="新密碼" class="w-full border p-3 mb-3 rounded">
     <input id="confirmPass" type="password" placeholder="確認新密碼" class="w-full border p-3 mb-4 rounded">
-    <div class="flex gap-3">
-      <button onclick="closeChangePw()" class="flex-1 border py-2 rounded">取消</button>
-      <button onclick="changePassword()" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold">確認修改</button>
-    </div>
+    <div class="flex gap-3"><button onclick="closeChangePw()" class="flex-1 border py-2 rounded">取消</button><button onclick="changePassword()" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold">確認修改</button></div>
   </div>
 </div>
-
-<!-- Promo DM at top -->
-<section class="container mx-auto px-4 py-6">
-  <div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto">
-    <img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)">
-  </div>
-</section>
-
-<!-- Hero -->
-<section class="hero-bg text-white py-16 text-center">
-  <div class="container mx-auto">
-    <h2 class="text-4xl font-black mb-2">越來越胡椒餅</h2>
-    <p class="text-xl mb-4">純手工製作，美味一口接一口</p>
-    <p class="text-lg mb-6">每週一、三、五新鮮開爐製作</p>
-    <a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold">立即訂購</a>
-  </div>
-</section>
-
-<!-- Menu -->
-<section id="menu" class="container mx-auto px-4 py-12">
-  <h2 class="text-4xl font-black text-center text-amber-900 mb-10">菜單 Menu</h2>
-  <div id="productList" class="grid md:grid-cols-3 gap-8"></div>
-</section>
-
-<!-- Cart Sidebar -->
+<section class="container mx-auto px-4 py-6"><div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto"><img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)"></div></section>
+<section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2">越來越胡椒餅</h2><p class="text-xl mb-4">純手工製作，美味一口接一口</p><p class="text-lg mb-6">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold">立即訂購</a></div></section>
+<section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
 <div id="cartSidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform z-50 p-6 overflow-y-auto">
-  <div class="flex justify-between items-center mb-6">
-    <h3 class="text-2xl font-bold">購物車</h3>
-    <button onclick="toggleCart()" class="text-2xl">&times;</button>
-  </div>
+  <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-bold">購物車</h3><button onclick="toggleCart()" class="text-2xl">&times;</button></div>
   <div id="cartItems"></div>
-  <div class="mt-6 border-t pt-4">
-    <p class="text-xl font-bold">總計: $<span id="cartTotal">0</span></p>
-    <button onclick="openCheckout()" class="w-full bg-amber-600 text-white py-3 rounded-lg mt-4 font-bold hover:bg-amber-700">結帳</button>
-  </div>
+  <div class="mt-6 border-t pt-4"><p class="text-xl font-bold">總計: $<span id="cartTotal">0</span></p><button onclick="openCheckout()" class="w-full bg-amber-600 text-white py-3 rounded-lg mt-4 font-bold hover:bg-amber-700">結帳</button></div>
 </div>
 <div id="overlay" class="fixed inset-0 bg-black/50 hidden z-40" onclick="toggleCart()"></div>
-
-<!-- Checkout Modal -->
 <div id="checkoutModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
     <h3 class="text-2xl font-bold mb-4">填寫訂購資料</h3>
@@ -118,26 +68,30 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <input id="custAddress" placeholder="地址" class="w-full border p-3 mb-3 rounded">
     <input id="pickupTime" type="datetime-local" class="w-full border p-3 mb-3 rounded">
     <textarea id="notes" placeholder="備註（可選）" class="w-full border p-3 mb-4 rounded"></textarea>
-    <div class="flex gap-3">
-      <button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button>
-      <button onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button>
-    </div>
+    <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button></div>
   </div>
 </div>
-
 <script>
+function getProducts() {
+  let p = JSON.parse(localStorage.getItem('products') || 'null');
+  if (!p) {
+    p = [
+      {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
+      {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味', img:'images/pepper2.jpg'},
+      {id:3, name:'爆漿芝士胡椒餅', price:60, desc:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
+    ];
+    localStorage.setItem('products', JSON.stringify(p));
+  }
+  return p;
+}
 function getUsers() {
   let users = JSON.parse(localStorage.getItem('users') || 'null');
-  if (!users) {
-    users = [{username:'admin', password:'admin123', role:'admin', name:'管理員'}];
-    localStorage.setItem('users', JSON.stringify(users));
-  }
+  if (!users) { users = [{username:'admin', password:'admin123', role:'admin', name:'管理員'}]; localStorage.setItem('users', JSON.stringify(users)); }
   return users;
 }
 function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
 function getCurrentUser() { return JSON.parse(localStorage.getItem('currentUser') || 'null'); }
 function setCurrentUser(u) { localStorage.setItem('currentUser', JSON.stringify(u)); }
-
 let authMode = 'login';
 function openAuth(mode) {
   authMode = mode;
@@ -146,7 +100,6 @@ function openAuth(mode) {
   document.getElementById('authModal').classList.remove('hidden');
 }
 function closeAuth() { document.getElementById('authModal').classList.add('hidden'); }
-
 function doAuth() {
   const username = document.getElementById('authUser').value.trim();
   const password = document.getElementById('authPass').value;
@@ -166,15 +119,9 @@ function doAuth() {
   closeAuth();
   updateAuthUI();
 }
-
-function logout() {
-  localStorage.removeItem('currentUser');
-  updateAuthUI();
-}
-
+function logout() { localStorage.removeItem('currentUser'); updateAuthUI(); }
 function openChangePw() { document.getElementById('changePwModal').classList.remove('hidden'); }
 function closeChangePw() { document.getElementById('changePwModal').classList.add('hidden'); }
-
 function changePassword() {
   const oldPass = document.getElementById('oldPass').value;
   const newPass = document.getElementById('newPass').value;
@@ -197,7 +144,6 @@ function changePassword() {
   document.getElementById('confirmPass').value = '';
   alert('密碼修改成功');
 }
-
 function updateAuthUI() {
   const user = getCurrentUser();
   const loginBtn = document.getElementById('loginBtn');
@@ -207,40 +153,25 @@ function updateAuthUI() {
   const adminLink = document.getElementById('adminLink');
   const userInfo = document.getElementById('userInfo');
   if (user) {
-    loginBtn.classList.add('hidden');
-    registerBtn.classList.add('hidden');
-    logoutBtn.classList.remove('hidden');
-    changePwBtn.classList.remove('hidden');
+    loginBtn.classList.add('hidden'); registerBtn.classList.add('hidden');
+    logoutBtn.classList.remove('hidden'); changePwBtn.classList.remove('hidden');
     userInfo.classList.remove('hidden');
     userInfo.textContent = user.name || user.username;
     if (user.role === 'admin') adminLink.classList.remove('hidden');
     else adminLink.classList.add('hidden');
   } else {
-    loginBtn.classList.remove('hidden');
-    registerBtn.classList.remove('hidden');
-    logoutBtn.classList.add('hidden');
-    changePwBtn.classList.add('hidden');
-    adminLink.classList.add('hidden');
-    userInfo.classList.add('hidden');
+    loginBtn.classList.remove('hidden'); registerBtn.classList.remove('hidden');
+    logoutBtn.classList.add('hidden'); changePwBtn.classList.add('hidden');
+    adminLink.classList.add('hidden'); userInfo.classList.add('hidden');
   }
 }
-
-function openImg(src) {
-  document.getElementById('imgModalSrc').src = src;
-  document.getElementById('imgModal').classList.add('show');
-}
+function openImg(src) { document.getElementById('imgModalSrc').src = src; document.getElementById('imgModal').classList.add('show'); }
 function closeImg() { document.getElementById('imgModal').classList.remove('show'); }
-
-const PRODUCTS = [
-  {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
-  {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味', img:'images/pepper2.jpg'},
-  {id:3, name:'爆漿芝士胡椒餅', price:60, desc:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
-];
+let PRODUCTS = getProducts();
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-
-function init() { renderProducts(); updateCartUI(); updateAuthUI(); }
-
+function init() { PRODUCTS = getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
 function renderProducts() {
+  PRODUCTS = getProducts();
   document.getElementById('productList').innerHTML = PRODUCTS.map(p => `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
       <img src="${p.img}" class="w-full h-48 object-cover cursor-pointer" onclick="openImg('${p.img}')">
@@ -255,35 +186,22 @@ function renderProducts() {
     </div>
   `).join('');
 }
-
 function addToCart(id) {
   const item = cart.find(i => i.id === id);
   if (item) item.qty++; else cart.push({id, qty:1});
   saveCart(); updateCartUI();
 }
-
 function updateCartUI() {
+  PRODUCTS = getProducts();
   document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
   const itemsDiv = document.getElementById('cartItems');
-  if (!cart.length) {
-    itemsDiv.innerHTML = '<p class="text-gray-500">購物車是空的</p>';
-    document.getElementById('cartTotal').textContent = 0;
-    return;
-  }
+  if (!cart.length) { itemsDiv.innerHTML = '<p class="text-gray-500">購物車是空的</p>'; document.getElementById('cartTotal').textContent = 0; return; }
   itemsDiv.innerHTML = cart.map(item => {
     const p = PRODUCTS.find(x => x.id === item.id);
-    return `<div class="flex justify-between items-center mb-3">
-      <div><p class="font-medium">${p.name}</p><p class="text-sm text-gray-500">$${p.price} x ${item.qty}</p></div>
-      <div>
-        <button onclick="changeQty(${item.id}, -1)" class="px-2">-</button>
-        <span>${item.qty}</span>
-        <button onclick="changeQty(${item.id}, 1)" class="px-2">+</button>
-      </div>
-    </div>`;
+    return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${p.name}</p><p class="text-sm text-gray-500">$${p.price} x ${item.qty}</p></div><div><button onclick="changeQty(${item.id}, -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty(${item.id}, 1)" class="px-2">+</button></div></div>`;
   }).join('');
   document.getElementById('cartTotal').textContent = cart.reduce((s,i)=>s+PRODUCTS.find(p=>p.id===i.id).price*i.qty,0);
 }
-
 function changeQty(id, delta) {
   const item = cart.find(i => i.id === id);
   if (!item) return;
@@ -292,14 +210,8 @@ function changeQty(id, delta) {
   saveCart(); updateCartUI();
 }
 function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
-function toggleCart() {
-  document.getElementById('cartSidebar').classList.toggle('translate-x-full');
-  document.getElementById('overlay').classList.toggle('hidden');
-}
-function openCheckout() {
-  if (!cart.length) return alert('購物車是空的');
-  document.getElementById('checkoutModal').classList.remove('hidden');
-}
+function toggleCart() { document.getElementById('cartSidebar').classList.toggle('translate-x-full'); document.getElementById('overlay').classList.toggle('hidden'); }
+function openCheckout() { if (!cart.length) return alert('購物車是空的'); document.getElementById('checkoutModal').classList.remove('hidden'); }
 function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
 function placeOrder() {
   const name = document.getElementById('custName').value.trim();
@@ -307,6 +219,7 @@ function placeOrder() {
   const address = document.getElementById('custAddress').value.trim();
   if (!name || !phone) return alert('請填寫姓名與電話');
   if (!address) return alert('請填寫地址');
+  PRODUCTS = getProducts();
   const orders = JSON.parse(localStorage.getItem('orders') || '[]');
   const order = {
     id: Date.now(), name, phone, address,
