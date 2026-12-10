@@ -18,18 +18,15 @@
     <a href="index.html" class="block text-center mt-4 text-amber-700">返回前台</a>
   </div>
 </div>
-
 <div id="adminPanel" class="hidden">
   <header class="bg-amber-900 text-white p-4 flex justify-between">
     <h1 class="text-xl font-bold">胡椒餅管理系統</h1>
-    <div>
-      <button onclick="logout()" class="bg-red-600 px-4 py-1 rounded">登出</button>
-      <a href="index.html" class="ml-4 underline">前台</a>
-    </div>
+    <div><button onclick="logout()" class="bg-red-600 px-4 py-1 rounded">登出</button><a href="index.html" class="ml-4 underline">前台</a></div>
   </header>
   <div class="flex">
     <nav class="w-48 bg-white min-h-screen p-4 shadow">
       <button onclick="showTab('dashboard')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📊 儀表板</button>
+      <button onclick="showTab('products')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💵 產品單價</button>
       <button onclick="showTab('customers')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👤 客戶排行</button>
       <button onclick="showTab('orders')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📋 訂單管理</button>
       <button onclick="showTab('inventory')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 備料庫存</button>
@@ -51,126 +48,75 @@
           <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">客單價</p><p id="avgOrder" class="text-2xl font-bold text-blue-600">$0</p></div>
           <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">預估毛利</p><p id="periodProfit" class="text-2xl font-bold text-amber-600">$0</p></div>
         </div>
-        <div class="grid md:grid-cols-2 gap-6 mb-6">
-          <div class="bg-white p-4 rounded-xl shadow"><canvas id="trendChart"></canvas></div>
-          <div class="bg-white p-4 rounded-xl shadow"><canvas id="productChart"></canvas></div>
+        <div class="grid md:grid-cols-2 gap-6"><div class="bg-white p-4 rounded-xl shadow"><canvas id="trendChart"></canvas></div><div class="bg-white p-4 rounded-xl shadow"><canvas id="productChart"></canvas></div></div>
+      </div>
+      <div id="tab-products" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">產品單價管理</h2>
+        <div class="bg-white p-6 rounded-xl shadow">
+          <table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">單價</th><th class="p-3">操作</th></tr></thead><tbody id="productsTable"></tbody></table>
         </div>
+        <p class="text-sm text-gray-500 mt-4">修改單價後，前台會立即同步更新。</p>
       </div>
       <div id="tab-customers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">客戶消費排行</h2>
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">排名</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">訂單數</th><th class="p-3 text-left">總消費</th><th class="p-3 text-left">平均客單</th></tr></thead>
-            <tbody id="customersTable"></tbody>
-          </table>
-        </div>
+        <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">排名</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">訂單數</th><th class="p-3 text-left">總消費</th><th class="p-3 text-left">平均客單</th></tr></thead><tbody id="customersTable"></tbody></table></div>
       </div>
       <div id="tab-orders" class="hidden">
         <h2 class="text-2xl font-bold mb-4">訂單管理</h2>
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">時間</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">狀態</th></tr></thead>
-          <tbody id="ordersTable"></tbody></table>
-        </div>
+        <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">時間</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">狀態</th></tr></thead><tbody id="ordersTable"></tbody></table></div>
       </div>
       <div id="tab-inventory" class="hidden">
         <h2 class="text-2xl font-bold mb-4">備料庫存</h2>
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">材料</th><th class="p-3 text-left">庫存</th><th class="p-3 text-left">單位成本</th><th class="p-3 text-left">狀態</th></tr></thead>
-            <tbody id="inventoryTable"></tbody>
-          </table>
-        </div>
-        <div class="mt-4 bg-white p-4 rounded-xl shadow">
-          <h3 class="font-bold mb-2">補貨</h3>
-          <div class="flex gap-2">
-            <select id="invItem" class="border p-2 rounded"></select>
-            <input id="invQty" type="number" placeholder="數量" class="border p-2 rounded w-24">
-            <button onclick="addStock()" class="bg-green-600 text-white px-4 py-2 rounded">入庫</button>
-          </div>
-        </div>
+        <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">材料</th><th class="p-3 text-left">庫存</th><th class="p-3 text-left">單位成本</th><th class="p-3 text-left">狀態</th></tr></thead><tbody id="inventoryTable"></tbody></table></div>
+        <div class="mt-4 bg-white p-4 rounded-xl shadow"><h3 class="font-bold mb-2">補貨</h3><div class="flex gap-2"><select id="invItem" class="border p-2 rounded"></select><input id="invQty" type="number" placeholder="數量" class="border p-2 rounded w-24"><button onclick="addStock()" class="bg-green-600 text-white px-4 py-2 rounded">入庫</button></div></div>
       </div>
       <div id="tab-costs" class="hidden">
         <h2 class="text-2xl font-bold mb-4">成本營利計算</h2>
-        <div class="bg-white p-6 rounded-xl shadow">
-          <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">售價</th><th class="p-3 text-left">成本</th><th class="p-3 text-left">毛利</th><th class="p-3 text-left">毛利率</th></tr></thead>
-            <tbody id="costsTable"></tbody>
-          </table>
-        </div>
+        <div class="bg-white p-6 rounded-xl shadow"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">售價</th><th class="p-3 text-left">成本</th><th class="p-3 text-left">毛利</th><th class="p-3 text-left">毛利率</th></tr></thead><tbody id="costsTable"></tbody></table></div>
       </div>
       <div id="tab-users" class="hidden">
         <h2 class="text-2xl font-bold mb-4">帳號管理</h2>
-        <div class="bg-white p-6 rounded-xl shadow mb-6">
-          <h3 class="font-bold mb-3">新增帳號</h3>
-          <div class="flex gap-3 flex-wrap">
-            <input id="newUser" placeholder="帳號" class="border p-2 rounded">
-            <input id="newPass" placeholder="密碼" class="border p-2 rounded">
-            <input id="newName" placeholder="名稱" class="border p-2 rounded">
-            <select id="newRole" class="border p-2 rounded">
-              <option value="member">會員</option>
-              <option value="admin">管理員</option>
-            </select>
-            <button onclick="addUser()" class="bg-green-600 text-white px-4 py-2 rounded">新增</button>
-          </div>
-        </div>
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead>
-            <tbody id="usersTable"></tbody>
-          </table>
-        </div>
+        <div class="bg-white p-6 rounded-xl shadow mb-6"><h3 class="font-bold mb-3">新增帳號</h3><div class="flex gap-3 flex-wrap"><input id="newUser" placeholder="帳號" class="border p-2 rounded"><input id="newPass" placeholder="密碼" class="border p-2 rounded"><input id="newName" placeholder="名稱" class="border p-2 rounded"><select id="newRole" class="border p-2 rounded"><option value="member">會員</option><option value="admin">管理員</option></select><button onclick="addUser()" class="bg-green-600 text-white px-4 py-2 rounded">新增</button></div></div>
+        <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
       </div>
     </main>
   </div>
 </div>
-
 <script>
 let currentPeriod = 'day';
+function getProducts() {
+  let p = JSON.parse(localStorage.getItem('products') || 'null');
+  if (!p) {
+    p = [
+      {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
+      {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味', img:'images/pepper2.jpg'},
+      {id:3, name:'爆漿芝士胡椒餅', price:60, desc:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
+    ];
+    localStorage.setItem('products', JSON.stringify(p));
+  }
+  return p;
+}
+function saveProducts(p) { localStorage.setItem('products', JSON.stringify(p)); }
 function getUsers() {
   let users = JSON.parse(localStorage.getItem('users') || 'null');
-  if (!users) {
-    users = [{username:'admin', password:'admin123', role:'admin', name:'管理員'}];
-    localStorage.setItem('users', JSON.stringify(users));
-  }
+  if (!users) { users = [{username:'admin', password:'admin123', role:'admin', name:'管理員'}]; localStorage.setItem('users', JSON.stringify(users)); }
   return users;
 }
 function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
 function getInventory() {
   let inv = JSON.parse(localStorage.getItem('inventory') || 'null');
   if (!inv) {
-    inv = [
-      {id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000},
-      {id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500},
-      {id:3, name:'青蔥', unit:'g', stock:1000, cost:0.05, threshold:200},
-      {id:4, name:'胡椒', unit:'g', stock:500, cost:0.8, threshold:50},
-      {id:5, name:'芝麻', unit:'g', stock:800, cost:0.1, threshold:100},
-      {id:6, name:'食用油', unit:'ml', stock:2000, cost:0.05, threshold:300},
-      {id:7, name:'起司', unit:'g', stock:500, cost:0.3, threshold:100}
-    ];
+    inv = [{id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000},{id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500},{id:3, name:'青蔥', unit:'g', stock:1000, cost:0.05, threshold:200},{id:4, name:'胡椒', unit:'g', stock:500, cost:0.8, threshold:50},{id:5, name:'芝麻', unit:'g', stock:800, cost:0.1, threshold:100},{id:6, name:'食用油', unit:'ml', stock:2000, cost:0.05, threshold:300},{id:7, name:'起司', unit:'g', stock:500, cost:0.3, threshold:100}];
     localStorage.setItem('inventory', JSON.stringify(inv));
   }
   return inv;
 }
 function saveInventory(inv) { localStorage.setItem('inventory', JSON.stringify(inv)); }
-const RECIPES = {
-  1: [{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],
-  2: [{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],
-  3: [{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]
-};
-const PRODUCTS = [
-  {id:1, name:'中式經典胡椒餅', price:50},
-  {id:2, name:'越式創新胡椒餅', price:40},
-  {id:3, name:'爆漿芝士胡椒餅', price:60}
-];
-
+const RECIPES = {1:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],2:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],3:[{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]};
 function checkAuth() {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
-  if (user && user.role === 'admin') {
-    document.getElementById('adminPanel').classList.remove('hidden');
-    showTab('dashboard');
-  } else {
-    document.getElementById('loginScreen').classList.remove('hidden');
-  }
+  if (user && user.role === 'admin') { document.getElementById('adminPanel').classList.remove('hidden'); showTab('dashboard'); }
+  else { document.getElementById('loginScreen').classList.remove('hidden'); }
 }
 function login() {
   const pass = document.getElementById('password').value;
@@ -183,155 +129,97 @@ function login() {
     showTab('dashboard');
   } else alert('密碼錯誤');
 }
-function logout() {
-  localStorage.removeItem('currentUser');
-  location.href = 'index.html';
-}
+function logout() { localStorage.removeItem('currentUser'); location.href = 'index.html'; }
 function showTab(tab) {
-  ['dashboard','customers','orders','inventory','costs','users'].forEach(t => {
-    document.getElementById('tab-'+t).classList.add('hidden');
-  });
+  ['dashboard','products','customers','orders','inventory','costs','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
   document.getElementById('tab-'+tab).classList.remove('hidden');
   if (tab === 'dashboard') renderDashboard();
+  if (tab === 'products') renderProducts();
   if (tab === 'customers') renderCustomers();
   if (tab === 'orders') renderOrders();
   if (tab === 'inventory') renderInventory();
   if (tab === 'costs') renderCosts();
   if (tab === 'users') renderUsers();
 }
-
 function setPeriod(p) {
   currentPeriod = p;
-  ['day','week','month','year'].forEach(x => {
-    document.getElementById('btn-'+x).className = 'px-4 py-1 rounded ' + (x===p ? 'bg-amber-600 text-white' : 'bg-gray-200');
-  });
+  ['day','week','month','year'].forEach(x => document.getElementById('btn-'+x).className = 'px-4 py-1 rounded ' + (x===p ? 'bg-amber-600 text-white' : 'bg-gray-200'));
   renderDashboard();
 }
-
 function getPeriodOrders(orders, period) {
   const now = new Date();
   return orders.filter(o => {
     if (!o.created) return false;
     const d = new Date(o.created);
     if (period === 'day') return d.toDateString() === now.toDateString();
-    if (period === 'week') {
-      const weekAgo = new Date(now); weekAgo.setDate(now.getDate() - 7);
-      return d >= weekAgo;
-    }
+    if (period === 'week') { const w = new Date(now); w.setDate(now.getDate()-7); return d >= w; }
     if (period === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     if (period === 'year') return d.getFullYear() === now.getFullYear();
     return true;
   });
 }
-
 function renderDashboard() {
   const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
   const orders = getPeriodOrders(allOrders, currentPeriod);
   const rev = orders.reduce((s,o)=>s+(o.total||0),0);
-  const avg = orders.length ? Math.round(rev / orders.length) : 0;
   document.getElementById('periodRevenue').textContent = '$' + rev;
   document.getElementById('periodOrders').textContent = orders.length;
-  document.getElementById('avgOrder').textContent = '$' + avg;
+  document.getElementById('avgOrder').textContent = '$' + (orders.length ? Math.round(rev/orders.length) : 0);
   document.getElementById('periodProfit').textContent = '$' + Math.round(rev * 0.4);
-
-  // Trend chart
+  const PRODUCTS = getProducts();
   let labels = [], data = [];
   if (currentPeriod === 'day') {
-    for (let h = 0; h < 24; h++) {
-      labels.push(h + ':00');
-      const hourOrders = orders.filter(o => new Date(o.created).getHours() === h);
-      data.push(hourOrders.reduce((s,o)=>s+(o.total||0),0));
-    }
+    for (let h = 0; h < 24; h++) { labels.push(h+':00'); data.push(orders.filter(o=>new Date(o.created).getHours()===h).reduce((s,o)=>s+(o.total||0),0)); }
   } else if (currentPeriod === 'week') {
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(); d.setDate(d.getDate() - i);
-      labels.push((d.getMonth()+1)+'/'+d.getDate());
-      const ds = d.toISOString().slice(0,10);
-      const dayO = allOrders.filter(o => o.created && o.created.startsWith(ds));
-      data.push(dayO.reduce((s,o)=>s+(o.total||0),0));
-    }
+    for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate()-i); labels.push((d.getMonth()+1)+'/'+d.getDate()); const ds = d.toISOString().slice(0,10); data.push(allOrders.filter(o=>o.created&&o.created.startsWith(ds)).reduce((s,o)=>s+(o.total||0),0)); }
   } else if (currentPeriod === 'month') {
     const days = new Date(new Date().getFullYear(), new Date().getMonth()+1, 0).getDate();
-    for (let i = 1; i <= days; i++) {
-      labels.push(i);
-      const ds = new Date().toISOString().slice(0,8) + String(i).padStart(2,'0');
-      const dayO = allOrders.filter(o => o.created && o.created.startsWith(ds));
-      data.push(dayO.reduce((s,o)=>s+(o.total||0),0));
-    }
+    for (let i = 1; i <= days; i++) { labels.push(i); const ds = new Date().toISOString().slice(0,8)+String(i).padStart(2,'0'); data.push(allOrders.filter(o=>o.created&&o.created.startsWith(ds)).reduce((s,o)=>s+(o.total||0),0)); }
   } else {
-    for (let m = 1; m <= 12; m++) {
-      labels.push(m+'月');
-      const monthO = allOrders.filter(o => {
-        if (!o.created) return false;
-        const d = new Date(o.created);
-        return d.getMonth()+1 === m && d.getFullYear() === new Date().getFullYear();
-      });
-      data.push(monthO.reduce((s,o)=>s+(o.total||0),0));
-    }
+    for (let m = 1; m <= 12; m++) { labels.push(m+'月'); data.push(allOrders.filter(o=>{ if(!o.created)return false; const d=new Date(o.created); return d.getMonth()+1===m && d.getFullYear()===new Date().getFullYear(); }).reduce((s,o)=>s+(o.total||0),0)); }
   }
   const ctx1 = document.getElementById('trendChart');
   if (window.trendChartInst) window.trendChartInst.destroy();
-  window.trendChartInst = new Chart(ctx1, {
-    type: 'line',
-    data: { labels, datasets: [{label:'營收趋勢', data, borderColor:'#d97706', backgroundColor:'rgba(217,119,6,0.1)', fill:true, tension:0.3}] },
-    options: { responsive: true, plugins: { title: { display: true, text: '營收趋勢' } } }
-  });
-
-  // Product chart
+  window.trendChartInst = new Chart(ctx1, { type:'line', data:{labels, datasets:[{label:'營收趋勢', data, borderColor:'#d97706', backgroundColor:'rgba(217,119,6,0.1)', fill:true, tension:0.3}]}, options:{responsive:true, plugins:{title:{display:true, text:'營收趋勢'}}} });
   const prodCount = {};
-  orders.forEach(o => (o.items||[]).forEach(i => { prodCount[i.id] = (prodCount[i.id]||0) + (i.qty||1); }));
+  orders.forEach(o => (o.items||[]).forEach(i => { prodCount[i.id] = (prodCount[i.id]||0)+(i.qty||1); }));
   const ctx2 = document.getElementById('productChart');
   if (window.prodChartInst) window.prodChartInst.destroy();
-  window.prodChartInst = new Chart(ctx2, {
-    type: 'doughnut',
-    data: { labels: PRODUCTS.map(p=>p.name), datasets: [{ data: PRODUCTS.map(p=>prodCount[p.id]||0), backgroundColor:['#f59e0b','#ef4444','#10b981'] }] },
-    options: { responsive: true, plugins: { title: { display: true, text: '產品銷量占比' } } }
-  });
+  window.prodChartInst = new Chart(ctx2, { type:'doughnut', data:{labels:PRODUCTS.map(p=>p.name), datasets:[{data:PRODUCTS.map(p=>prodCount[p.id]||0), backgroundColor:['#f59e0b','#ef4444','#10b981']}]}, options:{responsive:true, plugins:{title:{display:true, text:'產品銷量占比'}}} });
 }
-
+function renderProducts() {
+  const products = getProducts();
+  document.getElementById('productsTable').innerHTML = products.map(p => `
+    <tr class="border-t">
+      <td class="p-3">${p.name}</td>
+      <td class="p-3"><input type="number" id="price-${p.id}" value="${p.price}" class="border p-1 rounded w-24"></td>
+      <td class="p-3"><button onclick="updatePrice(${p.id})" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">儲存</button></td>
+    </tr>
+  `).join('');
+}
+function updatePrice(id) {
+  const price = parseInt(document.getElementById('price-'+id).value);
+  if (!price || price <= 0) return alert('請輸入有效單價');
+  let products = getProducts();
+  const p = products.find(x => x.id === id);
+  if (p) p.price = price;
+  saveProducts(products);
+  alert('單價已更新，前台將同步顯示新價格');
+}
 function renderCustomers() {
   const orders = JSON.parse(localStorage.getItem('orders') || '[]');
   const custMap = {};
-  orders.forEach(o => {
-    const key = o.name || '未知';
-    if (!custMap[key]) custMap[key] = {name: key, count: 0, total: 0};
-    custMap[key].count++;
-    custMap[key].total += (o.total || 0);
-  });
-  const ranked = Object.values(custMap).sort((a,b) => b.total - a.total);
-  document.getElementById('customersTable').innerHTML = ranked.map((c, i) => `
-    <tr class="border-t">
-      <td class="p-3 font-bold">${i+1}</td>
-      <td class="p-3">${c.name}</td>
-      <td class="p-3">${c.count}</td>
-      <td class="p-3 font-bold text-green-600">$${c.total}</td>
-      <td class="p-3">$${c.count ? Math.round(c.total/c.count) : 0}</td>
-    </tr>
-  `).join('') || '<tr><td colspan="5" class="p-4 text-center text-gray-500">尚無客戶資料</td></tr>';
+  orders.forEach(o => { const key = o.name || '未知'; if (!custMap[key]) custMap[key] = {name:key, count:0, total:0}; custMap[key].count++; custMap[key].total += (o.total||0); });
+  const ranked = Object.values(custMap).sort((a,b)=>b.total-a.total);
+  document.getElementById('customersTable').innerHTML = ranked.map((c,i) => `<tr class="border-t"><td class="p-3 font-bold">${i+1}</td><td class="p-3">${c.name}</td><td class="p-3">${c.count}</td><td class="p-3 font-bold text-green-600">$${c.total}</td><td class="p-3">$${c.count?Math.round(c.total/c.count):0}</td></tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-gray-500">尚無客戶資料</td></tr>';
 }
-
 function renderOrders() {
   const orders = JSON.parse(localStorage.getItem('orders') || '[]').sort((a,b)=>(b.created||'').localeCompare(a.created||''));
-  document.getElementById('ordersTable').innerHTML = orders.map(o => `
-    <tr class="border-t">
-      <td class="p-3">${o.created ? new Date(o.created).toLocaleString() : '-'}</td>
-      <td class="p-3">${o.name}</td>
-      <td class="p-3 font-bold">$${o.total}</td>
-      <td class="p-3">${o.status==='completed'?'完成':'待處理'}</td>
-    </tr>
-  `).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
+  document.getElementById('ordersTable').innerHTML = orders.map(o => `<tr class="border-t"><td class="p-3">${o.created?new Date(o.created).toLocaleString():'-'}</td><td class="p-3">${o.name}</td><td class="p-3 font-bold">$${o.total}</td><td class="p-3">${o.status==='completed'?'完成':'待處理'}</td></tr>`).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
 }
-
 function renderInventory() {
   const inv = getInventory();
-  document.getElementById('inventoryTable').innerHTML = inv.map(i => `
-    <tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}">
-      <td class="p-3">${i.name}</td>
-      <td class="p-3">${i.stock} ${i.unit}</td>
-      <td class="p-3">$${i.cost}</td>
-      <td class="p-3">${i.stock < i.threshold ? '<span class="text-red-500">低庫存</span>' : '<span class="text-green-500">正常</span>'}</td>
-    </tr>
-  `).join('');
+  document.getElementById('inventoryTable').innerHTML = inv.map(i => `<tr class="border-t ${i.stock<i.threshold?'bg-red-50':''}"><td class="p-3">${i.name}</td><td class="p-3">${i.stock} ${i.unit}</td><td class="p-3">$${i.cost}</td><td class="p-3">${i.stock<i.threshold?'<span class="text-red-500">低庫存</span>':'<span class="text-green-500">正常</span>'}</td></tr>`).join('');
   document.getElementById('invItem').innerHTML = inv.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
 }
 function addStock() {
@@ -347,27 +235,18 @@ function addStock() {
 }
 function renderCosts() {
   const inv = getInventory();
+  const PRODUCTS = getProducts();
   document.getElementById('costsTable').innerHTML = PRODUCTS.map(p => {
     const recipe = RECIPES[p.id] || [];
-    const cost = recipe.reduce((s, r) => {
-      const ing = inv.find(i => i.name === r.name);
-      return s + (ing ? ing.cost * r.qty : 0);
-    }, 0);
+    const cost = recipe.reduce((s,r) => { const ing = inv.find(i=>i.name===r.name); return s+(ing?ing.cost*r.qty:0); }, 0);
     const profit = p.price - cost;
-    const margin = p.price ? Math.round(profit / p.price * 100) : 0;
+    const margin = p.price ? Math.round(profit/p.price*100) : 0;
     return `<tr class="border-t"><td class="p-3">${p.name}</td><td class="p-3">$${p.price}</td><td class="p-3">$${cost.toFixed(1)}</td><td class="p-3 text-green-600">$${profit.toFixed(1)}</td><td class="p-3">${margin}%</td></tr>`;
   }).join('');
 }
 function renderUsers() {
   const users = getUsers();
-  document.getElementById('usersTable').innerHTML = users.map(u => `
-    <tr class="border-t">
-      <td class="p-3">${u.username}</td>
-      <td class="p-3">${u.name || '-'}</td>
-      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td>
-      <td class="p-3"><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td>
-    </tr>
-  `).join('');
+  document.getElementById('usersTable').innerHTML = users.map(u => `<tr class="border-t"><td class="p-3">${u.username}</td><td class="p-3">${u.name||'-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td><td class="p-3"><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td></tr>`).join('');
 }
 function addUser() {
   const username = document.getElementById('newUser').value.trim();
