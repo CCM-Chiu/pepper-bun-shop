@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>胡椒餅後台管理</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>body{font-family:'Noto Sans TC',sans-serif;}</style>
 </head>
@@ -30,21 +31,55 @@
     <nav class="w-48 bg-white min-h-screen p-4 shadow">
       <button onclick="showTab('dashboard')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📊 儀表板</button>
       <button onclick="showTab('orders')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📋 訂單管理</button>
+      <button onclick="showTab('inventory')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 備料庫存</button>
+      <button onclick="showTab('costs')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💰 成本營利</button>
       <button onclick="showTab('users')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👥 帳號管理</button>
     </nav>
     <main class="flex-1 p-6">
       <div id="tab-dashboard">
-        <h2 class="text-2xl font-bold mb-6">販售統計</h2>
-        <div class="grid grid-cols-3 gap-4">
+        <h2 class="text-2xl font-bold mb-6">販售統計儀表板</h2>
+        <div class="grid grid-cols-4 gap-4 mb-6">
+          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">今日營收</p><p id="todayRevenue" class="text-2xl font-bold text-green-600">$0</p></div>
           <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">今日訂單</p><p id="todayOrders" class="text-2xl font-bold">0</p></div>
-          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">總營收</p><p id="totalRevenue" class="text-2xl font-bold text-green-600">$0</p></div>
+          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">本月營收</p><p id="monthRevenue" class="text-2xl font-bold text-blue-600">$0</p></div>
+          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">預估毛利</p><p id="profit" class="text-2xl font-bold text-amber-600">$0</p></div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+          <div class="bg-white p-4 rounded-xl shadow"><canvas id="salesChart"></canvas></div>
+          <div class="bg-white p-4 rounded-xl shadow"><canvas id="productChart"></canvas></div>
         </div>
       </div>
       <div id="tab-orders" class="hidden">
         <h2 class="text-2xl font-bold mb-4">訂單管理</h2>
         <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">時間</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">金額</th></tr></thead>
+          <table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">時間</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">狀態</th></tr></thead>
           <tbody id="ordersTable"></tbody></table>
+        </div>
+      </div>
+      <div id="tab-inventory" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">備料庫存</h2>
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">材料</th><th class="p-3 text-left">庫存</th><th class="p-3 text-left">單位成本</th><th class="p-3 text-left">狀態</th></tr></thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
+        <div class="mt-4 bg-white p-4 rounded-xl shadow">
+          <h3 class="font-bold mb-2">補貨</h3>
+          <div class="flex gap-2">
+            <select id="invItem" class="border p-2 rounded"></select>
+            <input id="invQty" type="number" placeholder="數量" class="border p-2 rounded w-24">
+            <button onclick="addStock()" class="bg-green-600 text-white px-4 py-2 rounded">入庫</button>
+          </div>
+        </div>
+      </div>
+      <div id="tab-costs" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">成本營利計算</h2>
+        <div class="bg-white p-6 rounded-xl shadow">
+          <table class="w-full">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">售價</th><th class="p-3 text-left">成本</th><th class="p-3 text-left">毛利</th><th class="p-3 text-left">毛利率</th></tr></thead>
+            <tbody id="costsTable"></tbody>
+          </table>
         </div>
       </div>
       <div id="tab-users" class="hidden">
@@ -84,6 +119,35 @@ function getUsers() {
 }
 function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
 
+function getInventory() {
+  let inv = JSON.parse(localStorage.getItem('inventory') || 'null');
+  if (!inv) {
+    inv = [
+      {id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000},
+      {id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500},
+      {id:3, name:'青蔥', unit:'g', stock:1000, cost:0.05, threshold:200},
+      {id:4, name:'胡椒', unit:'g', stock:500, cost:0.8, threshold:50},
+      {id:5, name:'芝麻', unit:'g', stock:800, cost:0.1, threshold:100},
+      {id:6, name:'食用油', unit:'ml', stock:2000, cost:0.05, threshold:300},
+      {id:7, name:'起司', unit:'g', stock:500, cost:0.3, threshold:100}
+    ];
+    localStorage.setItem('inventory', JSON.stringify(inv));
+  }
+  return inv;
+}
+function saveInventory(inv) { localStorage.setItem('inventory', JSON.stringify(inv)); }
+
+const RECIPES = {
+  1: [{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],
+  2: [{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],
+  3: [{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]
+};
+const PRODUCTS = [
+  {id:1, name:'中式經典胡椒餅', price:50},
+  {id:2, name:'越式創新胡椒餅', price:40},
+  {id:3, name:'爆漿芝士胡椒餅', price:60}
+];
+
 function checkAuth() {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (user && user.role === 'admin') {
@@ -112,13 +176,113 @@ function logout() {
 }
 
 function showTab(tab) {
-  ['dashboard','orders','users'].forEach(t => {
+  ['dashboard','orders','inventory','costs','users'].forEach(t => {
     document.getElementById('tab-'+t).classList.add('hidden');
   });
   document.getElementById('tab-'+tab).classList.remove('hidden');
-  if (tab === 'users') renderUsers();
-  if (tab === 'orders') renderOrders();
   if (tab === 'dashboard') renderDashboard();
+  if (tab === 'orders') renderOrders();
+  if (tab === 'inventory') renderInventory();
+  if (tab === 'costs') renderCosts();
+  if (tab === 'users') renderUsers();
+}
+
+function renderDashboard() {
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const today = new Date().toISOString().slice(0,10);
+  const todayOrders = orders.filter(o => o.created && o.created.startsWith(today));
+  const todayRev = todayOrders.reduce((s,o)=>s+(o.total||0),0);
+  const totalRev = orders.reduce((s,o)=>s+(o.total||0),0);
+  document.getElementById('todayRevenue').textContent = '$' + todayRev;
+  document.getElementById('todayOrders').textContent = todayOrders.length;
+  document.getElementById('monthRevenue').textContent = '$' + totalRev;
+  document.getElementById('profit').textContent = '$' + Math.round(totalRev * 0.4);
+
+  // Charts
+  const last7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().slice(0,10);
+    const dayOrders = orders.filter(o => o.created && o.created.startsWith(ds));
+    last7.push({date: ds.slice(5), rev: dayOrders.reduce((s,o)=>s+(o.total||0),0)});
+  }
+  const ctx1 = document.getElementById('salesChart');
+  if (ctx1 && window.salesChartInst) window.salesChartInst.destroy();
+  if (ctx1) {
+    window.salesChartInst = new Chart(ctx1, {
+      type: 'line',
+      data: { labels: last7.map(d=>d.date), datasets: [{label:'營收', data: last7.map(d=>d.rev), borderColor:'#d97706', tension:0.3}] },
+      options: { responsive: true, plugins: { title: { display: true, text: '近7日營收' } } }
+    });
+  }
+  const prodCount = {};
+  orders.forEach(o => (o.items||[]).forEach(i => { prodCount[i.id] = (prodCount[i.id]||0) + i.qty; }));
+  const ctx2 = document.getElementById('productChart');
+  if (ctx2 && window.prodChartInst) window.prodChartInst.destroy();
+  if (ctx2) {
+    window.prodChartInst = new Chart(ctx2, {
+      type: 'doughnut',
+      data: { labels: PRODUCTS.map(p=>p.name), datasets: [{ data: PRODUCTS.map(p=>prodCount[p.id]||0), backgroundColor:['#f59e0b','#ef4444','#10b981'] }] },
+      options: { responsive: true, plugins: { title: { display: true, text: '產品銷量占比' } } }
+    });
+  }
+}
+
+function renderOrders() {
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]').sort((a,b)=>(b.created||'').localeCompare(a.created||''));
+  document.getElementById('ordersTable').innerHTML = orders.map(o => `
+    <tr class="border-t">
+      <td class="p-3">${o.created ? new Date(o.created).toLocaleString() : '-'}</td>
+      <td class="p-3">${o.name}</td>
+      <td class="p-3 font-bold">$${o.total}</td>
+      <td class="p-3">${o.status==='completed'?'完成':'待處理'}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
+}
+
+function renderInventory() {
+  const inv = getInventory();
+  document.getElementById('inventoryTable').innerHTML = inv.map(i => `
+    <tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}">
+      <td class="p-3">${i.name}</td>
+      <td class="p-3">${i.stock} ${i.unit}</td>
+      <td class="p-3">$${i.cost}</td>
+      <td class="p-3">${i.stock < i.threshold ? '<span class="text-red-500">低庫存</span>' : '<span class="text-green-500">正常</span>'}</td>
+    </tr>
+  `).join('');
+  document.getElementById('invItem').innerHTML = inv.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+}
+
+function addStock() {
+  const id = parseInt(document.getElementById('invItem').value);
+  const qty = parseInt(document.getElementById('invQty').value);
+  if (!qty || qty <= 0) return alert('請輸入數量');
+  let inv = getInventory();
+  const item = inv.find(i => i.id === id);
+  if (item) item.stock += qty;
+  saveInventory(inv);
+  renderInventory();
+  document.getElementById('invQty').value = '';
+}
+
+function renderCosts() {
+  const inv = getInventory();
+  document.getElementById('costsTable').innerHTML = PRODUCTS.map(p => {
+    const recipe = RECIPES[p.id] || [];
+    const cost = recipe.reduce((s, r) => {
+      const ing = inv.find(i => i.name === r.name);
+      return s + (ing ? ing.cost * r.qty : 0);
+    }, 0);
+    const profit = p.price - cost;
+    const margin = p.price ? Math.round(profit / p.price * 100) : 0;
+    return `<tr class="border-t">
+      <td class="p-3">${p.name}</td>
+      <td class="p-3">$${p.price}</td>
+      <td class="p-3">$${cost.toFixed(1)}</td>
+      <td class="p-3 text-green-600">$${profit.toFixed(1)}</td>
+      <td class="p-3">${margin}%</td>
+    </tr>`;
+  }).join('');
 }
 
 function renderUsers() {
@@ -152,25 +316,6 @@ function delUser(username) {
   if (!confirm('確定刪除？')) return;
   saveUsers(getUsers().filter(u => u.username !== username));
   renderUsers();
-}
-
-function renderOrders() {
-  const orders = JSON.parse(localStorage.getItem('orders') || '[]').sort((a,b)=>b.created.localeCompare(a.created));
-  document.getElementById('ordersTable').innerHTML = orders.map(o => `
-    <tr class="border-t">
-      <td class="p-3">${new Date(o.created).toLocaleString()}</td>
-      <td class="p-3">${o.name}</td>
-      <td class="p-3 font-bold">$${o.total}</td>
-    </tr>
-  `).join('') || '<tr><td colspan="3" class="p-4 text-center text-gray-500">尚無訂單</td></tr>';
-}
-
-function renderDashboard() {
-  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-  const today = new Date().toISOString().slice(0,10);
-  const todayOrders = orders.filter(o => o.created && o.created.startsWith(today));
-  document.getElementById('todayOrders').textContent = todayOrders.length;
-  document.getElementById('totalRevenue').textContent = '$' + orders.reduce((s,o)=>s+(o.total||0),0);
 }
 
 checkAuth();
