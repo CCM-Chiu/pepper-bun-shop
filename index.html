@@ -22,10 +22,11 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
       <div><h1 class="text-xl font-black">越來越胡椒餅</h1></div>
     </div>
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-3 flex-wrap justify-end">
       <span id="userInfo" class="text-sm hidden"></span>
       <button id="loginBtn" onclick="openAuth('login')" class="bg-amber-700 px-3 py-1.5 rounded text-sm">登入</button>
       <button id="registerBtn" onclick="openAuth('register')" class="bg-amber-600 px-3 py-1.5 rounded text-sm">註冊</button>
+      <button onclick="openOrderLookup()" class="bg-green-700 px-3 py-1.5 rounded text-sm">查詢訂單</button>
       <button id="changePwBtn" onclick="openChangePw()" class="hidden bg-blue-600 px-3 py-1.5 rounded text-sm">修改密碼</button>
       <a id="adminLink" href="admin.html" class="hidden bg-red-700 px-3 py-1.5 rounded text-sm">後台管理</a>
       <button id="logoutBtn" onclick="logout()" class="hidden bg-gray-600 px-3 py-1.5 rounded text-sm">登出</button>
@@ -51,6 +52,15 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <div class="flex gap-3"><button onclick="closeChangePw()" class="flex-1 border py-2 rounded">取消</button><button onclick="changePassword()" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold">確認修改</button></div>
   </div>
 </div>
+<div id="lookupModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white p-8 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+    <h3 class="text-2xl font-bold mb-4">查詢訂單</h3>
+    <input id="lookupKey" placeholder="訂單編號 / 電話 / Email" class="w-full border p-3 mb-3 rounded">
+    <button onclick="lookupOrder()" class="w-full bg-green-600 text-white py-2 rounded font-bold mb-4">查詢</button>
+    <div id="lookupResult"></div>
+    <button onclick="closeLookup()" class="w-full border py-2 rounded mt-2">關閉</button>
+  </div>
+</div>
 <section class="container mx-auto px-4 py-6"><div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto"><img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)"></div></section>
 <section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2">越來越胡椒餅</h2><p class="text-xl mb-4">純手工製作，美味一口接一口</p><p class="text-lg mb-6">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold">立即訂購</a></div></section>
 <section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
@@ -63,10 +73,10 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <div id="checkoutModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
     <h3 class="text-2xl font-bold mb-4">填寫訂購資料</h3>
-    <input id="custName" placeholder="姓名" class="w-full border p-3 mb-3 rounded">
-    <input id="custPhone" placeholder="電話" class="w-full border p-3 mb-3 rounded">
-    <input id="custAddress" placeholder="地址" class="w-full border p-3 mb-3 rounded">
-    <input id="pickupTime" type="datetime-local" class="w-full border p-3 mb-3 rounded">
+    <input id="custName" placeholder="姓名 *" class="w-full border p-3 mb-3 rounded">
+    <input id="custPhone" placeholder="電話 *" class="w-full border p-3 mb-3 rounded">
+    <input id="custEmail" placeholder="Email *" class="w-full border p-3 mb-3 rounded">
+    <input id="custAddress" placeholder="地址 *" class="w-full border p-3 mb-3 rounded">
     <textarea id="notes" placeholder="備註（可選）" class="w-full border p-3 mb-4 rounded"></textarea>
     <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button></div>
   </div>
@@ -139,9 +149,6 @@ function changePassword() {
   saveUsers(users);
   setCurrentUser(users[idx]);
   closeChangePw();
-  document.getElementById('oldPass').value = '';
-  document.getElementById('newPass').value = '';
-  document.getElementById('confirmPass').value = '';
   alert('密碼修改成功');
 }
 function updateAuthUI() {
@@ -167,6 +174,41 @@ function updateAuthUI() {
 }
 function openImg(src) { document.getElementById('imgModalSrc').src = src; document.getElementById('imgModal').classList.add('show'); }
 function closeImg() { document.getElementById('imgModal').classList.remove('show'); }
+function openOrderLookup() { document.getElementById('lookupModal').classList.remove('hidden'); document.getElementById('lookupResult').innerHTML = ''; }
+function closeLookup() { document.getElementById('lookupModal').classList.add('hidden'); }
+function lookupOrder() {
+  const key = document.getElementById('lookupKey').value.trim().toLowerCase();
+  if (!key) return alert('請輸入訂單編號、電話或 Email');
+  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const found = orders.filter(o =>
+    String(o.id) === key ||
+    (o.phone && o.phone.toLowerCase().includes(key)) ||
+    (o.email && o.email.toLowerCase().includes(key))
+  ).sort((a,b) => (b.created||'').localeCompare(a.created||''));
+  const PRODUCTS = getProducts();
+  if (!found.length) {
+    document.getElementById('lookupResult').innerHTML = '<p class="text-gray-500">查無此訂單</p>';
+    return;
+  }
+  document.getElementById('lookupResult').innerHTML = found.map(o => {
+    const items = (o.items||[]).map(i => {
+      const p = PRODUCTS.find(x => x.id === i.id);
+      return p ? `${p.name} x ${i.qty}` : '';
+    }).filter(Boolean).join('<br>');
+    return `<div class="border rounded p-4 mb-3 text-sm">
+      <p class="font-bold">訂單編號: ${o.id}</p>
+      <p>下單時間: ${o.created ? new Date(o.created).toLocaleString() : '-'}</p>
+      <p>姓名: ${o.name}</p>
+      <p>電話: ${o.phone}</p>
+      <p>Email: ${o.email||'-'}</p>
+      <p>地址: ${o.address||'-'}</p>
+      <p class="mt-2">明細:<br>${items}</p>
+      <p class="font-bold mt-1">總計: $${o.total}</p>
+      <p>狀態: ${o.status==='completed'?'已完成':'處理中'}</p>
+      <p class="text-amber-700 font-bold">預計出貨: ${o.shipTime || '待後台填寫'}</p>
+    </div>`;
+  }).join('');
+}
 let PRODUCTS = getProducts();
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 function init() { PRODUCTS = getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
@@ -216,23 +258,24 @@ function closeCheckout() { document.getElementById('checkoutModal').classList.ad
 function placeOrder() {
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
+  const email = document.getElementById('custEmail').value.trim();
   const address = document.getElementById('custAddress').value.trim();
-  if (!name || !phone) return alert('請填寫姓名與電話');
-  if (!address) return alert('請填寫地址');
+  if (!name || !phone || !email || !address) return alert('請填寫姓名、電話、Email與地址');
   PRODUCTS = getProducts();
   const orders = JSON.parse(localStorage.getItem('orders') || '[]');
   const order = {
-    id: Date.now(), name, phone, address,
-    time: document.getElementById('pickupTime').value,
+    id: Date.now(), name, phone, email, address,
     notes: document.getElementById('notes').value,
-    items: cart.map(i => ({...i, price: PRODUCTS.find(p=>p.id===i.id).price})),
+    items: cart.map(i => ({...i, price: PRODUCTS.find(p=>p.id===i.id).price, name: PRODUCTS.find(p=>p.id===i.id).name})),
     total: cart.reduce((s,i)=>s+PRODUCTS.find(p=>p.id===i.id).price*i.qty,0),
-    status: 'pending', created: new Date().toISOString()
+    status: 'pending',
+    shipTime: '',
+    created: new Date().toISOString()
   };
   orders.push(order);
   localStorage.setItem('orders', JSON.stringify(orders));
   cart = []; saveCart(); updateCartUI(); closeCheckout();
-  alert('訂單已送出！訂單編號: ' + order.id);
+  alert('訂單已送出！\n訂單編號: ' + order.id + '\n可用此編號、電話或 Email 查詢訂單');
 }
 init();
 </script>
