@@ -111,10 +111,11 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 
 <!-- Checkout Modal -->
 <div id="checkoutModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-  <div class="bg-white p-8 rounded-2xl w-full max-w-md">
+  <div class="bg-white p-8 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
     <h3 class="text-2xl font-bold mb-4">填寫訂購資料</h3>
     <input id="custName" placeholder="姓名" class="w-full border p-3 mb-3 rounded">
     <input id="custPhone" placeholder="電話" class="w-full border p-3 mb-3 rounded">
+    <input id="custAddress" placeholder="地址" class="w-full border p-3 mb-3 rounded">
     <input id="pickupTime" type="datetime-local" class="w-full border p-3 mb-3 rounded">
     <textarea id="notes" placeholder="備註（可選）" class="w-full border p-3 mb-4 rounded"></textarea>
     <div class="flex gap-3">
@@ -303,10 +304,12 @@ function closeCheckout() { document.getElementById('checkoutModal').classList.ad
 function placeOrder() {
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
+  const address = document.getElementById('custAddress').value.trim();
   if (!name || !phone) return alert('請填寫姓名與電話');
+  if (!address) return alert('請填寫地址');
   const orders = JSON.parse(localStorage.getItem('orders') || '[]');
   const order = {
-    id: Date.now(), name, phone,
+    id: Date.now(), name, phone, address,
     time: document.getElementById('pickupTime').value,
     notes: document.getElementById('notes').value,
     items: cart.map(i => ({...i, price: PRODUCTS.find(p=>p.id===i.id).price})),
