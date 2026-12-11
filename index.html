@@ -48,7 +48,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
     <h3 id="authTitle" class="text-2xl font-bold mb-4">會員登入</h3>
     <input id="authUser" placeholder="帳號" class="w-full border p-3 mb-3 rounded">
-    <input id="authPass" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded">
+    <input id="authPass" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded" onkeypress="if(event.key==='Enter')doAuth()">
     <div class="flex gap-3"><button onclick="closeAuth()" class="flex-1 border py-2 rounded">取消</button><button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">登入</button></div>
   </div>
 </div>
@@ -140,6 +140,8 @@ async function doAuth() {
   const user = users.find(u => u.username === username && u.password === password);
   if (!user) return alert('帳號或密碼錯誤');
   setCurrentUser(user);
+  document.getElementById('authUser').value = '';
+  document.getElementById('authPass').value = '';
   closeAuth();
   updateAuthUI();
 }
