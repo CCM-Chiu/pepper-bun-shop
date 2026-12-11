@@ -266,7 +266,9 @@ async function getSuppliers() {
 }
 function saveSuppliers(s) { localStorage.setItem('suppliers', JSON.stringify(s)); }
 function saveInventory(inv) { localStorage.setItem('inventory', JSON.stringify(inv)); }
-const RECIPES = {1:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],2:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],3:[{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]};
+const DEFAULT_RECIPES = {1:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],2:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],3:[{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]};
+function getRecipes() { return JSON.parse(localStorage.getItem('recipes') || JSON.stringify(DEFAULT_RECIPES)); }
+function saveRecipes(r) { localStorage.setItem('recipes', JSON.stringify(r)); }
 async function updateProduct(id) {
   const name = document.getElementById('name-'+id).value.trim();
   const desc = document.getElementById('desc-'+id).value.trim();
@@ -639,7 +641,7 @@ async function renderCosts() {
   const inv = await getInventory();
   const PRODUCTS = await getProducts();
   document.getElementById('costsTable').innerHTML = PRODUCTS.map(p => {
-    const recipe = RECIPES[p.id] || [];
+    const recipe = getRecipes()[p.id] || [];
     const cost = recipe.reduce((s,r) => { const ing = inv.find(i=>i.name===r.name); return s+(ing?ing.cost*r.qty:0); }, 0);
     const profit = p.price - cost;
     const margin = p.price ? Math.round(profit/p.price*100) : 0;
@@ -650,37 +652,79 @@ function backToCosts() {
   document.getElementById('costDetailView').classList.add('hidden');
   document.getElementById('costsListView').classList.remove('hidden');
 }
+let currentCostProductId = null;
 async function viewCostDetail(productId) {
+  currentCostProductId = productId;
   const inv = await getInventory();
   const PRODUCTS = await getProducts();
   const p = PRODUCTS.find(x => x.id === productId);
   if (!p) return;
-  const recipe = RECIPES[productId] || [];
+  const recipes = getRecipes();
+  const recipe = recipes[productId] || [];
   let totalCost = 0;
-  const rows = recipe.map(r => {
+  const rows = recipe.map((r, idx) => {
     const ing = inv.find(i => i.name === r.name);
     const unitCost = ing ? ing.cost : 0;
     const cost = unitCost * r.qty;
     totalCost += cost;
-    return `<tr class="border-t"><td class="p-2">${r.name}</td><td class="p-2">${r.qty} ${ing?.unit||''}</td><td class="p-2">$${unitCost.toFixed(2)}</td><td class="p-2 font-bold">$${cost.toFixed(2)}</td></tr>`;
+    return `<tr class="border-t">
+      <td class="p-2">${r.name}</td>
+      <td class="p-2"><input type="number" value="${r.qty}" class="border p-1 rounded w-16" onchange="updateRecipeQty(${idx}, this.value)"> ${ing?.unit||''}</td>
+      <td class="p-2">$${unitCost.toFixed(2)}</td>
+      <td class="p-2 font-bold">$${cost.toFixed(2)}</td>
+      <td class="p-2"><button onclick="delRecipeItem(${idx})" class="text-red-500 text-xs">刪除</button></td>
+    </tr>`;
   }).join('');
   const profit = p.price - totalCost;
   const margin = p.price ? Math.round(profit/p.price*100) : 0;
+  const invOptions = inv.map(i => `<option value="${i.name}">${i.name}</option>`).join('');
   document.getElementById('costsListView').classList.add('hidden');
   document.getElementById('costDetailView').classList.remove('hidden');
   document.getElementById('costDetail').innerHTML = `
     <h3 class="text-xl font-bold mb-4">${p.name} - 成本明細</h3>
     <p class="mb-4">售價：<span class="font-bold text-amber-700">$${p.price}</span></p>
     <table class="w-full mb-4">
-      <thead class="bg-gray-50"><tr><th class="p-2 text-left">材料</th><th class="p-2 text-left">用量</th><th class="p-2 text-left">單位成本</th><th class="p-2 text-left">小計</th></tr></thead>
+      <thead class="bg-gray-50"><tr><th class="p-2 text-left">材料</th><th class="p-2 text-left">用量</th><th class="p-2 text-left">單位成本</th><th class="p-2 text-left">小計</th><th class="p-2">操作</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
+    <div class="flex gap-2 mb-4">
+      <select id="addIngSelect" class="border p-2 rounded">${invOptions}</select>
+      <input id="addIngQty" type="number" placeholder="用量" class="border p-2 rounded w-20">
+      <button onclick="addRecipeItem()" class="bg-green-600 text-white px-4 py-2 rounded">＋ 新增材料</button>
+    </div>
     <div class="bg-amber-50 p-4 rounded">
       <p>總成本：<span class="font-bold">$${totalCost.toFixed(2)}</span></p>
       <p>毛利：<span class="font-bold text-green-600">$${profit.toFixed(2)}</span></p>
       <p>毛利率：<span class="font-bold">${margin}%</span></p>
     </div>
   `;
+}
+function updateRecipeQty(idx, qty) {
+  const recipes = getRecipes();
+  if (recipes[currentCostProductId] && recipes[currentCostProductId][idx]) {
+    recipes[currentCostProductId][idx].qty = parseFloat(qty) || 0;
+    saveRecipes(recipes);
+    viewCostDetail(currentCostProductId);
+  }
+}
+function delRecipeItem(idx) {
+  if (!confirm('確定刪除此材料？')) return;
+  const recipes = getRecipes();
+  if (recipes[currentCostProductId]) {
+    recipes[currentCostProductId].splice(idx, 1);
+    saveRecipes(recipes);
+    viewCostDetail(currentCostProductId);
+  }
+}
+function addRecipeItem() {
+  const name = document.getElementById('addIngSelect').value;
+  const qty = parseFloat(document.getElementById('addIngQty').value) || 0;
+  if (!name || !qty) return alert('請選擇材料並輸入用量');
+  const recipes = getRecipes();
+  if (!recipes[currentCostProductId]) recipes[currentCostProductId] = [];
+  recipes[currentCostProductId].push({name, qty});
+  saveRecipes(recipes);
+  viewCostDetail(currentCostProductId);
 }
 async function renderUsers() {
   document.getElementById('usersListView').classList.remove('hidden');
