@@ -31,6 +31,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
           <button id="loginBtn" onclick="openAuth('login');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100">登入</button>
           <button id="registerBtn" onclick="openAuth('register');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100">註冊</button>
           <button id="lookupBtn" onclick="openOrderLookup();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">查詢訂單</button>
+          <button id="profileBtn" onclick="openProfile();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">個人資料</button>
           <button id="changePwBtn" onclick="openChangePw();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">修改密碼</button>
           <a id="adminLink" href="admin.html" target="_blank" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">後台管理</a>
           <button id="logoutBtn" onclick="logout();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">登出</button>
@@ -166,6 +167,27 @@ async function changePassword() {
   alert('密碼修改成功，請重新登入');
   logout();
 }
+function openProfile() {
+  const user = getCurrentUser();
+  if (!user) return;
+  document.getElementById('profileName').value = user.name || '';
+  document.getElementById('profilePhone').value = user.phone || '';
+  document.getElementById('profileAddress').value = user.address || '';
+  document.getElementById('profileModal').classList.remove('hidden');
+}
+function closeProfile() { document.getElementById('profileModal').classList.add('hidden'); }
+async function saveProfile() {
+  const user = getCurrentUser();
+  if (!user) return;
+  const name = document.getElementById('profileName').value.trim();
+  const phone = document.getElementById('profilePhone').value.trim();
+  const address = document.getElementById('profileAddress').value.trim();
+  await db.from('users').update({name, phone, address}).eq('username', user.username);
+  user.name = name; user.phone = phone; user.address = address;
+  setCurrentUser(user);
+  closeProfile();
+  alert('個人資料已更新');
+}
 function updateAuthUI() {
   const user = getCurrentUser();
   const loginBtn = document.getElementById('loginBtn');
@@ -177,7 +199,7 @@ function updateAuthUI() {
   const userInfo = document.getElementById('userInfo');
   if (user) {
     loginBtn.classList.add('hidden'); registerBtn.classList.add('hidden');
-    logoutBtn.classList.remove('hidden'); changePwBtn.classList.remove('hidden');
+    logoutBtn.classList.remove('hidden'); changePwBtn.classList.remove('hidden'); document.getElementById('profileBtn').classList.remove('hidden');
     lookupBtn.classList.remove('hidden');
     userInfo.classList.remove('hidden');
     userInfo.textContent = user.name || user.username;
@@ -185,7 +207,7 @@ function updateAuthUI() {
     else adminLink.classList.add('hidden');
   } else {
     loginBtn.classList.remove('hidden'); registerBtn.classList.remove('hidden');
-    logoutBtn.classList.add('hidden'); changePwBtn.classList.add('hidden');
+    logoutBtn.classList.add('hidden'); changePwBtn.classList.add('hidden'); document.getElementById('profileBtn').classList.add('hidden');
     lookupBtn.classList.add('hidden');
     adminLink.classList.add('hidden'); userInfo.classList.add('hidden');
   }
@@ -273,7 +295,13 @@ function changeQty(id, delta) {
 }
 function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
 function toggleCart() { document.getElementById('cartSidebar').classList.toggle('translate-x-full'); document.getElementById('overlay').classList.toggle('hidden'); }
-function openCheckout() { if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; } if (!cart.length) return alert('購物車是空的'); document.getElementById('checkoutModal').classList.remove('hidden'); }
+function openCheckout() {
+  const user = getCurrentUser();
+  if (user) {
+    document.getElementById('custName').value = user.name || '';
+    document.getElementById('custPhone').value = user.phone || '';
+    document.getElementById('custAddress').value = user.address || '';
+  } if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; } if (!cart.length) return alert('購物車是空的'); document.getElementById('checkoutModal').classList.remove('hidden'); }
 function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
 let orderSubmitting = false;
 async function placeOrder() {
