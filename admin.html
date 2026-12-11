@@ -33,6 +33,7 @@
       <button onclick="showTab('customers')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👤 客戶排行</button>
       <button onclick="showTab('products')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 產品上架</button>
       <button onclick="showTab('inventory')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 備料庫存</button>
+      <button onclick="showTab('suppliers')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">🏭 供貨廠商</button>
       <button onclick="showTab('costs')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💰 成本營利</button>
       <button onclick="showTab('users')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👥 帳號管理</button>
     </nav>
@@ -111,8 +112,49 @@
       </div>
       <div id="tab-inventory" class="hidden">
         <h2 class="text-2xl font-bold mb-4">備料庫存</h2>
-        <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">材料</th><th class="p-3 text-left">庫存</th><th class="p-3 text-left">單位成本</th><th class="p-3 text-left">狀態</th></tr></thead><tbody id="inventoryTable"></tbody></table></div>
-        <div class="mt-4 bg-white p-4 rounded-xl shadow"><h3 class="font-bold mb-2">補貨</h3><div class="flex gap-2"><select id="invItem" class="border p-2 rounded"></select><input id="invQty" type="number" placeholder="數量" class="border p-2 rounded w-24"><button onclick="addStock()" class="bg-green-600 text-white px-4 py-2 rounded">入庫</button></div></div>
+        <div class="bg-white p-6 rounded-xl shadow mb-6">
+          <h3 class="font-bold mb-3">新增材料</h3>
+          <div class="grid md:grid-cols-3 gap-3">
+            <input id="newInvName" placeholder="材料名稱" class="border p-2 rounded">
+            <input id="newInvUnit" placeholder="單位 (如 g, ml)" class="border p-2 rounded">
+            <input id="newInvStock" type="number" placeholder="初始庫存" class="border p-2 rounded">
+            <input id="newInvCost" type="number" step="0.01" placeholder="單位成本" class="border p-2 rounded">
+            <input id="newInvDesc" placeholder="說明" class="border p-2 rounded">
+            <select id="newInvSupplier" class="border p-2 rounded"></select>
+          </div>
+          <button onclick="addInventoryItem()" class="mt-3 bg-green-600 text-white px-4 py-2 rounded">新增</button>
+        </div>
+        <div class="bg-white rounded-xl shadow overflow-x-auto">
+          <table class="w-full min-w-[800px]">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">材料</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">庫存</th><th class="p-3 text-left">單位成本</th><th class="p-3 text-left">成本金額</th><th class="p-3 text-left">廠商</th><th class="p-3">操作</th></tr></thead>
+            <tbody id="inventoryTable"></tbody>
+          </table>
+        </div>
+        <div class="mt-4 bg-white p-4 rounded-xl shadow">
+          <h3 class="font-bold mb-2">補貨</h3>
+          <div class="flex gap-2"><select id="invItem" class="border p-2 rounded"></select><input id="invQty" type="number" placeholder="數量" class="border p-2 rounded w-24"><button onclick="addStock()" class="bg-green-600 text-white px-4 py-2 rounded">入庫</button></div>
+        </div>
+      </div>
+      <div id="tab-suppliers" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">供貨廠商</h2>
+        <div class="bg-white p-6 rounded-xl shadow mb-6">
+          <h3 class="font-bold mb-3">新增廠商</h3>
+          <div class="grid md:grid-cols-2 gap-3">
+            <input id="newSupName" placeholder="廠商名稱" class="border p-2 rounded">
+            <input id="newSupContact" placeholder="聯絡人" class="border p-2 rounded">
+            <input id="newSupPhone" placeholder="電話" class="border p-2 rounded">
+            <input id="newSupEmail" placeholder="Email" class="border p-2 rounded">
+            <input id="newSupAddress" placeholder="地址" class="border p-2 rounded md:col-span-2">
+            <textarea id="newSupNotes" placeholder="備註" class="border p-2 rounded md:col-span-2"></textarea>
+          </div>
+          <button onclick="addSupplier()" class="mt-3 bg-green-600 text-white px-4 py-2 rounded">新增廠商</button>
+        </div>
+        <div class="bg-white rounded-xl shadow overflow-x-auto">
+          <table class="w-full min-w-[700px]">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">廠商</th><th class="p-3 text-left">聯絡人</th><th class="p-3 text-left">電話</th><th class="p-3 text-left">Email</th><th class="p-3 text-left">地址</th><th class="p-3">操作</th></tr></thead>
+            <tbody id="suppliersTable"></tbody>
+          </table>
+        </div>
       </div>
       <div id="tab-costs" class="hidden">
         <h2 class="text-2xl font-bold mb-4">成本營利計算</h2>
@@ -154,11 +196,25 @@ function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
 function getInventory() {
   let inv = JSON.parse(localStorage.getItem('inventory') || 'null');
   if (!inv) {
-    inv = [{id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000},{id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500},{id:3, name:'青蔥', unit:'g', stock:1000, cost:0.05, threshold:200},{id:4, name:'胡椒', unit:'g', stock:500, cost:0.8, threshold:50},{id:5, name:'芝麻', unit:'g', stock:800, cost:0.1, threshold:100},{id:6, name:'食用油', unit:'ml', stock:2000, cost:0.05, threshold:300},{id:7, name:'起司', unit:'g', stock:500, cost:0.3, threshold:100}];
+    inv = [
+      {id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000, desc:'主餡', supplierId:''},
+      {id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500, desc:'餅皮', supplierId:''},
+      {id:3, name:'青蔥', unit:'g', stock:1000, cost:0.05, threshold:200, desc:'配料', supplierId:''},
+      {id:4, name:'胡椒', unit:'g', stock:500, cost:0.8, threshold:50, desc:'調味', supplierId:''},
+      {id:5, name:'芝麻', unit:'g', stock:800, cost:0.1, threshold:100, desc:'表面', supplierId:''},
+      {id:6, name:'食用油', unit:'ml', stock:2000, cost:0.05, threshold:300, desc:'煎烤', supplierId:''},
+      {id:7, name:'起司', unit:'g', stock:500, cost:0.3, threshold:100, desc:'爆漿用', supplierId:''}
+    ];
     localStorage.setItem('inventory', JSON.stringify(inv));
   }
   return inv;
 }
+function getSuppliers() {
+  let s = JSON.parse(localStorage.getItem('suppliers') || 'null');
+  if (!s) { s = []; localStorage.setItem('suppliers', JSON.stringify(s)); }
+  return s;
+}
+function saveSuppliers(s) { localStorage.setItem('suppliers', JSON.stringify(s)); }
 function saveInventory(inv) { localStorage.setItem('inventory', JSON.stringify(inv)); }
 const RECIPES = {1:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],2:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],3:[{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]};
 function checkAuth() {
@@ -179,13 +235,14 @@ function login() {
 }
 function logout() { localStorage.removeItem('currentUser'); location.href = 'index.html'; }
 function showTab(tab) {
-  ['dashboard','products','customers','orders','inventory','costs','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
+  ['dashboard','products','customers','orders','inventory','suppliers','costs','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
   document.getElementById('tab-'+tab).classList.remove('hidden');
   if (tab === 'dashboard') renderDashboard();
   if (tab === 'products') renderProducts();
   if (tab === 'customers') renderCustomers();
   if (tab === 'orders') renderOrders();
   if (tab === 'inventory') renderInventory();
+  if (tab === 'suppliers') renderSuppliers();
   if (tab === 'costs') renderCosts();
   if (tab === 'users') renderUsers();
 }
@@ -435,8 +492,67 @@ function saveOrderStatus(id) {
 function backToOrders() { renderOrders(); }
 function renderInventory() {
   const inv = getInventory();
-  document.getElementById('inventoryTable').innerHTML = inv.map(i => `<tr class="border-t ${i.stock<i.threshold?'bg-red-50':''}"><td class="p-3">${i.name}</td><td class="p-3">${i.stock} ${i.unit}</td><td class="p-3">$${i.cost}</td><td class="p-3">${i.stock<i.threshold?'<span class="text-red-500">低庫存</span>':'<span class="text-green-500">正常</span>'}</td></tr>`).join('');
+  const suppliers = getSuppliers();
+  document.getElementById('newInvSupplier').innerHTML = '<option value="">選擇廠商</option>' + suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('inventoryTable').innerHTML = inv.map(i => {
+    const sup = suppliers.find(s => s.id === i.supplierId);
+    const totalCost = (i.stock * i.cost).toFixed(1);
+    return `<tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}">
+      <td class="p-2"><input id="invn-${i.id}" value="${i.name}" class="border p-1 rounded w-20 text-sm"></td>
+      <td class="p-2"><input id="invd-${i.id}" value="${i.desc||''}" class="border p-1 rounded w-24 text-sm"></td>
+      <td class="p-2"><input type="number" id="invs-${i.id}" value="${i.stock}" class="border p-1 rounded w-16 text-sm"> ${i.unit}</td>
+      <td class="p-2"><input type="number" step="0.01" id="invc-${i.id}" value="${i.cost}" class="border p-1 rounded w-16 text-sm"></td>
+      <td class="p-2 font-bold">$${totalCost}</td>
+      <td class="p-2">
+        <select id="invsup-${i.id}" class="border p-1 rounded text-sm">
+          <option value="">-</option>
+          ${suppliers.map(s => `<option value="${s.id}" ${s.id===i.supplierId?'selected':''}>${s.name}</option>`).join('')}
+        </select>
+      </td>
+      <td class="p-2">
+        <button onclick="updateInvItem(${i.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">儲存</button>
+        <button onclick="delInvItem(${i.id})" class="text-red-500 text-xs ml-1">刪</button>
+      </td>
+    </tr>`;
+  }).join('');
   document.getElementById('invItem').innerHTML = inv.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+}
+function updateInvItem(id) {
+  let inv = getInventory();
+  const item = inv.find(i => i.id === id);
+  if (!item) return;
+  item.name = document.getElementById('invn-'+id).value.trim();
+  item.desc = document.getElementById('invd-'+id).value.trim();
+  item.stock = parseFloat(document.getElementById('invs-'+id).value) || 0;
+  item.cost = parseFloat(document.getElementById('invc-'+id).value) || 0;
+  item.supplierId = document.getElementById('invsup-'+id).value;
+  saveInventory(inv);
+  alert('已更新');
+  renderInventory();
+}
+function addInventoryItem() {
+  const name = document.getElementById('newInvName').value.trim();
+  const unit = document.getElementById('newInvUnit').value.trim() || 'g';
+  const stock = parseFloat(document.getElementById('newInvStock').value) || 0;
+  const cost = parseFloat(document.getElementById('newInvCost').value) || 0;
+  const desc = document.getElementById('newInvDesc').value.trim();
+  const supplierId = document.getElementById('newInvSupplier').value;
+  if (!name) return alert('請填寫材料名稱');
+  let inv = getInventory();
+  inv.push({id: Date.now(), name, unit, stock, cost, threshold: 100, desc, supplierId});
+  saveInventory(inv);
+  document.getElementById('newInvName').value = '';
+  document.getElementById('newInvUnit').value = '';
+  document.getElementById('newInvStock').value = '';
+  document.getElementById('newInvCost').value = '';
+  document.getElementById('newInvDesc').value = '';
+  alert('材料已新增');
+  renderInventory();
+}
+function delInvItem(id) {
+  if (!confirm('確定刪除？')) return;
+  saveInventory(getInventory().filter(i => i.id !== id));
+  renderInventory();
 }
 function addStock() {
   const id = parseInt(document.getElementById('invItem').value);
@@ -448,6 +564,60 @@ function addStock() {
   saveInventory(inv);
   renderInventory();
   document.getElementById('invQty').value = '';
+}
+function renderSuppliers() {
+  const suppliers = getSuppliers();
+  document.getElementById('suppliersTable').innerHTML = suppliers.map(s => `
+    <tr class="border-t">
+      <td class="p-2"><input id="supn-${s.id}" value="${s.name}" class="border p-1 rounded w-24 text-sm"></td>
+      <td class="p-2"><input id="supc-${s.id}" value="${s.contact||''}" class="border p-1 rounded w-20 text-sm"></td>
+      <td class="p-2"><input id="supp-${s.id}" value="${s.phone||''}" class="border p-1 rounded w-24 text-sm"></td>
+      <td class="p-2"><input id="supe-${s.id}" value="${s.email||''}" class="border p-1 rounded w-32 text-sm"></td>
+      <td class="p-2"><input id="supa-${s.id}" value="${s.address||''}" class="border p-1 rounded w-40 text-sm"></td>
+      <td class="p-2">
+        <button onclick="updateSupplier(${s.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">儲存</button>
+        <button onclick="delSupplier(${s.id})" class="text-red-500 text-xs ml-1">刪</button>
+      </td>
+    </tr>
+    <tr class="border-t bg-gray-50"><td colspan="6" class="p-2 text-sm text-gray-600">備註：<input id="supno-${s.id}" value="${s.notes||''}" class="border p-1 rounded w-full text-sm"></td></tr>
+  `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無廠商</td></tr>';
+}
+function addSupplier() {
+  const name = document.getElementById('newSupName').value.trim();
+  if (!name) return alert('請填寫廠商名稱');
+  let suppliers = getSuppliers();
+  suppliers.push({
+    id: Date.now(),
+    name,
+    contact: document.getElementById('newSupContact').value.trim(),
+    phone: document.getElementById('newSupPhone').value.trim(),
+    email: document.getElementById('newSupEmail').value.trim(),
+    address: document.getElementById('newSupAddress').value.trim(),
+    notes: document.getElementById('newSupNotes').value.trim()
+  });
+  saveSuppliers(suppliers);
+  ['newSupName','newSupContact','newSupPhone','newSupEmail','newSupAddress','newSupNotes'].forEach(id => document.getElementById(id).value = '');
+  alert('廠商已新增');
+  renderSuppliers();
+}
+function updateSupplier(id) {
+  let suppliers = getSuppliers();
+  const s = suppliers.find(x => x.id === id);
+  if (!s) return;
+  s.name = document.getElementById('supn-'+id).value.trim();
+  s.contact = document.getElementById('supc-'+id).value.trim();
+  s.phone = document.getElementById('supp-'+id).value.trim();
+  s.email = document.getElementById('supe-'+id).value.trim();
+  s.address = document.getElementById('supa-'+id).value.trim();
+  s.notes = document.getElementById('supno-'+id).value.trim();
+  saveSuppliers(suppliers);
+  alert('已更新');
+  renderSuppliers();
+}
+function delSupplier(id) {
+  if (!confirm('確定刪除廠商？')) return;
+  saveSuppliers(getSuppliers().filter(s => s.id !== id));
+  renderSuppliers();
 }
 function renderCosts() {
   const inv = getInventory();
