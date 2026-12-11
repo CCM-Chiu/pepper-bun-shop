@@ -198,7 +198,7 @@ function checkAuth() {
   if (user && user.role === 'admin') { document.getElementById('adminPanel').classList.remove('hidden'); showTab('dashboard'); }
   else { document.getElementById('loginScreen').classList.remove('hidden'); }
 }
-function login() {
+async function login() {
   const pass = document.getElementById('password').value;
   const users = await getUsers();
   const admin = users.find(u => u.role === 'admin' && u.password === pass);
@@ -284,7 +284,7 @@ async function renderProducts() {
     </tr>
   `).join('');
 }
-function editProduct(id) {
+async function editProduct(id) {
   const products = await getProducts();
   const p = products.find(x => x.id === id);
   if (!p) return;
@@ -326,7 +326,7 @@ async function renderCustomers() {
     </tr>
   `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無客戶資料</td></tr>';
 }
-function viewCustomer(name) {
+async function viewCustomer(name) {
   const { data: allOrders } = await db.from('orders').select('*');
   const orders = getPeriodOrders(allOrders, custPeriod).filter(o => (o.customer_name||'未知') === name);
   const PRODUCTS = await getProducts();
@@ -438,7 +438,7 @@ async function renderInventory() {
   }).join('');
   document.getElementById('invItem').innerHTML = inv.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
 }
-function editInvItem(id) {
+async function editInvItem(id) {
   const inv = await getInventory();
   const i = inv.find(x => x.id === id);
   if (!i) return;
@@ -479,7 +479,7 @@ async function renderSuppliers() {
     <tr class="border-t bg-gray-50" id="supnoterow-${s.id}"><td colspan="6" class="p-2 text-sm text-gray-600">備註：${s.notes||'-'}</td></tr>
   `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無廠商</td></tr>';
 }
-function editSupplier(id) {
+async function editSupplier(id) {
   const suppliers = await getSuppliers();
   const s = suppliers.find(x => x.id === id);
   if (!s) return;
