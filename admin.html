@@ -408,7 +408,7 @@ async function login() {
   const users = await getUsers();
   let admin = null;
   for (const u of users.filter(x => x.role === 'admin')) {
-    if (await bcrypt.compare(pass, u.password)) { admin = u; break; }
+    if (await dcodeIO.bcrypt.compare(pass, u.password)) { admin = u; break; }
   }
   if (admin) {
     localStorage.setItem('currentUser', JSON.stringify(admin));
