@@ -168,7 +168,7 @@ async function doAuth() {
   const attempts = getLoginAttempts(username);
   if (attempts.lockUntil && Date.now() < attempts.lockUntil) {
     const mins = Math.ceil((attempts.lockUntil - Date.now()) / 60000);
-    return alert('帳號已鎖定，請 ' + mins + ' 分鐘後再試');
+    return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
   }
   const user = users.find(u => u.username === username && u.password === password);
   if (!user) {
@@ -177,7 +177,7 @@ async function doAuth() {
       attempts.lockUntil = Date.now() + 10 * 60 * 1000;
       attempts.count = 0;
       setLoginAttempts(username, attempts);
-      return alert('密碼錯誤次數過多，帳號已鎖定 10 分鐘');
+      return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
     }
     setLoginAttempts(username, attempts);
     return alert('帳號或密碼錯誤（剩餘 ' + (5 - attempts.count) + ' 次）');
