@@ -527,7 +527,12 @@ async function renderCosts() {
 }
 async function renderUsers() {
   const users = await getUsers();
-  document.getElementById('usersTable').innerHTML = users.map(u => `<tr class="border-t"><td class="p-3">${u.username}</td><td class="p-3">${u.name||'-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td><td class="p-3"><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td></tr>`).join('');
+  document.getElementById('usersTable').innerHTML = users.map(u => `<tr class="border-t"><td class="p-3"><button onclick="viewUser(${u.id})" class="text-amber-700 underline">${u.username}</button></td><td class="p-3">${u.name||'-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td><td class="p-3"><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td></tr>`).join('');
+}
+async function viewUser(id) {
+  const { data: u } = await db.from('users').select('*').eq('id', id).single();
+  if (!u) return;
+  alert(`帳號：${u.username}\n姓名：${u.name||'-'}\n電話：${u.phone||'-'}\n地址：${u.address||'-'}\n群組：${u.role==='admin'?'管理員':'會員'}`);
 }
 async function addUser() {
   const username = document.getElementById('newUser').value.trim();
