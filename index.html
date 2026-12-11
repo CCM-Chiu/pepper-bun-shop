@@ -6,6 +6,7 @@
 <title>越來越胡椒餅</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 body { font-family: 'Noto Sans TC', sans-serif; }
@@ -137,6 +138,12 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+async function hashPassword(password) {
+  return await bcrypt.hash(password, 10);
+}
+async function verifyPassword(password, hash) {
+  return await bcrypt.compare(password, hash);
+}
 
 async function getProducts() {
   const { data, error } = await db.from('products').select('*').order('id');
@@ -206,7 +213,8 @@ async function doAuth() {
   if (authMode === 'register') {
     if (users.find(u => u.username === username)) return alert('帳號已存在');
     const verifyCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const { error } = await db.from('users').insert({username, password, role:'member', name:username, verified: false, verify_code: verifyCode});
+    const hashedPw = await hashPassword(password);
+    const { error } = await db.from('users').insert({username, password: hashedPw, role:'member', name:username, verified: false, verify_code: verifyCode});
     if (error) return alert('註冊失敗：' + error.message);
     document.getElementById('verifyCodeDisplay').textContent = verifyCode;
     document.getElementById('verifyInput').value = '';
@@ -222,12 +230,13 @@ async function doAuth() {
     const mins = Math.ceil((attempts.lockUntil - Date.now()) / 60000);
     document.getElementById('authPass').value = ''; return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
   }
-  const user = users.find(u => u.username === username && u.password === password);
-  if (user && !user.verified) {
+  const user = users.find(u => u.username === username);
+  const userMatch = (user && await verifyPassword(password, user.password)) ? user : null;
+  if (userMatch && !userMatch.verified) {
     document.getElementById('authPass').value = '';
     return alert('帳號尚未驗證，請重新註冊');
   }
-  if (!user) {
+  if (!userMatch) {
     attempts.count = (attempts.count || 0) + 1;
     if (attempts.count >= 5) {
       attempts.lockUntil = Date.now() + 10 * 60 * 1000;
@@ -239,7 +248,7 @@ async function doAuth() {
     document.getElementById('authPass').value = ''; return alert('帳號或密碼錯誤（剩餘 ' + (5 - attempts.count) + ' 次）');
   }
   clearLoginAttempts(username);
-  setCurrentUser(user);
+  setCurrentUser(userMatch);
   document.getElementById('authUser').value = '';
   document.getElementById('authPass').value = '';
   closeAuth();
@@ -260,8 +269,9 @@ async function changePassword() {
   const users = await getUsers();
   const u = users.find(x => x.username === user.username);
   if (!u) return alert('找不到帳號');
-  if (u.password !== oldPass) return alert('舊密碼錯誤');
-  await db.from('users').update({password: newPass}).eq('username', user.username);
+  if (!await verifyPassword(oldPass, u.password)) return alert('舊密碼錯誤');
+  const hashedNew = await hashPassword(newPass);
+  await db.from('users').update({password: hashedNew}).eq('username', user.username);
   closeChangePw();
   alert('密碼修改成功，請重新登入');
   logout();
@@ -275,7 +285,7 @@ async function openProfile() {
     document.getElementById('profilePhone').value = user.phone || '';
     document.getElementById('profileEmail').value = user.email || '';
     document.getElementById('profileAddress').value = user.address || '';
-    setCurrentUser(user);
+    setCurrentUser(userMatch);
   }
   document.getElementById('profileModal').classList.remove('hidden');
 }
@@ -289,7 +299,7 @@ async function saveProfile() {
   const address = document.getElementById('profileAddress').value.trim();
   await db.from('users').update({name, phone, email, address}).eq('username', user.username);
   user.name = name; user.phone = phone; user.email = email; user.address = address;
-  setCurrentUser(user);
+  setCurrentUser(userMatch);
   closeProfile();
   alert('個人資料已更新');
 }
@@ -423,7 +433,7 @@ async function openCheckout() {
     document.getElementById('custPhone').value = user.phone || '';
     document.getElementById('custEmail').value = user.email || '';
     document.getElementById('custAddress').value = user.address || '';
-    setCurrentUser(user);
+    setCurrentUser(userMatch);
   }
   document.getElementById('checkoutModal').classList.remove('hidden');
 }
