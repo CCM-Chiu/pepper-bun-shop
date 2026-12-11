@@ -163,7 +163,29 @@
       </div>
       <div id="tab-users" class="hidden">
         <h2 class="text-2xl font-bold mb-4">帳號管理</h2>
-        <div class="bg-white p-6 rounded-xl shadow mb-6"><h3 class="font-bold mb-3">新增帳號</h3><div class="flex gap-3 flex-wrap"><input id="newUser" placeholder="帳號" class="border p-2 rounded"><input id="newPass" placeholder="密碼" class="border p-2 rounded"><input id="newName" placeholder="名稱" class="border p-2 rounded"><select id="newRole" class="border p-2 rounded"><option value="member">會員</option><option value="admin">管理員</option></select><button onclick="addUser()" class="bg-green-600 text-white px-4 py-2 rounded">新增</button></div></div>
+        <button onclick="openAddUser()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">＋ 新增帳號</button>
+        <div id="addUserModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div class="bg-white p-6 rounded-xl w-96 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">新增帳號</h3>
+            <div class="space-y-3">
+              <input id="newUser" placeholder="帳號 *" class="border p-2 rounded w-full">
+              <input id="newPass" type="password" placeholder="密碼 *" class="border p-2 rounded w-full">
+              <input id="newPass2" type="password" placeholder="確認密碼 *" class="border p-2 rounded w-full">
+              <input id="newName" placeholder="姓名" class="border p-2 rounded w-full">
+              <input id="newPhone" placeholder="電話" class="border p-2 rounded w-full">
+              <input id="newEmail" placeholder="Email" class="border p-2 rounded w-full">
+              <input id="newAddress" placeholder="地址" class="border p-2 rounded w-full">
+              <select id="newRole" class="border p-2 rounded w-full">
+                <option value="member">會員</option>
+                <option value="admin">管理員</option>
+              </select>
+            </div>
+            <div class="flex gap-3 mt-4">
+              <button onclick="closeAddUser()" class="flex-1 border py-2 rounded">取消</button>
+              <button onclick="addUser()" class="flex-1 bg-green-600 text-white py-2 rounded">新增</button>
+            </div>
+          </div>
+        </div>
         <div id="usersListView">
           <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
         </div>
@@ -584,17 +606,26 @@ async function resetPassword(id, username) {
   await db.from('users').update({password: newPass}).eq('id', id);
   alert('密碼已重設為：' + newPass);
 }
+function openAddUser() { document.getElementById('addUserModal').classList.remove('hidden'); }
+function closeAddUser() { document.getElementById('addUserModal').classList.add('hidden'); }
 async function addUser() {
   const username = document.getElementById('newUser').value.trim();
   const password = document.getElementById('newPass').value;
+  const password2 = document.getElementById('newPass2').value;
   const name = document.getElementById('newName').value.trim();
+  const phone = document.getElementById('newPhone').value.trim();
+  const email = document.getElementById('newEmail').value.trim();
+  const address = document.getElementById('newAddress').value.trim();
   const role = document.getElementById('newRole').value;
   if (!username || !password) return alert('請填寫帳號與密碼');
+  if (password !== password2) return alert('兩次密碼不一致');
   const users = await getUsers();
   if (users.find(u => u.username === username)) return alert('帳號已存在');
-  await db.from('users').insert({username, password, role, name: name || username});
+  await db.from('users').insert({username, password, role, name: name || username, phone, email, address});
+  closeAddUser();
   renderUsers();
   alert('帳號已建立');
+  ['newUser','newPass','newPass2','newName','newPhone','newEmail','newAddress'].forEach(id => document.getElementById(id).value = '');
 }
 async function delUser(username) {
   if (username === 'admin') return alert('無法刪除預設管理員');
