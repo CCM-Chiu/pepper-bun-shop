@@ -26,7 +26,7 @@
   <div class="flex">
     <nav class="w-48 bg-white min-h-screen p-4 shadow">
       <button onclick="showTab('dashboard')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📊 儀表板</button>
-      <button onclick="showTab('products')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💵 產品單價</button>
+      <button onclick="showTab('products')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 產品上架</button>
       <button onclick="showTab('customers')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👤 客戶排行</button>
       <button onclick="showTab('orders')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📋 訂單管理</button>
       <button onclick="showTab('inventory')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 備料庫存</button>
@@ -51,11 +51,24 @@
         <div class="grid md:grid-cols-2 gap-6"><div class="bg-white p-4 rounded-xl shadow"><canvas id="trendChart"></canvas></div><div class="bg-white p-4 rounded-xl shadow"><canvas id="productChart"></canvas></div></div>
       </div>
       <div id="tab-products" class="hidden">
-        <h2 class="text-2xl font-bold mb-4">產品單價管理</h2>
-        <div class="bg-white p-6 rounded-xl shadow">
-          <table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">單價</th><th class="p-3">操作</th></tr></thead><tbody id="productsTable"></tbody></table>
+        <h2 class="text-2xl font-bold mb-4">產品上架管理</h2>
+        <div class="bg-white p-6 rounded-xl shadow mb-6">
+          <h3 class="font-bold mb-3">新增產品</h3>
+          <div class="grid md:grid-cols-2 gap-3">
+            <input id="newProdName" placeholder="產品名稱" class="border p-2 rounded">
+            <input id="newProdPrice" type="number" placeholder="價格" class="border p-2 rounded">
+            <input id="newProdDesc" placeholder="說明" class="border p-2 rounded">
+            <input id="newProdImg" placeholder="圖片網址或路徑 (如 images/pepper1.jpg)" class="border p-2 rounded">
+          </div>
+          <button onclick="addProduct()" class="mt-3 bg-green-600 text-white px-4 py-2 rounded">新增上架</button>
         </div>
-        <p class="text-sm text-gray-500 mt-4">修改單價後，前台會立即同步更新。</p>
+        <div class="bg-white p-6 rounded-xl shadow">
+          <table class="w-full">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">圖片路徑</th><th class="p-3">操作</th></tr></thead>
+            <tbody id="productsTable"></tbody>
+          </table>
+        </div>
+        <p class="text-sm text-gray-500 mt-4">修改後前台會同步更新。圖片可填網址或 images/ 下的檔名。</p>
       </div>
       <div id="tab-customers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">客戶消費排行</h2>
@@ -206,20 +219,50 @@ function renderProducts() {
   const products = getProducts();
   document.getElementById('productsTable').innerHTML = products.map(p => `
     <tr class="border-t">
-      <td class="p-3">${p.name}</td>
-      <td class="p-3"><input type="number" id="price-${p.id}" value="${p.price}" class="border p-1 rounded w-24"></td>
-      <td class="p-3"><button onclick="updatePrice(${p.id})" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">儲存</button></td>
+      <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded" onerror="this.src='images/logo.jpg'"></td>
+      <td class="p-3"><input id="name-${p.id}" value="${p.name}" class="border p-1 rounded w-full"></td>
+      <td class="p-3"><input type="number" id="price-${p.id}" value="${p.price}" class="border p-1 rounded w-20"></td>
+      <td class="p-3"><input id="img-${p.id}" value="${p.img}" class="border p-1 rounded w-full text-xs"></td>
+      <td class="p-3">
+        <button onclick="updateProduct(${p.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
+        <button onclick="delProduct(${p.id})" class="text-red-500 text-sm ml-1">刪除</button>
+      </td>
     </tr>
   `).join('');
 }
-function updatePrice(id) {
+function updateProduct(id) {
+  const name = document.getElementById('name-'+id).value.trim();
   const price = parseInt(document.getElementById('price-'+id).value);
-  if (!price || price <= 0) return alert('請輸入有效單價');
+  const img = document.getElementById('img-'+id).value.trim();
+  if (!name || !price || price <= 0) return alert('請填寫名稱與有效價格');
   let products = getProducts();
   const p = products.find(x => x.id === id);
-  if (p) p.price = price;
+  if (p) { p.name = name; p.price = price; p.img = img || p.img; }
   saveProducts(products);
-  alert('單價已更新，前台將同步顯示新價格');
+  alert('已更新，前台會同步顯示');
+  renderProducts();
+}
+function addProduct() {
+  const name = document.getElementById('newProdName').value.trim();
+  const price = parseInt(document.getElementById('newProdPrice').value);
+  const desc = document.getElementById('newProdDesc').value.trim();
+  const img = document.getElementById('newProdImg').value.trim() || 'images/logo.jpg';
+  if (!name || !price || price <= 0) return alert('請填寫名稱與價格');
+  let products = getProducts();
+  const id = Date.now();
+  products.push({id, name, price, desc, img});
+  saveProducts(products);
+  document.getElementById('newProdName').value = '';
+  document.getElementById('newProdPrice').value = '';
+  document.getElementById('newProdDesc').value = '';
+  document.getElementById('newProdImg').value = '';
+  alert('產品已上架，前台重新整理即可看到');
+  renderProducts();
+}
+function delProduct(id) {
+  if (!confirm('確定下架此產品？')) return;
+  saveProducts(getProducts().filter(p => p.id !== id));
+  renderProducts();
 }
 function renderCustomers() {
   const orders = JSON.parse(localStorage.getItem('orders') || '[]');
