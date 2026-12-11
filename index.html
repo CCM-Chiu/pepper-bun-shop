@@ -45,6 +45,16 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   </div>
 </header>
 <div id="imgModal" onclick="closeImg()"><img id="imgModalSrc" src="" alt=""></div>
+<div id="verifyModal" class="fixed inset-0 bg-black/50 hidden z-[70] flex items-center justify-center">
+  <div class="bg-white p-6 rounded-xl w-96 text-center">
+    <h3 class="text-2xl font-bold mb-4">帳號驗證</h3>
+    <p class="mb-2">您的驗證碼是：</p>
+    <p id="verifyCodeDisplay" class="text-3xl font-bold text-amber-600 mb-4 tracking-widest"></p>
+    <p class="text-sm text-gray-500 mb-4">請記下驗證碼，然後在下方輸入</p>
+    <input id="verifyInput" placeholder="輸入驗證碼" class="w-full border p-3 mb-4 rounded text-center text-xl tracking-widest">
+    <button onclick="submitVerify()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">確認驗證</button>
+  </div>
+</div>
 <div id="authModal" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
     <h3 id="authTitle" class="text-2xl font-bold mb-4">會員登入</h3>
@@ -148,6 +158,19 @@ async function saveUserPassword(username, newPassword) {
 function getCurrentUser() { return JSON.parse(localStorage.getItem('currentUser') || 'null'); }
 function setCurrentUser(u) { localStorage.setItem('currentUser', JSON.stringify(u)); }
 let authMode = 'login';
+async function submitVerify() {
+  const input = document.getElementById('verifyInput');
+  const username = input.dataset.username;
+  const code = input.dataset.code;
+  if (input.value.toUpperCase() === code) {
+    await db.from('users').update({verified: true}).eq('username', username);
+    document.getElementById('verifyModal').classList.add('hidden');
+    alert('驗證成功！請登入');
+    openAuth('login');
+  } else {
+    alert('驗證碼錯誤，請重新輸入');
+  }
+}
 function openAuth(mode) {
   authMode = mode;
   document.getElementById('authTitle').textContent = mode === 'login' ? '會員登入' : '會員註冊';
@@ -183,8 +206,12 @@ async function doAuth() {
     const verifyCode = Math.random().toString(36).substring(2, 8).toUpperCase();
     const { error } = await db.from('users').insert({username, password, role:'member', name:username, verified: false, verify_code: verifyCode});
     if (error) return alert('註冊失敗：' + error.message);
-    alert('註冊成功！\n\n您的驗證碼是：' + verifyCode + '\n\n請記下驗證碼，登入時需要輸入。');
-    openAuth('login');
+    document.getElementById('verifyCodeDisplay').textContent = verifyCode;
+    document.getElementById('verifyInput').value = '';
+    document.getElementById('verifyInput').dataset.username = username;
+    document.getElementById('verifyInput').dataset.code = verifyCode;
+    closeAuth();
+    document.getElementById('verifyModal').classList.remove('hidden');
     return;
   }
   // Check lockout
@@ -195,14 +222,8 @@ async function doAuth() {
   }
   const user = users.find(u => u.username === username && u.password === password);
   if (user && !user.verified) {
-    const code = prompt('帳號尚未驗證，請輸入驗證碼：');
-    if (code && code.toUpperCase() === user.verify_code) {
-      await db.from('users').update({verified: true}).eq('username', username);
-      user.verified = true;
-    } else {
-      document.getElementById('authPass').value = '';
-      return alert('驗證碼錯誤');
-    }
+    document.getElementById('authPass').value = '';
+    return alert('帳號尚未驗證，請重新註冊');
   }
   if (!user) {
     attempts.count = (attempts.count || 0) + 1;
