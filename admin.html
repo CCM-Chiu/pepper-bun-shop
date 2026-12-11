@@ -20,7 +20,10 @@
 </div>
 <div id="adminPanel" class="hidden">
   <header class="bg-amber-900 text-white p-4 flex justify-between">
-    <h1 class="text-xl font-bold">胡椒餅管理系統</h1>
+    <div class="flex items-center gap-3">
+      <img src="images/logo.jpg" alt="Logo" class="w-10 h-10 rounded-full border-2 border-amber-300 object-cover">
+      <h1 class="text-xl font-bold">胡椒餅管理系統</h1>
+    </div>
     <div><button onclick="logout()" class="bg-red-600 px-4 py-1 rounded">登出</button><a href="index.html" class="ml-4 underline">前台</a></div>
   </header>
   <div class="flex">
@@ -64,7 +67,7 @@
         </div>
         <div class="bg-white p-6 rounded-xl shadow">
           <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">圖片路徑</th><th class="p-3">操作</th></tr></thead>
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">換圖</th><th class="p-3">操作</th></tr></thead>
             <tbody id="productsTable"></tbody>
           </table>
         </div>
@@ -221,8 +224,9 @@ function renderProducts() {
     <tr class="border-t">
       <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded" onerror="this.src='images/logo.jpg'"></td>
       <td class="p-3"><input id="name-${p.id}" value="${p.name}" class="border p-1 rounded w-full"></td>
+      <td class="p-3"><input id="desc-${p.id}" value="${p.desc||''}" class="border p-1 rounded w-full"></td>
       <td class="p-3"><input type="number" id="price-${p.id}" value="${p.price}" class="border p-1 rounded w-20"></td>
-      <td class="p-3"><input id="img-${p.id}" type="file" accept="image/*" class="text-xs w-32"></td>
+      <td class="p-3"><input id="img-${p.id}" type="file" accept="image/*" class="text-xs w-28"></td>
       <td class="p-3">
         <button onclick="updateProduct(${p.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
         <button onclick="delProduct(${p.id})" class="text-red-500 text-sm ml-1">刪除</button>
@@ -232,6 +236,7 @@ function renderProducts() {
 }
 function updateProduct(id) {
   const name = document.getElementById('name-'+id).value.trim();
+  const desc = document.getElementById('desc-'+id).value.trim();
   const price = parseInt(document.getElementById('price-'+id).value);
   const fileInput = document.getElementById('img-'+id);
   if (!name || !price || price <= 0) return alert('請填寫名稱與有效價格');
@@ -239,6 +244,7 @@ function updateProduct(id) {
   const p = products.find(x => x.id === id);
   if (!p) return;
   p.name = name;
+  p.desc = desc;
   p.price = price;
   if (fileInput.files && fileInput.files[0]) {
     const reader = new FileReader();
