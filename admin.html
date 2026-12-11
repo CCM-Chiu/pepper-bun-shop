@@ -146,7 +146,7 @@
         </div>
         <div class="bg-white rounded-xl shadow overflow-x-auto">
           <table class="w-full min-w-[800px]">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">材料</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">庫存</th><th class="p-3 text-left">單位成本</th><th class="p-3 text-left">成本金額</th><th class="p-3 text-left">廠商</th><th class="p-3">操作</th></tr></thead>
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">材料名稱</th><th class="p-3 text-left">進貨總價</th><th class="p-3 text-left">庫存</th><th class="p-3 text-left">單位</th><th class="p-3 text-left">單位成本</th><th class="p-3 text-left">廠商</th><th class="p-3 text-left">說明</th><th class="p-3">操作</th></tr></thead>
             <tbody id="inventoryTable"></tbody>
           </table>
         </div>
@@ -532,11 +532,12 @@ async function renderInventory() {
     const totalCost = (i.stock * i.cost).toFixed(1);
     return `<tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}" id="invrow-${i.id}">
       <td class="p-2">${i.name}</td>
-      <td class="p-2">${i.desc||'-'}</td>
-      <td class="p-2">${i.stock} ${i.unit}</td>
-      <td class="p-2">$${i.cost}</td>
       <td class="p-2 font-bold">$${totalCost}</td>
+      <td class="p-2">${i.stock}</td>
+      <td class="p-2">${i.unit||'-'}</td>
+      <td class="p-2">$${i.cost}</td>
       <td class="p-2">${sup ? sup.name : '-'}</td>
+      <td class="p-2">${i.description||i.desc||'-'}</td>
       <td class="p-2">
         <button onclick="editInvItem(${i.id})" class="text-amber-700 text-xs">修改</button>
         <button onclick="delInvItem(${i.id})" class="text-red-500 text-xs ml-1">刪</button>
