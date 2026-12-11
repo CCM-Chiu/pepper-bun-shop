@@ -58,7 +58,7 @@
             <input id="newProdName" placeholder="產品名稱" class="border p-2 rounded">
             <input id="newProdPrice" type="number" placeholder="價格" class="border p-2 rounded">
             <input id="newProdDesc" placeholder="說明" class="border p-2 rounded">
-            <input id="newProdImg" placeholder="圖片網址或路徑 (如 images/pepper1.jpg)" class="border p-2 rounded">
+            <input id="newProdImg" type="file" accept="image/*" class="border p-2 rounded">
           </div>
           <button onclick="addProduct()" class="mt-3 bg-green-600 text-white px-4 py-2 rounded">新增上架</button>
         </div>
@@ -68,7 +68,7 @@
             <tbody id="productsTable"></tbody>
           </table>
         </div>
-        <p class="text-sm text-gray-500 mt-4">修改後前台會同步更新。圖片可填網址或 images/ 下的檔名。</p>
+        <p class="text-sm text-gray-500 mt-4">修改後前台會同步更新。圖片請上傳（建議小於 500KB）。</p>
       </div>
       <div id="tab-customers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">客戶消費排行</h2>
@@ -222,7 +222,7 @@ function renderProducts() {
       <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded" onerror="this.src='images/logo.jpg'"></td>
       <td class="p-3"><input id="name-${p.id}" value="${p.name}" class="border p-1 rounded w-full"></td>
       <td class="p-3"><input type="number" id="price-${p.id}" value="${p.price}" class="border p-1 rounded w-20"></td>
-      <td class="p-3"><input id="img-${p.id}" value="${p.img}" class="border p-1 rounded w-full text-xs"></td>
+      <td class="p-3"><input id="img-${p.id}" type="file" accept="image/*" class="text-xs w-32"></td>
       <td class="p-3">
         <button onclick="updateProduct(${p.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
         <button onclick="delProduct(${p.id})" class="text-red-500 text-sm ml-1">刪除</button>
@@ -233,31 +233,52 @@ function renderProducts() {
 function updateProduct(id) {
   const name = document.getElementById('name-'+id).value.trim();
   const price = parseInt(document.getElementById('price-'+id).value);
-  const img = document.getElementById('img-'+id).value.trim();
+  const fileInput = document.getElementById('img-'+id);
   if (!name || !price || price <= 0) return alert('請填寫名稱與有效價格');
   let products = getProducts();
   const p = products.find(x => x.id === id);
-  if (p) { p.name = name; p.price = price; p.img = img || p.img; }
-  saveProducts(products);
-  alert('已更新，前台會同步顯示');
-  renderProducts();
+  if (!p) return;
+  p.name = name;
+  p.price = price;
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      p.img = e.target.result;
+      saveProducts(products);
+      alert('已更新（含新圖片），前台會同步顯示');
+      renderProducts();
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    saveProducts(products);
+    alert('已更新，前台會同步顯示');
+    renderProducts();
+  }
 }
 function addProduct() {
   const name = document.getElementById('newProdName').value.trim();
   const price = parseInt(document.getElementById('newProdPrice').value);
   const desc = document.getElementById('newProdDesc').value.trim();
-  const img = document.getElementById('newProdImg').value.trim() || 'images/logo.jpg';
+  const fileInput = document.getElementById('newProdImg');
   if (!name || !price || price <= 0) return alert('請填寫名稱與價格');
-  let products = getProducts();
-  const id = Date.now();
-  products.push({id, name, price, desc, img});
-  saveProducts(products);
-  document.getElementById('newProdName').value = '';
-  document.getElementById('newProdPrice').value = '';
-  document.getElementById('newProdDesc').value = '';
-  document.getElementById('newProdImg').value = '';
-  alert('產品已上架，前台重新整理即可看到');
-  renderProducts();
+  const finish = (img) => {
+    let products = getProducts();
+    products.push({id: Date.now(), name, price, desc, img});
+    saveProducts(products);
+    document.getElementById('newProdName').value = '';
+    document.getElementById('newProdPrice').value = '';
+    document.getElementById('newProdDesc').value = '';
+    fileInput.value = '';
+    alert('產品已上架，前台重新整理即可看到');
+    renderProducts();
+  };
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => finish(e.target.result);
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    finish('images/logo.jpg');
+  }
 }
 function delProduct(id) {
   if (!confirm('確定下架此產品？')) return;
