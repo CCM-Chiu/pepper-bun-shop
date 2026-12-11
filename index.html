@@ -105,7 +105,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <div id="lookupModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
     <h3 class="text-2xl font-bold mb-4">查詢訂單</h3>
-    <input id="lookupKey" placeholder="訂單編號 / 電話 / Email" class="w-full border p-3 mb-3 rounded">
+    <input id="lookupKey" placeholder="訂單編號 / 電話 / Email" class="w-full border p-3 mb-3 rounded" onkeypress="if(event.key==='Enter')lookupOrder()">
     <button onclick="lookupOrder()" class="w-full bg-green-600 text-white py-2 rounded font-bold mb-4">查詢</button>
     <div id="lookupResult"></div>
     <button onclick="closeLookup()" class="w-full border py-2 rounded mt-2">關閉</button>
