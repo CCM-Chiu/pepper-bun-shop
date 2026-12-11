@@ -369,7 +369,7 @@ async function renderOrders() {
   document.getElementById('orderDetailView').classList.add('hidden');
   document.getElementById('ordersTable').innerHTML = orders.map(o => `
     <tr class="border-t hover:bg-gray-50">
-      <td class="p-3 font-bold">#${o.id}</td><td class="p-3 text-sm">${o.created_at?new Date(o.created_at).toLocaleString():'-'}</td>
+      <td class="p-3 font-bold"><button onclick="viewOrder(${o.id})" class="text-amber-700 underline">#${o.id}</button></td><td class="p-3 text-sm">${o.created_at?new Date(o.created_at).toLocaleString():'-'}</td>
       <td class="p-3">${o.customer_name}</td>
       <td class="p-3 font-bold">$${o.total}</td>
       <td class="p-3"><span class="px-2 py-1 rounded text-xs ${o.status==='completed'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'}">${o.status==='completed'?'已處理':'待處理'}</span></td>
