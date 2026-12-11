@@ -36,6 +36,7 @@
       <button onclick="showTab('inventory')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">📦 備料庫存</button>
       <button onclick="showTab('suppliers')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">🏭 供貨廠商</button>
       <button onclick="showTab('costs')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💰 成本營利</button>
+      <button onclick="showTab('payments')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💳 付款方式</button>
       <button onclick="showTab('users')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👥 帳號管理</button>
     </nav>
     <main class="flex-1 p-6">
@@ -207,6 +208,27 @@
           <div id="costDetail"></div>
         </div>
       </div>
+      <div id="tab-payments" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">付款方式管理</h2>
+        <button onclick="openAddPayment()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">＋ 新增付款方式</button>
+        <div id="addPaymentModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div class="bg-white p-6 rounded-xl w-80">
+            <h3 class="text-xl font-bold mb-4">新增付款方式</h3>
+            <input id="newPayName" placeholder="名稱 *" class="border p-2 rounded w-full mb-3">
+            <input id="newPayCode" placeholder="代碼 (英文) *" class="border p-2 rounded w-full mb-3">
+            <div class="flex gap-3">
+              <button onclick="closeAddPayment()" class="flex-1 border py-2 rounded">取消</button>
+              <button onclick="addPayment()" class="flex-1 bg-green-600 text-white py-2 rounded">新增</button>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl shadow overflow-hidden">
+          <table class="w-full">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">名稱</th><th class="p-3 text-left">代碼</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
+            <tbody id="paymentsTable"></tbody>
+          </table>
+        </div>
+      </div>
       <div id="tab-users" class="hidden">
         <h2 class="text-2xl font-bold mb-4">帳號管理</h2>
         <button onclick="openAddUser()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">＋ 新增帳號</button>
@@ -313,6 +335,68 @@ async function delProduct(id) {
   await db.from('products').delete().eq('id', id);
   renderProducts();
 }
+async function getPayments() {
+  const { data } = await db.from('payment_methods').select('*').order('sort_order');
+  return data || [];
+}
+async function renderPayments() {
+  const payments = await getPayments();
+  document.getElementById('paymentsTable').innerHTML = payments.map(p => `
+    <tr class="border-t" id="payrow-${p.id}">
+      <td class="p-3">${p.name}</td>
+      <td class="p-3">${p.code}</td>
+      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.hidden?'bg-gray-100':'bg-green-100'}">${p.hidden?'已隱藏':'顯示中'}</span></td>
+      <td class="p-3">
+        <button onclick="editPayment(${p.id})" class="text-amber-700 text-sm">修改</button>
+        <button onclick="togglePayment(${p.id}, ${p.hidden})" class="text-blue-500 text-sm ml-2">${p.hidden?'顯示':'隱藏'}</button>
+        <button onclick="delPayment(${p.id})" class="text-red-500 text-sm ml-2">刪除</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function openAddPayment() { document.getElementById('addPaymentModal').classList.remove('hidden'); }
+function closeAddPayment() { document.getElementById('addPaymentModal').classList.add('hidden'); }
+async function addPayment() {
+  const name = document.getElementById('newPayName').value.trim();
+  const code = document.getElementById('newPayCode').value.trim().toLowerCase();
+  if (!name || !code) return alert('請填寫名稱與代碼');
+  const { error } = await db.from('payment_methods').insert({name, code});
+  if (error) return alert('新增失敗：' + error.message);
+  closeAddPayment();
+  document.getElementById('newPayName').value = '';
+  document.getElementById('newPayCode').value = '';
+  renderPayments();
+}
+async function editPayment(id) {
+  const payments = await getPayments();
+  const p = payments.find(x => x.id === id);
+  if (!p) return;
+  const row = document.getElementById('payrow-'+id);
+  row.innerHTML = `
+    <td class="p-3"><input id="editPayName-${id}" value="${p.name}" class="border p-1 rounded w-full"></td>
+    <td class="p-3">${p.code}</td>
+    <td class="p-3">-</td>
+    <td class="p-3">
+      <button onclick="savePayment(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
+      <button onclick="renderPayments()" class="text-gray-500 text-sm ml-1">取消</button>
+    </td>
+  `;
+}
+async function savePayment(id) {
+  const name = document.getElementById('editPayName-'+id).value.trim();
+  if (!name) return alert('請填寫名稱');
+  await db.from('payment_methods').update({name}).eq('id', id);
+  renderPayments();
+}
+async function togglePayment(id, hidden) {
+  await db.from('payment_methods').update({hidden: !hidden}).eq('id', id);
+  renderPayments();
+}
+async function delPayment(id) {
+  if (!confirm('確定刪除？')) return;
+  await db.from('payment_methods').delete().eq('id', id);
+  renderPayments();
+}
 function checkAuth() {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (user && user.role === 'admin') { document.getElementById('adminPanel').classList.remove('hidden'); showTab('dashboard'); }
@@ -331,7 +415,7 @@ async function login() {
 }
 function logout() { localStorage.removeItem('currentUser'); location.href = 'index.html'; }
 function showTab(tab) {
-  ['dashboard','products','customers','orders','inventory','suppliers','costs','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
+  ['dashboard','products','customers','orders','inventory','suppliers','costs','payments','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
   document.getElementById('tab-'+tab).classList.remove('hidden');
   if (tab === 'dashboard') renderDashboard();
   if (tab === 'products') renderProducts();
@@ -340,6 +424,7 @@ function showTab(tab) {
   if (tab === 'inventory') renderInventory();
   if (tab === 'suppliers') renderSuppliers();
   if (tab === 'costs') renderCosts();
+  if (tab === 'payments') renderPayments();
   if (tab === 'users') renderUsers();
 }
 function setPeriod(p) {
