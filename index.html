@@ -321,11 +321,19 @@ function closeImg() { document.getElementById('imgModal').classList.remove('show
 function openOrderLookup() { document.getElementById('lookupModal').classList.remove('hidden'); document.getElementById('lookupResult').innerHTML = ''; }
 function closeLookup() { document.getElementById('lookupModal').classList.add('hidden'); }
 async function lookupOrder() {
+  const user = getCurrentUser();
+  if (!user) return alert('請先登入');
   const key = document.getElementById('lookupKey').value.trim().toLowerCase();
   if (!key) return alert('請輸入訂單編號、電話或 Email');
   const { data: orders, error } = await db.from('orders').select('*').order('created_at', {ascending: false});
   if (error) return alert('查詢失敗');
-  const found = (orders||[]).filter(o =>
+  // Only show orders belonging to the current user
+  const myOrders = (orders||[]).filter(o => 
+    (user.email && o.email && o.email.toLowerCase() === user.email.toLowerCase()) ||
+    (user.phone && o.phone && o.phone === user.phone) ||
+    (user.name && o.customer_name && o.customer_name === user.name)
+  );
+  const found = myOrders.filter(o =>
     String(o.id) === key ||
     (o.order_number && o.order_number.toLowerCase() === key) ||
     (o.phone && o.phone.toLowerCase().includes(key)) ||
