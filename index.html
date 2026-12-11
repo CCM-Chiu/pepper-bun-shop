@@ -291,6 +291,8 @@ function placeOrder() {
   orders.push(order);
   localStorage.setItem('orders', JSON.stringify(orders));
   cart = []; saveCart(); updateCartUI(); closeCheckout();
+  document.getElementById('cartSidebar').classList.add('translate-x-full');
+  document.getElementById('overlay').classList.add('hidden');
   alert('訂單已送出！\n訂單編號: ' + order.id + '\n可用此編號、電話或 Email 查詢訂單');
 }
 init();
