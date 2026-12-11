@@ -107,16 +107,13 @@ async function getProducts() {
   }
   return data.map(p => ({...p, desc: p.description}));
 }
-function getUsers() {
-  let users = JSON.parse(localStorage.getItem('users') || 'null');
-  if (!users || !Array.isArray(users)) users = [];
-  if (!users.find(u => u.username === 'admin')) {
-    users.push({username:'admin', password:'admin123', role:'admin', name:'管理員'});
-    localStorage.setItem('users', JSON.stringify(users));
-  }
-  return users;
+async function getUsers() {
+  const { data } = await db.from('users').select('*');
+  return data || [];
 }
-function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
+async function saveUserPassword(username, newPassword) {
+  await db.from('users').update({password: newPassword}).eq('username', username);
+}
 function getCurrentUser() { return JSON.parse(localStorage.getItem('currentUser') || 'null'); }
 function setCurrentUser(u) { localStorage.setItem('currentUser', JSON.stringify(u)); }
 let authMode = 'login';
@@ -127,15 +124,14 @@ function openAuth(mode) {
   document.getElementById('authModal').classList.remove('hidden');
 }
 function closeAuth() { document.getElementById('authModal').classList.add('hidden'); }
-function doAuth() {
+async function doAuth() {
   const username = document.getElementById('authUser').value.trim();
   const password = document.getElementById('authPass').value;
   if (!username || !password) return alert('請填寫帳號與密碼');
-  const users = getUsers();
+  const users = await getUsers();
   if (authMode === 'register') {
     if (users.find(u => u.username === username)) return alert('帳號已存在');
-    users.push({username, password, role:'member', name:username});
-    saveUsers(users);
+    await db.from('users').insert({username, password, role:'member', name:username});
     alert('註冊成功，請登入');
     openAuth('login');
     return;
@@ -149,7 +145,7 @@ function doAuth() {
 function logout() { localStorage.removeItem('currentUser'); updateAuthUI(); }
 function openChangePw() { document.getElementById('changePwModal').classList.remove('hidden'); }
 function closeChangePw() { document.getElementById('changePwModal').classList.add('hidden'); }
-function changePassword() {
+async function changePassword() {
   const oldPass = document.getElementById('oldPass').value;
   const newPass = document.getElementById('newPass').value;
   const confirmPass = document.getElementById('confirmPass').value;
@@ -158,13 +154,13 @@ function changePassword() {
   if (newPass.length < 4) return alert('新密碼至少 4 個字元');
   const user = getCurrentUser();
   if (!user) return alert('請先登入');
-  const users = getUsers();
-  const idx = users.findIndex(u => u.username === user.username);
-  if (idx === -1) return alert('找不到帳號');
-  if (users[idx].password !== oldPass) return alert('舊密碼錯誤');
-  users[idx].password = newPass;
-  saveUsers(users);
-  setCurrentUser(users[idx]);
+  const users = await getUsers();
+  const u = users.find(x => x.username === user.username);
+  if (!u) return alert('找不到帳號');
+  if (u.password !== oldPass) return alert('舊密碼錯誤');
+  await db.from('users').update({password: newPass}).eq('username', user.username);
+  u.password = newPass;
+  setCurrentUser(u);
   closeChangePw();
   alert('密碼修改成功');
 }
