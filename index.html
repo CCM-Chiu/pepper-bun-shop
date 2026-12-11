@@ -399,7 +399,14 @@ async function placeOrder() {
     return {id: i.id, qty: i.qty, price: p.price, name: p.name};
   });
   const total = items.reduce((s,i)=>s+i.price*i.qty,0);
+  // Generate order number: YYYYMMDD-XXX
+  const today = new Date();
+  const dateStr = today.toISOString().slice(0,10).replace(/-/g,'');
+  const { data: todayOrders } = await db.from('orders').select('id').gte('created_at', today.toISOString().slice(0,10));
+  const seq = String((todayOrders?.length || 0) + 1).padStart(3, '0');
+  const orderNumber = dateStr + '-' + seq;
   const { data, error } = await db.from('orders').insert({
+    order_number: orderNumber,
     customer_name: name,
     phone, email, address,
     notes: document.getElementById('notes').value,
