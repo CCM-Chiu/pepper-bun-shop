@@ -221,6 +221,47 @@ async function getSuppliers() {
 function saveSuppliers(s) { localStorage.setItem('suppliers', JSON.stringify(s)); }
 function saveInventory(inv) { localStorage.setItem('inventory', JSON.stringify(inv)); }
 const RECIPES = {1:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],2:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],3:[{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]};
+async function updateProduct(id) {
+  const name = document.getElementById('name-'+id).value.trim();
+  const desc = document.getElementById('desc-'+id).value.trim();
+  const price = parseInt(document.getElementById('price-'+id).value);
+  const fileInput = document.getElementById('img-'+id);
+  if (!name || !price) return alert('請填寫名稱與價格');
+  let payload = {name, description: desc, price};
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    payload.img = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
+  }
+  const { error } = await db.from('products').update(payload).eq('id', id);
+  if (error) return alert('儲存失敗：' + error.message);
+  alert('已更新');
+  renderProducts();
+}
+async function addProduct() {
+  const name = document.getElementById('newProdName').value.trim();
+  const price = parseInt(document.getElementById('newProdPrice').value);
+  const desc = document.getElementById('newProdDesc').value.trim();
+  const fileInput = document.getElementById('newProdImg');
+  if (!name || !price) return alert('請填寫名稱與價格');
+  let img = 'images/logo.jpg';
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    img = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
+  }
+  const { error } = await db.from('products').insert({name, price, description: desc, img});
+  if (error) return alert('上架失敗：' + error.message);
+  document.getElementById('newProdName').value = '';
+  document.getElementById('newProdPrice').value = '';
+  document.getElementById('newProdDesc').value = '';
+  fileInput.value = '';
+  alert('已上架');
+  renderProducts();
+}
+async function delProduct(id) {
+  if (!confirm('確定下架？')) return;
+  await db.from('products').delete().eq('id', id);
+  renderProducts();
+}
 function checkAuth() {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (user && user.role === 'admin') { document.getElementById('adminPanel').classList.remove('hidden'); showTab('dashboard'); }
