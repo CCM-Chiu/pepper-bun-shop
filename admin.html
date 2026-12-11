@@ -667,12 +667,16 @@ async function viewCostDetail(productId) {
     const unitCost = ing ? ing.cost : 0;
     const cost = unitCost * r.qty;
     totalCost += cost;
-    return `<tr class="border-t">
+    return `<tr class="border-t" id="recipe-row-${idx}">
       <td class="p-2">${r.name}</td>
-      <td class="p-2"><input type="number" value="${r.qty}" class="border p-1 rounded w-16" onchange="updateRecipeQty(${idx}, this.value)"> ${ing?.unit||''}</td>
+      <td class="p-2"><span id="qty-view-${idx}">${r.qty}</span><input type="number" id="qty-edit-${idx}" value="${r.qty}" class="border p-1 rounded w-16 hidden"> ${ing?.unit||''}</td>
       <td class="p-2">$${unitCost.toFixed(2)}</td>
       <td class="p-2 font-bold">$${cost.toFixed(2)}</td>
-      <td class="p-2"><button onclick="delRecipeItem(${idx})" class="text-red-500 text-xs">刪除</button></td>
+      <td class="p-2">
+        <button id="edit-btn-${idx}" onclick="editRecipeQty(${idx})" class="text-amber-700 text-xs">修改</button>
+        <button id="save-btn-${idx}" onclick="saveRecipeQty(${idx})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs hidden">儲存</button>
+        <button onclick="delRecipeItem(${idx})" class="text-red-500 text-xs ml-1">刪除</button>
+      </td>
     </tr>`;
   }).join('');
   const profit = p.price - totalCost;
@@ -682,16 +686,20 @@ async function viewCostDetail(productId) {
   document.getElementById('costDetailView').classList.remove('hidden');
   document.getElementById('costDetail').innerHTML = `
     <h3 class="text-xl font-bold mb-4">${p.name} - 成本明細</h3>
-    <p class="mb-4">售價：<span class="font-bold text-amber-700">$${p.price}</span></p>
+    <div class="flex items-center gap-4 mb-4">
+      <p>售價：<span class="font-bold text-amber-700">$${p.price}</span></p>
+      <button onclick="toggleAddForm()" class="bg-green-600 text-white px-3 py-1 rounded text-sm">＋ 新增材料</button>
+    </div>
+    <div id="addIngForm" class="hidden flex gap-2 mb-4 bg-gray-50 p-3 rounded">
+      <select id="addIngSelect" class="border p-2 rounded">${invOptions}</select>
+      <input id="addIngQty" type="number" placeholder="用量" class="border p-2 rounded w-20">
+      <button onclick="addRecipeItem()" class="bg-green-600 text-white px-4 py-2 rounded">確定</button>
+      <button onclick="toggleAddForm()" class="border px-4 py-2 rounded">取消</button>
+    </div>
     <table class="w-full mb-4">
       <thead class="bg-gray-50"><tr><th class="p-2 text-left">材料</th><th class="p-2 text-left">用量</th><th class="p-2 text-left">單位成本</th><th class="p-2 text-left">小計</th><th class="p-2">操作</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <div class="flex gap-2 mb-4">
-      <select id="addIngSelect" class="border p-2 rounded">${invOptions}</select>
-      <input id="addIngQty" type="number" placeholder="用量" class="border p-2 rounded w-20">
-      <button onclick="addRecipeItem()" class="bg-green-600 text-white px-4 py-2 rounded">＋ 新增材料</button>
-    </div>
     <div class="bg-amber-50 p-4 rounded">
       <p>總成本：<span class="font-bold">$${totalCost.toFixed(2)}</span></p>
       <p>毛利：<span class="font-bold text-green-600">$${profit.toFixed(2)}</span></p>
@@ -699,13 +707,23 @@ async function viewCostDetail(productId) {
     </div>
   `;
 }
-function updateRecipeQty(idx, qty) {
+function editRecipeQty(idx) {
+  document.getElementById('qty-view-'+idx).classList.add('hidden');
+  document.getElementById('qty-edit-'+idx).classList.remove('hidden');
+  document.getElementById('edit-btn-'+idx).classList.add('hidden');
+  document.getElementById('save-btn-'+idx).classList.remove('hidden');
+}
+function saveRecipeQty(idx) {
+  const qty = parseFloat(document.getElementById('qty-edit-'+idx).value) || 0;
   const recipes = getRecipes();
   if (recipes[currentCostProductId] && recipes[currentCostProductId][idx]) {
-    recipes[currentCostProductId][idx].qty = parseFloat(qty) || 0;
+    recipes[currentCostProductId][idx].qty = qty;
     saveRecipes(recipes);
     viewCostDetail(currentCostProductId);
   }
+}
+function toggleAddForm() {
+  document.getElementById('addIngForm').classList.toggle('hidden');
 }
 function delRecipeItem(idx) {
   if (!confirm('確定刪除此材料？')) return;
