@@ -248,7 +248,7 @@ async function doAuth() {
     document.getElementById('authPass').value = ''; return alert('帳號或密碼錯誤（剩餘 ' + (5 - attempts.count) + ' 次）');
   }
   clearLoginAttempts(username);
-  setCurrentUser(userMatch);
+  setCurrentUser(user);
   document.getElementById('authUser').value = '';
   document.getElementById('authPass').value = '';
   closeAuth();
@@ -285,7 +285,7 @@ async function openProfile() {
     document.getElementById('profilePhone').value = user.phone || '';
     document.getElementById('profileEmail').value = user.email || '';
     document.getElementById('profileAddress').value = user.address || '';
-    setCurrentUser(userMatch);
+    setCurrentUser(user);
   }
   document.getElementById('profileModal').classList.remove('hidden');
 }
@@ -299,7 +299,7 @@ async function saveProfile() {
   const address = document.getElementById('profileAddress').value.trim();
   await db.from('users').update({name, phone, email, address}).eq('username', user.username);
   user.name = name; user.phone = phone; user.email = email; user.address = address;
-  setCurrentUser(userMatch);
+  setCurrentUser(user);
   closeProfile();
   alert('個人資料已更新');
 }
@@ -433,7 +433,7 @@ async function openCheckout() {
     document.getElementById('custPhone').value = user.phone || '';
     document.getElementById('custEmail').value = user.email || '';
     document.getElementById('custAddress').value = user.address || '';
-    setCurrentUser(userMatch);
+    setCurrentUser(user);
   }
   document.getElementById('checkoutModal').classList.remove('hidden');
 }
