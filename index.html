@@ -139,10 +139,10 @@ const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 async function hashPassword(password) {
-  return await bcrypt.hash(password, 10);
+  return await dcodeIO.bcrypt.hash(password, 10);
 }
 async function verifyPassword(password, hash) {
-  return await bcrypt.compare(password, hash);
+  return await dcodeIO.bcrypt.compare(password, hash);
 }
 
 async function getProducts() {
