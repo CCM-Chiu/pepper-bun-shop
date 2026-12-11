@@ -327,6 +327,7 @@ async function lookupOrder() {
   if (error) return alert('查詢失敗');
   const found = (orders||[]).filter(o =>
     String(o.id) === key ||
+    (o.order_number && o.order_number.toLowerCase() === key) ||
     (o.phone && o.phone.toLowerCase().includes(key)) ||
     (o.email && o.email.toLowerCase().includes(key))
   );
