@@ -172,17 +172,23 @@
       </div>
       <div id="tab-suppliers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">供貨廠商</h2>
-        <div class="bg-white p-6 rounded-xl shadow mb-6">
-          <h3 class="font-bold mb-3">新增廠商</h3>
-          <div class="grid md:grid-cols-2 gap-3">
-            <input id="newSupName" placeholder="廠商名稱" class="border p-2 rounded">
-            <input id="newSupContact" placeholder="聯絡人" class="border p-2 rounded">
-            <input id="newSupPhone" placeholder="電話" class="border p-2 rounded">
-            <input id="newSupEmail" placeholder="Email" class="border p-2 rounded">
-            <input id="newSupAddress" placeholder="地址" class="border p-2 rounded md:col-span-2">
-            <textarea id="newSupNotes" placeholder="備註" class="border p-2 rounded md:col-span-2"></textarea>
+        <button onclick="openAddSupplier()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">＋ 新增廠商</button>
+        <div id="addSupplierModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div class="bg-white p-6 rounded-xl w-96 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">新增廠商</h3>
+            <div class="space-y-3">
+              <input id="newSupName" placeholder="廠商名稱 *" class="border p-2 rounded w-full">
+              <input id="newSupContact" placeholder="聯絡人" class="border p-2 rounded w-full">
+              <input id="newSupPhone" placeholder="電話" class="border p-2 rounded w-full">
+              <input id="newSupEmail" placeholder="Email" class="border p-2 rounded w-full">
+              <input id="newSupAddress" placeholder="地址" class="border p-2 rounded w-full">
+              <textarea id="newSupNotes" placeholder="備註" class="border p-2 rounded w-full"></textarea>
+            </div>
+            <div class="flex gap-3 mt-4">
+              <button onclick="closeAddSupplier()" class="flex-1 border py-2 rounded">取消</button>
+              <button onclick="addSupplier()" class="flex-1 bg-green-600 text-white py-2 rounded">新增</button>
+            </div>
           </div>
-          <button onclick="addSupplier()" class="mt-3 bg-green-600 text-white px-4 py-2 rounded">新增廠商</button>
         </div>
         <div class="bg-white rounded-xl shadow overflow-x-auto">
           <table class="w-full min-w-[700px]">
