@@ -127,6 +127,14 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <input id="custPhone" placeholder="電話 *" class="w-full border p-3 mb-3 rounded">
     <input id="custEmail" placeholder="Email *" class="w-full border p-3 mb-3 rounded">
     <input id="custAddress" placeholder="地址 *" class="w-full border p-3 mb-3 rounded">
+    <label class="block text-sm font-bold mb-1">結帳方式 *</label>
+    <select id="paymentMethod" class="w-full border p-3 mb-3 rounded">
+      <option value="cash">現金</option>
+      <option value="cod">貨到付款</option>
+      <option value="credit">信用卡</option>
+      <option value="wechat">WeChat</option>
+      <option value="linepay">LinePay</option>
+    </select>
     <textarea id="notes" placeholder="備註（ 選填 ）" class="w-full border p-3 mb-4 rounded"></textarea>
     <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button id="placeOrderBtn" onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button></div>
   </div>
@@ -451,6 +459,7 @@ async function placeOrder() {
     customer_name: name,
     phone, email, address,
     notes: document.getElementById('notes').value,
+    payment_method: document.getElementById('paymentMethod').value,
     items, total,
     status: 'pending'
   }).select().single();
