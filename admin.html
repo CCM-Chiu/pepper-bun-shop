@@ -178,16 +178,10 @@ async function getProducts() {
   const { data } = await db.from('products').select('*').order('id');
   return (data||[]).map(p => ({...p, desc: p.description}));
 }
-function getUsers() {
-  let users = JSON.parse(localStorage.getItem('users') || 'null');
-  if (!users || !Array.isArray(users)) users = [];
-  if (!users.find(u => u.username === 'admin')) {
-    users.push({username:'admin', password:'admin123', role:'admin', name:'管理員'});
-    localStorage.setItem('users', JSON.stringify(users));
-  }
-  return users;
+async function getUsers() {
+  const { data } = await db.from('users').select('*').order('id');
+  return data || [];
 }
-function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
 async function getInventory() {
   const { data } = await db.from('inventory').select('*').order('id');
   return data || [];
@@ -206,7 +200,7 @@ function checkAuth() {
 }
 function login() {
   const pass = document.getElementById('password').value;
-  const users = getUsers();
+  const users = await getUsers();
   const admin = users.find(u => u.role === 'admin' && u.password === pass);
   if (admin || pass === 'admin123') {
     localStorage.setItem('currentUser', JSON.stringify(admin || {username:'admin', role:'admin', name:'管理員'}));
@@ -515,27 +509,26 @@ async function renderCosts() {
     return `<tr class="border-t"><td class="p-3">${p.name}</td><td class="p-3">$${p.price}</td><td class="p-3">$${cost.toFixed(1)}</td><td class="p-3 text-green-600">$${profit.toFixed(1)}</td><td class="p-3">${margin}%</td></tr>`;
   }).join('');
 }
-function renderUsers() {
-  const users = getUsers();
+async function renderUsers() {
+  const users = await getUsers();
   document.getElementById('usersTable').innerHTML = users.map(u => `<tr class="border-t"><td class="p-3">${u.username}</td><td class="p-3">${u.name||'-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td><td class="p-3"><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td></tr>`).join('');
 }
-function addUser() {
+async function addUser() {
   const username = document.getElementById('newUser').value.trim();
   const password = document.getElementById('newPass').value;
   const name = document.getElementById('newName').value.trim();
   const role = document.getElementById('newRole').value;
   if (!username || !password) return alert('請填寫帳號與密碼');
-  const users = getUsers();
+  const users = await getUsers();
   if (users.find(u => u.username === username)) return alert('帳號已存在');
-  users.push({username, password, role, name: name || username});
-  saveUsers(users);
+  await db.from('users').insert({username, password, role, name: name || username});
   renderUsers();
   alert('帳號已建立');
 }
-function delUser(username) {
+async function delUser(username) {
   if (username === 'admin') return alert('無法刪除預設管理員');
   if (!confirm('確定刪除？')) return;
-  saveUsers(getUsers().filter(u => u.username !== username));
+  await db.from('users').delete().eq('username', username);
   renderUsers();
 }
 checkAuth();
