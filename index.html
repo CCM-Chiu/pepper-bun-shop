@@ -232,13 +232,17 @@ async function changePassword() {
   alert('密碼修改成功，請重新登入');
   logout();
 }
-function openProfile() {
-  const user = getCurrentUser();
-  if (!user) return;
-  document.getElementById('profileName').value = user.name || '';
-  document.getElementById('profilePhone').value = user.phone || '';
-  document.getElementById('profileEmail').value = user.email || '';
-  document.getElementById('profileAddress').value = user.address || '';
+async function openProfile() {
+  const current = getCurrentUser();
+  if (!current) return;
+  const { data: user } = await db.from('users').select('*').eq('username', current.username).single();
+  if (user) {
+    document.getElementById('profileName').value = user.name || '';
+    document.getElementById('profilePhone').value = user.phone || '';
+    document.getElementById('profileEmail').value = user.email || '';
+    document.getElementById('profileAddress').value = user.address || '';
+    setCurrentUser(user);
+  }
   document.getElementById('profileModal').classList.remove('hidden');
 }
 function closeProfile() { document.getElementById('profileModal').classList.add('hidden'); }
