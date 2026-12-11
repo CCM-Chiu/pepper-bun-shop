@@ -471,10 +471,19 @@ async function placeOrder() {
     status: 'pending'
   }).select().single();
   if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='確認下單';} return alert('下單失敗：' + error.message); }
-  cart = []; saveCart(); updateCartUI(); closeCheckout();
+  cart = []; saveCart(); updateCartUI();
   document.getElementById('cartSidebar').classList.add('translate-x-full');
   document.getElementById('overlay').classList.add('hidden');
-  alert('訂單已送出！\n訂單編號: ' + data.id + '\n可用此編號、電話或 Email 查詢訂單');
+  document.getElementById('checkoutModal').innerHTML = `
+    <div class="bg-white p-8 rounded-xl w-96 text-center">
+      <h3 class="text-2xl font-bold text-green-600 mb-4">✓ 訂單已送出</h3>
+      <p class="mb-2">訂單編號：<span class="font-bold text-amber-700 text-xl">${data.order_number}</span></p>
+      <p class="mb-2">電話：${phone}</p>
+      <p class="mb-4">Email：${email}</p>
+      <p class="text-sm text-gray-500 mb-4">請記下訂單編號，可用來查詢訂單</p>
+      <button onclick="location.reload()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">完成</button>
+    </div>
+  `;
 }
 init();
 </script>
