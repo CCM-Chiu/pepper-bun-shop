@@ -412,7 +412,7 @@ async function viewOrder(id) {
         <option value="completed" ${o.status==='completed'?'selected':''}>已處理</option>
       </select>
       <p class="font-bold mt-3 mb-1">預計出貨時間</p>
-      <input type="datetime-local" id="shipTime" value="${o.ship_time||''}" class="border p-2 rounded">
+      <input type="datetime-local" id="shipTime" value="${o.ship_time ? o.ship_time.replace(' ', 'T').slice(0,16) : ''}" class="border p-2 rounded">
       <button onclick="saveOrderStatus(${o.id})" class="ml-2 bg-amber-600 text-white px-4 py-2 rounded">儲存</button>
       <button onclick="deleteOrder(${o.id})" class="ml-2 bg-red-600 text-white px-4 py-2 rounded">刪除訂單</button>
     </div>
