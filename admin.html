@@ -14,7 +14,7 @@
 <div id="loginScreen" class="min-h-screen flex items-center justify-center hidden">
   <div class="bg-white p-8 rounded-2xl shadow-xl w-96">
     <h1 class="text-2xl font-bold text-center mb-6">後台登入</h1>
-    <input id="password" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded">
+    <input id="password" type="password" placeholder="密碼" class="w-full border p-3 mb-4 rounded" onkeypress="if(event.key==='Enter')login()">
     <button onclick="login()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">登入</button>
     <a href="index.html" class="block text-center mt-4 text-amber-700">返回前台</a>
   </div>
