@@ -61,6 +61,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <h3 class="text-2xl font-bold mb-4">個人資料</h3>
     <input id="profileName" placeholder="姓名" class="w-full border p-3 mb-3 rounded">
     <input id="profilePhone" placeholder="電話" class="w-full border p-3 mb-3 rounded">
+    <input id="profileEmail" placeholder="Email" class="w-full border p-3 mb-3 rounded">
     <input id="profileAddress" placeholder="地址" class="w-full border p-3 mb-4 rounded">
     <div class="flex gap-3">
       <button onclick="closeProfile()" class="flex-1 border py-2 rounded">取消</button>
@@ -222,6 +223,7 @@ function openProfile() {
   if (!user) return;
   document.getElementById('profileName').value = user.name || '';
   document.getElementById('profilePhone').value = user.phone || '';
+  document.getElementById('profileEmail').value = user.email || '';
   document.getElementById('profileAddress').value = user.address || '';
   document.getElementById('profileModal').classList.remove('hidden');
 }
@@ -231,9 +233,10 @@ async function saveProfile() {
   if (!user) return;
   const name = document.getElementById('profileName').value.trim();
   const phone = document.getElementById('profilePhone').value.trim();
+  const email = document.getElementById('profileEmail').value.trim();
   const address = document.getElementById('profileAddress').value.trim();
-  await db.from('users').update({name, phone, address}).eq('username', user.username);
-  user.name = name; user.phone = phone; user.address = address;
+  await db.from('users').update({name, phone, email, address}).eq('username', user.username);
+  user.name = name; user.phone = phone; user.email = email; user.address = address;
   setCurrentUser(user);
   closeProfile();
   alert('個人資料已更新');
@@ -346,12 +349,17 @@ function changeQty(id, delta) {
 function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
 function toggleCart() { document.getElementById('cartSidebar').classList.toggle('translate-x-full'); document.getElementById('overlay').classList.toggle('hidden'); }
 function openCheckout() {
+  if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; }
+  if (!cart.length) return alert('購物車是空的');
   const user = getCurrentUser();
   if (user) {
     document.getElementById('custName').value = user.name || '';
     document.getElementById('custPhone').value = user.phone || '';
+    document.getElementById('custEmail').value = user.email || '';
     document.getElementById('custAddress').value = user.address || '';
-  } if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; } if (!cart.length) return alert('購物車是空的'); document.getElementById('checkoutModal').classList.remove('hidden'); }
+  }
+  document.getElementById('checkoutModal').classList.remove('hidden');
+}
 function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
 let orderSubmitting = false;
 async function placeOrder() {
