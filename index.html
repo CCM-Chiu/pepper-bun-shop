@@ -22,14 +22,19 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
       <div><h1 class="text-xl font-black">越來越胡椒餅</h1></div>
     </div>
-    <div class="flex items-center gap-3 flex-wrap justify-end">
+    <div class="flex items-center gap-3">
       <span id="userInfo" class="text-sm hidden"></span>
-      <button id="loginBtn" onclick="openAuth('login')" class="bg-amber-700 px-3 py-1.5 rounded text-sm">登入</button>
-      <button id="registerBtn" onclick="openAuth('register')" class="bg-amber-600 px-3 py-1.5 rounded text-sm">註冊</button>
-      <button id="lookupBtn" onclick="openOrderLookup()" class="hidden bg-green-700 px-3 py-1.5 rounded text-sm">查詢訂單</button>
-      <button id="changePwBtn" onclick="openChangePw()" class="hidden bg-blue-600 px-3 py-1.5 rounded text-sm">修改密碼</button>
-      <a id="adminLink" href="admin.html" class="hidden bg-red-700 px-3 py-1.5 rounded text-sm">後台管理</a>
-      <button id="logoutBtn" onclick="logout()" class="hidden bg-gray-600 px-3 py-1.5 rounded text-sm">登出</button>
+      <div class="relative">
+        <button onclick="toggleMenu()" class="bg-amber-700 px-4 py-2 rounded text-sm">選單 ▾</button>
+        <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-40 bg-white text-gray-800 rounded-lg shadow-lg z-50">
+          <button id="loginBtn" onclick="openAuth('login');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100">登入</button>
+          <button id="registerBtn" onclick="openAuth('register');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100">註冊</button>
+          <button id="lookupBtn" onclick="openOrderLookup();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">查詢訂單</button>
+          <button id="changePwBtn" onclick="openChangePw();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">修改密碼</button>
+          <a id="adminLink" href="admin.html" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">後台管理</a>
+          <button id="logoutBtn" onclick="logout();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">登出</button>
+        </div>
+      </div>
       <button onclick="toggleCart()" class="relative bg-amber-700 px-4 py-2 rounded-full">🛒 <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span></button>
     </div>
   </div>
@@ -179,6 +184,7 @@ function updateAuthUI() {
     adminLink.classList.add('hidden'); userInfo.classList.add('hidden');
   }
 }
+function toggleMenu() { document.getElementById('dropdownMenu').classList.toggle('hidden'); }
 function openImg(src) { document.getElementById('imgModalSrc').src = src; document.getElementById('imgModal').classList.add('show'); }
 function closeImg() { document.getElementById('imgModal').classList.remove('show'); }
 function openOrderLookup() { document.getElementById('lookupModal').classList.remove('hidden'); document.getElementById('lookupResult').innerHTML = ''; }
