@@ -520,6 +520,7 @@ async function viewOrder(id) {
         <p><strong>電話：</strong>${o.phone||'-'}</p>
         <p><strong>Email：</strong>${o.email||'-'}</p>
         <p><strong>地址：</strong>${o.address||'-'}</p>
+        <p><strong>結帳方式：</strong>${{cash:'現金',cod:'貨到付款',credit:'信用卡',wechat:'WeChat',linepay:'LinePay'}[o.payment_method]||o.payment_method||'-'}</p>
         <p><strong>備註：</strong>${o.notes||'-'}</p>
       </div>
       <div>
