@@ -110,7 +110,7 @@
         <div id="ordersListView">
           <div class="bg-white rounded-xl shadow overflow-hidden">
             <table class="w-full">
-              <thead class="bg-gray-50"><tr><th class="p-3 text-left">訂單編號</th><th class="p-3 text-left">下單時間</th><th class="p-3 text-left">預計出貨時間</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">狀態</th><th class="p-3"></th></tr></thead>
+              <thead class="bg-gray-50"><tr><th class="p-3 text-left">訂單編號</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">下單時間</th><th class="p-3 text-left">預計出貨時間</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">狀態</th><th class="p-3"></th></tr></thead>
               <tbody id="ordersTable"></tbody>
             </table>
           </div>
@@ -490,9 +490,9 @@ async function renderOrders() {
   document.getElementById('ordersTable').innerHTML = orders.map(o => `
     <tr class="border-t hover:bg-gray-50">
       <td class="p-3 font-bold"><button onclick="viewOrder(${o.id})" class="text-amber-700 underline">${o.order_number||("#"+o.id)}</button></td>
+      <td class="p-3">${o.customer_name}</td>
       <td class="p-3 text-sm">${o.created_at?new Date(o.created_at).toLocaleString():'-'}</td>
       <td class="p-3 text-sm">${o.ship_time?new Date(o.ship_time).toLocaleString():'-'}</td>
-      <td class="p-3">${o.customer_name}</td>
       <td class="p-3 font-bold">$${o.total}</td>
       <td class="p-3"><span class="px-2 py-1 rounded text-xs ${o.status==='completed'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'}">${o.status==='completed'?'已處理':'待處理'}</span></td>
       <td class="p-3"><button onclick="viewOrder(${o.id})" class="text-amber-700 text-sm">查看</button></td>
