@@ -150,9 +150,23 @@
             <tbody id="inventoryTable"></tbody>
           </table>
         </div>
-        <div class="mt-4 bg-white p-4 rounded-xl shadow">
-          <h3 class="font-bold mb-2">補貨</h3>
-          <div class="flex gap-2"><select id="invItem" class="border p-2 rounded"></select><input id="invQty" type="number" placeholder="數量" class="border p-2 rounded w-24"><button onclick="addStock()" class="bg-green-600 text-white px-4 py-2 rounded">入庫</button></div>
+        <button onclick="openRestock()" class="mt-4 bg-blue-600 text-white px-4 py-2 rounded">＋ 補貨</button>
+        <div id="restockModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div class="bg-white p-6 rounded-xl w-96">
+            <h3 class="text-xl font-bold mb-4">補貨入庫</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-sm font-bold mb-1">材料名稱</label>
+                <select id="invItem" class="border p-2 rounded w-full"></select>
+              </div>
+              <input id="restockTotalCost" type="number" step="0.01" placeholder="進貨總價 *" class="border p-2 rounded w-full">
+              <input id="invQty" type="number" placeholder="數量 *" class="border p-2 rounded w-full">
+            </div>
+            <div class="flex gap-3 mt-4">
+              <button onclick="closeRestock()" class="flex-1 border py-2 rounded">取消</button>
+              <button onclick="addStock()" class="flex-1 bg-blue-600 text-white py-2 rounded">入庫</button>
+            </div>
+          </div>
         </div>
       </div>
       <div id="tab-suppliers" class="hidden">
