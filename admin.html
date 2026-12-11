@@ -301,6 +301,15 @@ async function editProduct(id) {
     </td>
   `;
 }
+let custPeriod = 'day';
+function setCustPeriod(p) {
+  custPeriod = p;
+  ['day','week','month','year'].forEach(x => {
+    const btn = document.getElementById('cbtn-'+x);
+    if (btn) btn.className = 'px-4 py-1 rounded ' + (x===p ? 'bg-amber-600 text-white' : 'bg-gray-200');
+  });
+  renderCustomers();
+}
 async function renderCustomers() {
   document.getElementById('custListView').classList.remove('hidden');
   document.getElementById('custDetailView').classList.add('hidden');
