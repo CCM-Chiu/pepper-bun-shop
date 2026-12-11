@@ -93,10 +93,10 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <script>
 const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 async function getProducts() {
-  const { data, error } = await supabase.from('products').select('*').order('id');
+  const { data, error } = await db.from('products').select('*').order('id');
   if (error || !data || data.length === 0) {
     // fallback to default if empty
     return [
@@ -200,7 +200,7 @@ function closeLookup() { document.getElementById('lookupModal').classList.add('h
 async function lookupOrder() {
   const key = document.getElementById('lookupKey').value.trim().toLowerCase();
   if (!key) return alert('請輸入訂單編號、電話或 Email');
-  const { data: orders, error } = await supabase.from('orders').select('*').order('created_at', {ascending: false});
+  const { data: orders, error } = await db.from('orders').select('*').order('created_at', {ascending: false});
   if (error) return alert('查詢失敗');
   const found = (orders||[]).filter(o =>
     String(o.id) === key ||
@@ -289,7 +289,7 @@ async function placeOrder() {
     return {id: i.id, qty: i.qty, price: p.price, name: p.name};
   });
   const total = items.reduce((s,i)=>s+i.price*i.qty,0);
-  const { data, error } = await supabase.from('orders').insert({
+  const { data, error } = await db.from('orders').insert({
     customer_name: name,
     phone, email, address,
     notes: document.getElementById('notes').value,
