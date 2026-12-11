@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>越來越胡椒餅</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 body { font-family: 'Noto Sans TC', sans-serif; }
@@ -90,17 +91,21 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   </div>
 </div>
 <script>
-function getProducts() {
-  let p = JSON.parse(localStorage.getItem('products') || 'null');
-  if (!p) {
-    p = [
-      {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
-      {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味', img:'images/pepper2.jpg'},
-      {id:3, name:'爆漿芝士胡椒餅', price:60, desc:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
+const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function getProducts() {
+  const { data, error } = await supabase.from('products').select('*').order('id');
+  if (error || !data || data.length === 0) {
+    // fallback to default if empty
+    return [
+      {id:1, name:'中式經典胡椒餅', price:50, description:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
+      {id:2, name:'越式創新胡椒餅', price:40, description:'清爽口味', img:'images/pepper2.jpg'},
+      {id:3, name:'爆漿芝士胡椒餅', price:60, description:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
     ];
-    localStorage.setItem('products', JSON.stringify(p));
   }
-  return p;
+  return data.map(p => ({...p, desc: p.description}));
 }
 function getUsers() {
   let users = JSON.parse(localStorage.getItem('users') || 'null');
@@ -192,15 +197,16 @@ function openImg(src) { document.getElementById('imgModalSrc').src = src; docume
 function closeImg() { document.getElementById('imgModal').classList.remove('show'); }
 function openOrderLookup() { document.getElementById('lookupModal').classList.remove('hidden'); document.getElementById('lookupResult').innerHTML = ''; }
 function closeLookup() { document.getElementById('lookupModal').classList.add('hidden'); }
-function lookupOrder() {
+async function lookupOrder() {
   const key = document.getElementById('lookupKey').value.trim().toLowerCase();
   if (!key) return alert('請輸入訂單編號、電話或 Email');
-  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-  const found = orders.filter(o =>
+  const { data: orders, error } = await supabase.from('orders').select('*').order('created_at', {ascending: false});
+  if (error) return alert('查詢失敗');
+  const found = (orders||[]).filter(o =>
     String(o.id) === key ||
     (o.phone && o.phone.toLowerCase().includes(key)) ||
     (o.email && o.email.toLowerCase().includes(key))
-  ).sort((a,b) => (b.created||'').localeCompare(a.created||''));
+  );
   const PRODUCTS = getProducts();
   if (!found.length) {
     document.getElementById('lookupResult').innerHTML = '<p class="text-gray-500">查無此訂單</p>';
@@ -213,23 +219,23 @@ function lookupOrder() {
     }).filter(Boolean).join('<br>');
     return `<div class="border rounded p-4 mb-3 text-sm">
       <p class="font-bold">訂單編號: ${o.id}</p>
-      <p>下單時間: ${o.created ? new Date(o.created).toLocaleString() : '-'}</p>
-      <p>姓名: ${o.name}</p>
+      <p>下單時間: ${o.created_at ? new Date(o.created_at).toLocaleString() : '-'}</p>
+      <p>姓名: ${o.customer_name}</p>
       <p>電話: ${o.phone}</p>
       <p>Email: ${o.email||'-'}</p>
       <p>地址: ${o.address||'-'}</p>
       <p class="mt-2">明細:<br>${items}</p>
       <p class="font-bold mt-1">總計: $${o.total}</p>
       <p>狀態: ${o.status==='completed'?'已完成':'處理中'}</p>
-      <p class="text-amber-700 font-bold">預計出貨: ${o.shipTime || '待後台填寫'}</p>
+      <p class="text-amber-700 font-bold">預計出貨: ${o.ship_time || '待後台填寫'}</p>
     </div>`;
   }).join('');
 }
 let PRODUCTS = getProducts();
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-function init() { PRODUCTS = getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
-function renderProducts() {
-  PRODUCTS = getProducts();
+async function init() { PRODUCTS = await getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
+async function renderProducts() {
+  PRODUCTS = await getProducts();
   document.getElementById('productList').innerHTML = PRODUCTS.map(p => `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
       <img src="${p.img}" class="w-full h-48 object-cover cursor-pointer" onclick="openImg('${p.img}')">
@@ -249,8 +255,8 @@ function addToCart(id) {
   if (item) item.qty++; else cart.push({id, qty:1});
   saveCart(); updateCartUI();
 }
-function updateCartUI() {
-  PRODUCTS = getProducts();
+async function updateCartUI() {
+  PRODUCTS = await getProducts();
   document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
   const itemsDiv = document.getElementById('cartItems');
   if (!cart.length) { itemsDiv.innerHTML = '<p class="text-gray-500">購物車是空的</p>'; document.getElementById('cartTotal').textContent = 0; return; }
@@ -271,29 +277,30 @@ function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
 function toggleCart() { document.getElementById('cartSidebar').classList.toggle('translate-x-full'); document.getElementById('overlay').classList.toggle('hidden'); }
 function openCheckout() { if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; } if (!cart.length) return alert('購物車是空的'); document.getElementById('checkoutModal').classList.remove('hidden'); }
 function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
-function placeOrder() {
+async function placeOrder() {
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
   const email = document.getElementById('custEmail').value.trim();
   const address = document.getElementById('custAddress').value.trim();
   if (!name || !phone || !email || !address) return alert('請填寫姓名、電話、Email與地址');
-  PRODUCTS = getProducts();
-  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-  const order = {
-    id: Date.now(), name, phone, email, address,
+  PRODUCTS = await getProducts();
+  const items = cart.map(i => {
+    const p = PRODUCTS.find(x=>x.id===i.id);
+    return {id: i.id, qty: i.qty, price: p.price, name: p.name};
+  });
+  const total = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const { data, error } = await supabase.from('orders').insert({
+    customer_name: name,
+    phone, email, address,
     notes: document.getElementById('notes').value,
-    items: cart.map(i => ({...i, price: PRODUCTS.find(p=>p.id===i.id).price, name: PRODUCTS.find(p=>p.id===i.id).name})),
-    total: cart.reduce((s,i)=>s+PRODUCTS.find(p=>p.id===i.id).price*i.qty,0),
-    status: 'pending',
-    shipTime: '',
-    created: new Date().toISOString()
-  };
-  orders.push(order);
-  localStorage.setItem('orders', JSON.stringify(orders));
+    items, total,
+    status: 'pending'
+  }).select().single();
+  if (error) return alert('下單失敗：' + error.message);
   cart = []; saveCart(); updateCartUI(); closeCheckout();
   document.getElementById('cartSidebar').classList.add('translate-x-full');
   document.getElementById('overlay').classList.add('hidden');
-  alert('訂單已送出！\n訂單編號: ' + order.id + '\n可用此編號、電話或 Email 查詢訂單');
+  alert('訂單已送出！\n訂單編號: ' + data.id + '\n可用此編號、電話或 Email 查詢訂單');
 }
 init();
 </script>
