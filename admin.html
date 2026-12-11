@@ -75,7 +75,24 @@
       </div>
       <div id="tab-customers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">客戶消費排行</h2>
-        <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">排名</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">訂單數</th><th class="p-3 text-left">總消費</th><th class="p-3 text-left">平均客單</th></tr></thead><tbody id="customersTable"></tbody></table></div>
+        <div id="custListView">
+          <div class="flex gap-2 mb-4">
+            <button onclick="setCustPeriod('day')" id="cbtn-day" class="px-4 py-1 rounded bg-amber-600 text-white">日</button>
+            <button onclick="setCustPeriod('week')" id="cbtn-week" class="px-4 py-1 rounded bg-gray-200">週</button>
+            <button onclick="setCustPeriod('month')" id="cbtn-month" class="px-4 py-1 rounded bg-gray-200">月</button>
+            <button onclick="setCustPeriod('year')" id="cbtn-year" class="px-4 py-1 rounded bg-gray-200">年</button>
+          </div>
+          <div class="bg-white rounded-xl shadow overflow-hidden">
+            <table class="w-full">
+              <thead class="bg-gray-50"><tr><th class="p-3 text-left">排名</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">訂單數</th><th class="p-3 text-left">總消費</th><th class="p-3 text-left">平均客單</th><th class="p-3"></th></tr></thead>
+              <tbody id="customersTable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="custDetailView" class="hidden bg-white p-6 rounded-xl shadow">
+          <button onclick="backToCustList()" class="mb-4 text-amber-700">← 返回排行</button>
+          <div id="custDetail"></div>
+        </div>
       </div>
       <div id="tab-orders" class="hidden">
         <h2 class="text-2xl font-bold mb-4">訂單管理</h2>
@@ -291,13 +308,66 @@ function delProduct(id) {
   saveProducts(getProducts().filter(p => p.id !== id));
   renderProducts();
 }
-function renderCustomers() {
-  const orders = JSON.parse(localStorage.getItem('orders') || '[]');
-  const custMap = {};
-  orders.forEach(o => { const key = o.name || '未知'; if (!custMap[key]) custMap[key] = {name:key, count:0, total:0}; custMap[key].count++; custMap[key].total += (o.total||0); });
-  const ranked = Object.values(custMap).sort((a,b)=>b.total-a.total);
-  document.getElementById('customersTable').innerHTML = ranked.map((c,i) => `<tr class="border-t"><td class="p-3 font-bold">${i+1}</td><td class="p-3">${c.name}</td><td class="p-3">${c.count}</td><td class="p-3 font-bold text-green-600">$${c.total}</td><td class="p-3">$${c.count?Math.round(c.total/c.count):0}</td></tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-gray-500">尚無客戶資料</td></tr>';
+let custPeriod = 'day';
+function setCustPeriod(p) {
+  custPeriod = p;
+  ['day','week','month','year'].forEach(x => {
+    document.getElementById('cbtn-'+x).className = 'px-4 py-1 rounded ' + (x===p ? 'bg-amber-600 text-white' : 'bg-gray-200');
+  });
+  renderCustomers();
 }
+function renderCustomers() {
+  document.getElementById('custListView').classList.remove('hidden');
+  document.getElementById('custDetailView').classList.add('hidden');
+  const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const orders = getPeriodOrders(allOrders, custPeriod);
+  const custMap = {};
+  orders.forEach(o => {
+    const key = o.name || '未知';
+    if (!custMap[key]) custMap[key] = {name: key, count: 0, total: 0, orders: []};
+    custMap[key].count++;
+    custMap[key].total += (o.total||0);
+    custMap[key].orders.push(o);
+  });
+  const ranked = Object.values(custMap).sort((a,b)=>b.total-a.total);
+  document.getElementById('customersTable').innerHTML = ranked.map((c,i) => `
+    <tr class="border-t hover:bg-gray-50">
+      <td class="p-3 font-bold">${i+1}</td>
+      <td class="p-3">${c.name}</td>
+      <td class="p-3">${c.count}</td>
+      <td class="p-3 font-bold text-green-600">$${c.total}</td>
+      <td class="p-3">$${c.count?Math.round(c.total/c.count):0}</td>
+      <td class="p-3"><button onclick="viewCustomer('${c.name.replace(/'/g,"\\'")}')" class="text-amber-700 text-sm">明細</button></td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無客戶資料</td></tr>';
+}
+function viewCustomer(name) {
+  const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const orders = getPeriodOrders(allOrders, custPeriod).filter(o => (o.name||'未知') === name);
+  const PRODUCTS = getProducts();
+  document.getElementById('custListView').classList.add('hidden');
+  document.getElementById('custDetailView').classList.remove('hidden');
+  const periodLabel = {day:'今日',week:'本週',month:'本月',year:'今年'}[custPeriod];
+  document.getElementById('custDetail').innerHTML = `
+    <h3 class="text-xl font-bold mb-4">${name} 的${periodLabel}訂單</h3>
+    ${orders.map(o => {
+      const items = (o.items||[]).map(i => {
+        const p = PRODUCTS.find(x => x.id === i.id);
+        return (p?p.name:(i.name||'')) + ' x ' + i.qty;
+      }).join('<br>');
+      return `<div class="border rounded p-4 mb-3 text-sm">
+        <p class="font-bold">訂單 #${o.id}</p>
+        <p>時間：${o.created?new Date(o.created).toLocaleString():'-'}</p>
+        <p>電話：${o.phone||'-'} | Email：${o.email||'-'}</p>
+        <p>地址：${o.address||'-'}</p>
+        <p class="mt-1">${items}</p>
+        <p class="font-bold">金額：$${o.total} | 狀態：${o.status==='completed'?'已處理':'待處理'}</p>
+        <p>預計出貨：${o.shipTime||'未填'}</p>
+      </div>`;
+    }).join('') || '<p class="text-gray-500">無訂單</p>'}
+  `;
+}
+function backToCustList() { renderCustomers(); }
 function renderOrders() {
   const orders = JSON.parse(localStorage.getItem('orders') || '[]').sort((a,b)=>(b.created||'').localeCompare(a.created||''));
   document.getElementById('ordersListView').classList.remove('hidden');
