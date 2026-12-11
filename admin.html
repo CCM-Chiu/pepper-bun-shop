@@ -164,7 +164,13 @@
       <div id="tab-users" class="hidden">
         <h2 class="text-2xl font-bold mb-4">帳號管理</h2>
         <div class="bg-white p-6 rounded-xl shadow mb-6"><h3 class="font-bold mb-3">新增帳號</h3><div class="flex gap-3 flex-wrap"><input id="newUser" placeholder="帳號" class="border p-2 rounded"><input id="newPass" placeholder="密碼" class="border p-2 rounded"><input id="newName" placeholder="名稱" class="border p-2 rounded"><select id="newRole" class="border p-2 rounded"><option value="member">會員</option><option value="admin">管理員</option></select><button onclick="addUser()" class="bg-green-600 text-white px-4 py-2 rounded">新增</button></div></div>
-        <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+        <div id="usersListView">
+          <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+        </div>
+        <div id="userDetailView" class="hidden bg-white p-6 rounded-xl shadow">
+          <button onclick="backToUsers()" class="mb-4 text-amber-700">← 返回清單</button>
+          <div id="userDetail"></div>
+        </div>
       </div>
     </main>
   </div>
@@ -526,13 +532,55 @@ async function renderCosts() {
   }).join('');
 }
 async function renderUsers() {
+  document.getElementById('usersListView').classList.remove('hidden');
+  document.getElementById('userDetailView').classList.add('hidden');
   const users = await getUsers();
   document.getElementById('usersTable').innerHTML = users.map(u => `<tr class="border-t"><td class="p-3"><button onclick="viewUser(${u.id})" class="text-amber-700 underline">${u.username}</button></td><td class="p-3">${u.name||'-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td><td class="p-3"><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td></tr>`).join('');
 }
 async function viewUser(id) {
   const { data: u } = await db.from('users').select('*').eq('id', id).single();
   if (!u) return;
-  alert(`帳號：${u.username}\n姓名：${u.name||'-'}\n電話：${u.phone||'-'}\n地址：${u.address||'-'}\n群組：${u.role==='admin'?'管理員':'會員'}`);
+  document.getElementById('usersListView').classList.add('hidden');
+  document.getElementById('userDetailView').classList.remove('hidden');
+  document.getElementById('userDetail').innerHTML = `
+    <h3 class="text-xl font-bold mb-4">帳號：${u.username}</h3>
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      <div><label class="block text-sm font-bold mb-1">姓名</label><input id="editName" value="${u.name||''}" class="border p-2 rounded w-full"></div>
+      <div><label class="block text-sm font-bold mb-1">電話</label><input id="editPhone" value="${u.phone||''}" class="border p-2 rounded w-full"></div>
+      <div class="md:col-span-2"><label class="block text-sm font-bold mb-1">地址</label><input id="editAddress" value="${u.address||''}" class="border p-2 rounded w-full"></div>
+      <div><label class="block text-sm font-bold mb-1">群組</label>
+        <select id="editRole" class="border p-2 rounded w-full">
+          <option value="member" ${u.role!=='admin'?'selected':''}>會員</option>
+          <option value="admin" ${u.role==='admin'?'selected':''}>管理員</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="saveUser(${u.id})" class="bg-amber-600 text-white px-4 py-2 rounded">儲存</button>
+      <button onclick="resetPassword(${u.id}, '${u.username}')" class="bg-blue-600 text-white px-4 py-2 rounded">重設密碼</button>
+    </div>
+  `;
+}
+function backToUsers() {
+  document.getElementById('userDetailView').classList.add('hidden');
+  document.getElementById('usersListView').classList.remove('hidden');
+  renderUsers();
+}
+async function saveUser(id) {
+  await db.from('users').update({
+    name: document.getElementById('editName').value.trim(),
+    phone: document.getElementById('editPhone').value.trim(),
+    address: document.getElementById('editAddress').value.trim(),
+    role: document.getElementById('editRole').value
+  }).eq('id', id);
+  alert('已儲存');
+  backToUsers();
+}
+async function resetPassword(id, username) {
+  const newPass = prompt('請輸入新密碼：');
+  if (!newPass) return;
+  await db.from('users').update({password: newPass}).eq('id', id);
+  alert('密碼已重設為：' + newPass);
 }
 async function addUser() {
   const username = document.getElementById('newUser').value.trim();
