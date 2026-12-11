@@ -199,7 +199,13 @@
       </div>
       <div id="tab-costs" class="hidden">
         <h2 class="text-2xl font-bold mb-4">成本營利計算</h2>
-        <div class="bg-white p-6 rounded-xl shadow"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">售價</th><th class="p-3 text-left">成本</th><th class="p-3 text-left">毛利</th><th class="p-3 text-left">毛利率</th></tr></thead><tbody id="costsTable"></tbody></table></div>
+        <div id="costsListView">
+          <div class="bg-white p-6 rounded-xl shadow"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">售價</th><th class="p-3 text-left">成本</th><th class="p-3 text-left">毛利</th><th class="p-3 text-left">毛利率</th></tr></thead><tbody id="costsTable"></tbody></table></div>
+        </div>
+        <div id="costDetailView" class="hidden bg-white p-6 rounded-xl shadow">
+          <button onclick="backToCosts()" class="mb-4 text-amber-700">← 返回清單</button>
+          <div id="costDetail"></div>
+        </div>
       </div>
       <div id="tab-users" class="hidden">
         <h2 class="text-2xl font-bold mb-4">帳號管理</h2>
@@ -628,6 +634,8 @@ async function editSupplier(id) {
   if (noteRow) noteRow.innerHTML = `<td colspan="6" class="p-2 text-sm">備註：<input id="supno-${id}" value="${s.notes||''}" class="border p-1 rounded w-full text-sm"></td>`;
 }
 async function renderCosts() {
+  document.getElementById('costsListView').classList.remove('hidden');
+  document.getElementById('costDetailView').classList.add('hidden');
   const inv = await getInventory();
   const PRODUCTS = await getProducts();
   document.getElementById('costsTable').innerHTML = PRODUCTS.map(p => {
@@ -635,8 +643,44 @@ async function renderCosts() {
     const cost = recipe.reduce((s,r) => { const ing = inv.find(i=>i.name===r.name); return s+(ing?ing.cost*r.qty:0); }, 0);
     const profit = p.price - cost;
     const margin = p.price ? Math.round(profit/p.price*100) : 0;
-    return `<tr class="border-t"><td class="p-3">${p.name}</td><td class="p-3">$${p.price}</td><td class="p-3">$${cost.toFixed(1)}</td><td class="p-3 text-green-600">$${profit.toFixed(1)}</td><td class="p-3">${margin}%</td></tr>`;
+    return `<tr class="border-t"><td class="p-3"><button onclick="viewCostDetail(${p.id})" class="text-amber-700 underline">${p.name}</button></td><td class="p-3">$${p.price}</td><td class="p-3">$${cost.toFixed(1)}</td><td class="p-3 text-green-600">$${profit.toFixed(1)}</td><td class="p-3">${margin}%</td></tr>`;
   }).join('');
+}
+function backToCosts() {
+  document.getElementById('costDetailView').classList.add('hidden');
+  document.getElementById('costsListView').classList.remove('hidden');
+}
+async function viewCostDetail(productId) {
+  const inv = await getInventory();
+  const PRODUCTS = await getProducts();
+  const p = PRODUCTS.find(x => x.id === productId);
+  if (!p) return;
+  const recipe = RECIPES[productId] || [];
+  let totalCost = 0;
+  const rows = recipe.map(r => {
+    const ing = inv.find(i => i.name === r.name);
+    const unitCost = ing ? ing.cost : 0;
+    const cost = unitCost * r.qty;
+    totalCost += cost;
+    return `<tr class="border-t"><td class="p-2">${r.name}</td><td class="p-2">${r.qty} ${ing?.unit||''}</td><td class="p-2">$${unitCost.toFixed(2)}</td><td class="p-2 font-bold">$${cost.toFixed(2)}</td></tr>`;
+  }).join('');
+  const profit = p.price - totalCost;
+  const margin = p.price ? Math.round(profit/p.price*100) : 0;
+  document.getElementById('costsListView').classList.add('hidden');
+  document.getElementById('costDetailView').classList.remove('hidden');
+  document.getElementById('costDetail').innerHTML = `
+    <h3 class="text-xl font-bold mb-4">${p.name} - 成本明細</h3>
+    <p class="mb-4">售價：<span class="font-bold text-amber-700">$${p.price}</span></p>
+    <table class="w-full mb-4">
+      <thead class="bg-gray-50"><tr><th class="p-2 text-left">材料</th><th class="p-2 text-left">用量</th><th class="p-2 text-left">單位成本</th><th class="p-2 text-left">小計</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="bg-amber-50 p-4 rounded">
+      <p>總成本：<span class="font-bold">$${totalCost.toFixed(2)}</span></p>
+      <p>毛利：<span class="font-bold text-green-600">$${profit.toFixed(2)}</span></p>
+      <p>毛利率：<span class="font-bold">${margin}%</span></p>
+    </div>
+  `;
 }
 async function renderUsers() {
   document.getElementById('usersListView').classList.remove('hidden');
