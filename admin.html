@@ -174,19 +174,10 @@ const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentPeriod = 'day';
-function getProducts() {
-  let p = JSON.parse(localStorage.getItem('products') || 'null');
-  if (!p) {
-    p = [
-      {id:1, name:'中式經典胡椒餅', price:50, desc:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
-      {id:2, name:'越式創新胡椒餅', price:40, desc:'清爽口味', img:'images/pepper2.jpg'},
-      {id:3, name:'爆漿芝士胡椒餅', price:60, desc:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
-    ];
-    localStorage.setItem('products', JSON.stringify(p));
-  }
-  return p;
+async function getProducts() {
+  const { data } = await db.from('products').select('*').order('id');
+  return (data||[]).map(p => ({...p, desc: p.description}));
 }
-function saveProducts(p) { localStorage.setItem('products', JSON.stringify(p)); }
 function getUsers() {
   let users = JSON.parse(localStorage.getItem('users') || 'null');
   if (!users || !Array.isArray(users)) users = [];
@@ -197,26 +188,13 @@ function getUsers() {
   return users;
 }
 function saveUsers(u) { localStorage.setItem('users', JSON.stringify(u)); }
-function getInventory() {
-  let inv = JSON.parse(localStorage.getItem('inventory') || 'null');
-  if (!inv) {
-    inv = [
-      {id:1, name:'豬肉', unit:'g', stock:5000, cost:0.15, threshold:1000, desc:'主餡', supplierId:''},
-      {id:2, name:'麵粉', unit:'g', stock:3000, cost:0.02, threshold:500, desc:'餅皮', supplierId:''},
-      {id:3, name:'青蔥', unit:'g', stock:1000, cost:0.05, threshold:200, desc:'配料', supplierId:''},
-      {id:4, name:'胡椒', unit:'g', stock:500, cost:0.8, threshold:50, desc:'調味', supplierId:''},
-      {id:5, name:'芝麻', unit:'g', stock:800, cost:0.1, threshold:100, desc:'表面', supplierId:''},
-      {id:6, name:'食用油', unit:'ml', stock:2000, cost:0.05, threshold:300, desc:'煎烤', supplierId:''},
-      {id:7, name:'起司', unit:'g', stock:500, cost:0.3, threshold:100, desc:'爆漿用', supplierId:''}
-    ];
-    localStorage.setItem('inventory', JSON.stringify(inv));
-  }
-  return inv;
+async function getInventory() {
+  const { data } = await db.from('inventory').select('*').order('id');
+  return data || [];
 }
-function getSuppliers() {
-  let s = JSON.parse(localStorage.getItem('suppliers') || 'null');
-  if (!s) { s = []; localStorage.setItem('suppliers', JSON.stringify(s)); }
-  return s;
+async function getSuppliers() {
+  const { data } = await db.from('suppliers').select('*').order('id');
+  return data || [];
 }
 function saveSuppliers(s) { localStorage.setItem('suppliers', JSON.stringify(s)); }
 function saveInventory(inv) { localStorage.setItem('inventory', JSON.stringify(inv)); }
@@ -267,15 +245,15 @@ function getPeriodOrders(orders, period) {
     return true;
   });
 }
-function renderDashboard() {
-  const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+async function renderDashboard() {
+  const { data: allOrders } = await db.from('orders').select('*');
   const orders = getPeriodOrders(allOrders, currentPeriod);
   const rev = orders.reduce((s,o)=>s+(o.total||0),0);
   document.getElementById('periodRevenue').textContent = '$' + rev;
   document.getElementById('periodOrders').textContent = orders.length;
   document.getElementById('avgOrder').textContent = '$' + (orders.length ? Math.round(rev/orders.length) : 0);
   document.getElementById('periodProfit').textContent = '$' + Math.round(rev * 0.4);
-  const PRODUCTS = getProducts();
+  const PRODUCTS = await getProducts();
   let labels = [], data = [];
   if (currentPeriod === 'day') {
     for (let h = 0; h < 24; h++) { labels.push(h+':00'); data.push(orders.filter(o=>new Date(o.created_at).getHours()===h).reduce((s,o)=>s+(o.total||0),0)); }
@@ -296,8 +274,8 @@ function renderDashboard() {
   if (window.prodChartInst) window.prodChartInst.destroy();
   window.prodChartInst = new Chart(ctx2, { type:'doughnut', data:{labels:PRODUCTS.map(p=>p.name), datasets:[{data:PRODUCTS.map(p=>prodCount[p.id]||0), backgroundColor:['#f59e0b','#ef4444','#10b981']}]}, options:{responsive:true, plugins:{title:{display:true, text:'產品銷量占比'}}} });
 }
-function renderProducts() {
-  const products = getProducts();
+async function renderProducts() {
+  const products = await getProducts();
   document.getElementById('productsTable').innerHTML = products.map(p => `
     <tr class="border-t" id="prodrow-${p.id}">
       <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded" onerror="this.src='images/logo.jpg'"></td>
@@ -313,7 +291,7 @@ function renderProducts() {
   `).join('');
 }
 function editProduct(id) {
-  const products = getProducts();
+  const products = await getProducts();
   const p = products.find(x => x.id === id);
   if (!p) return;
   const row = document.getElementById('prodrow-'+id);
@@ -329,10 +307,10 @@ function editProduct(id) {
     </td>
   `;
 }
-function renderCustomers() {
+async function renderCustomers() {
   document.getElementById('custListView').classList.remove('hidden');
   document.getElementById('custDetailView').classList.add('hidden');
-  const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const { data: allOrders } = await db.from('orders').select('*');
   const orders = getPeriodOrders(allOrders, custPeriod);
   const custMap = {};
   orders.forEach(o => {
@@ -355,9 +333,9 @@ function renderCustomers() {
   `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無客戶資料</td></tr>';
 }
 function viewCustomer(name) {
-  const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+  const { data: allOrders } = await db.from('orders').select('*');
   const orders = getPeriodOrders(allOrders, custPeriod).filter(o => (o.customer_name||'未知') === name);
-  const PRODUCTS = getProducts();
+  const PRODUCTS = await getProducts();
   document.getElementById('custListView').classList.add('hidden');
   document.getElementById('custDetailView').classList.remove('hidden');
   const periodLabel = {day:'今日',week:'本週',month:'本月',year:'今年'}[custPeriod];
@@ -400,7 +378,7 @@ async function viewOrder(id) {
   const { data } = await db.from('orders').select('*').eq('id', id).single();
   const o = data;
   if (!o) return;
-  const PRODUCTS = getProducts();
+  const PRODUCTS = await getProducts();
   const items = (o.items||[]).map(i => {
     const p = PRODUCTS.find(x => x.id === i.id);
     return (p ? p.name : (i.name||'')) + ' x ' + i.qty + ' = $' + ((p?p.price:i.price)||0)*i.qty;
@@ -444,9 +422,9 @@ async function saveOrderStatus(id) {
   renderOrders();
 }
 function backToOrders() { renderOrders(); }
-function renderInventory() {
-  const inv = getInventory();
-  const suppliers = getSuppliers();
+async function renderInventory() {
+  const inv = await getInventory();
+  const suppliers = await getSuppliers();
   document.getElementById('newInvSupplier').innerHTML = '<option value="">選擇廠商</option>' + suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
   document.getElementById('inventoryTable').innerHTML = inv.map(i => {
     const sup = suppliers.find(s => s.id === i.supplierId);
@@ -467,10 +445,10 @@ function renderInventory() {
   document.getElementById('invItem').innerHTML = inv.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
 }
 function editInvItem(id) {
-  const inv = getInventory();
+  const inv = await getInventory();
   const i = inv.find(x => x.id === id);
   if (!i) return;
-  const suppliers = getSuppliers();
+  const suppliers = await getSuppliers();
   const row = document.getElementById('invrow-'+id);
   row.innerHTML = `
     <td class="p-2"><input id="invn-${id}" value="${i.name}" class="border p-1 rounded w-20 text-sm"></td>
@@ -490,8 +468,8 @@ function editInvItem(id) {
     </td>
   `;
 }
-function renderSuppliers() {
-  const suppliers = getSuppliers();
+async function renderSuppliers() {
+  const suppliers = await getSuppliers();
   document.getElementById('suppliersTable').innerHTML = suppliers.map(s => `
     <tr class="border-t" id="suprow-${s.id}">
       <td class="p-2">${s.name}</td>
@@ -508,7 +486,7 @@ function renderSuppliers() {
   `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無廠商</td></tr>';
 }
 function editSupplier(id) {
-  const suppliers = getSuppliers();
+  const suppliers = await getSuppliers();
   const s = suppliers.find(x => x.id === id);
   if (!s) return;
   const row = document.getElementById('suprow-'+id);
@@ -526,9 +504,9 @@ function editSupplier(id) {
   `;
   if (noteRow) noteRow.innerHTML = `<td colspan="6" class="p-2 text-sm">備註：<input id="supno-${id}" value="${s.notes||''}" class="border p-1 rounded w-full text-sm"></td>`;
 }
-function renderCosts() {
-  const inv = getInventory();
-  const PRODUCTS = getProducts();
+async function renderCosts() {
+  const inv = await getInventory();
+  const PRODUCTS = await getProducts();
   document.getElementById('costsTable').innerHTML = PRODUCTS.map(p => {
     const recipe = RECIPES[p.id] || [];
     const cost = recipe.reduce((s,r) => { const ing = inv.find(i=>i.name===r.name); return s+(ing?ing.cost*r.qty:0); }, 0);
