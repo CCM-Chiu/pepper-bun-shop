@@ -131,7 +131,8 @@ async function doAuth() {
   const users = await getUsers();
   if (authMode === 'register') {
     if (users.find(u => u.username === username)) return alert('帳號已存在');
-    await db.from('users').insert({username, password, role:'member', name:username});
+    const { error } = await db.from('users').insert({username, password, role:'member', name:username});
+    if (error) return alert('註冊失敗：' + error.message);
     alert('註冊成功，請登入');
     openAuth('login');
     return;
