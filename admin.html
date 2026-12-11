@@ -894,7 +894,8 @@ async function saveUser(id) {
 async function resetPassword(id, username) {
   const newPass = prompt('請輸入新密碼：');
   if (!newPass) return;
-  await db.from('users').update({password: newPass}).eq('id', id);
+  const hashed = await dcodeIO.bcrypt.hash(newPass, 10);
+  await db.from('users').update({password: hashed}).eq('id', id);
   alert('密碼已重設為：' + newPass);
 }
 function openAddUser() { document.getElementById('addUserModal').classList.remove('hidden'); }
@@ -912,7 +913,8 @@ async function addUser() {
   if (password !== password2) return alert('兩次密碼不一致');
   const users = await getUsers();
   if (users.find(u => u.username === username)) return alert('帳號已存在');
-  await db.from('users').insert({username, password, role, name: name || username, phone, email, address});
+  const hashedPw = await dcodeIO.bcrypt.hash(password, 10);
+  await db.from('users').insert({username, password: hashedPw, role, name: name || username, phone, email, address});
   closeAddUser();
   renderUsers();
   alert('帳號已建立');
