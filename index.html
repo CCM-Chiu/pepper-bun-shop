@@ -162,10 +162,9 @@ async function changePassword() {
   if (!u) return alert('找不到帳號');
   if (u.password !== oldPass) return alert('舊密碼錯誤');
   await db.from('users').update({password: newPass}).eq('username', user.username);
-  u.password = newPass;
-  setCurrentUser(u);
   closeChangePw();
-  alert('密碼修改成功');
+  alert('密碼修改成功，請重新登入');
+  logout();
 }
 function updateAuthUI() {
   const user = getCurrentUser();
