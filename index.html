@@ -331,7 +331,7 @@ async function lookupOrder() {
     (o.phone && o.phone.toLowerCase().includes(key)) ||
     (o.email && o.email.toLowerCase().includes(key))
   );
-  const PRODUCTS = getProducts();
+  const PRODUCTS = await getProducts();
   if (!found.length) {
     document.getElementById('lookupResult').innerHTML = '<p class="text-gray-500">查無此訂單</p>';
     return;
