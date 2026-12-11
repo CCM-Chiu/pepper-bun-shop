@@ -87,7 +87,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <input id="custEmail" placeholder="Email *" class="w-full border p-3 mb-3 rounded">
     <input id="custAddress" placeholder="地址 *" class="w-full border p-3 mb-3 rounded">
     <textarea id="notes" placeholder="備註（ 選填 ）" class="w-full border p-3 mb-4 rounded"></textarea>
-    <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button></div>
+    <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button id="placeOrderBtn" onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button></div>
   </div>
 </div>
 <script>
@@ -273,12 +273,17 @@ function saveCart() { localStorage.setItem('cart', JSON.stringify(cart)); }
 function toggleCart() { document.getElementById('cartSidebar').classList.toggle('translate-x-full'); document.getElementById('overlay').classList.toggle('hidden'); }
 function openCheckout() { if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; } if (!cart.length) return alert('購物車是空的'); document.getElementById('checkoutModal').classList.remove('hidden'); }
 function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
+let orderSubmitting = false;
 async function placeOrder() {
+  if (orderSubmitting) return;
+  orderSubmitting = true;
+  const btn = document.getElementById('placeOrderBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '處理中...'; }
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
   const email = document.getElementById('custEmail').value.trim();
   const address = document.getElementById('custAddress').value.trim();
-  if (!name || !phone || !email || !address) return alert('請填寫姓名、電話、Email與地址');
+  if (!name || !phone || !email || !address) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='確認下單';} return alert('請填寫姓名、電話、Email與地址'); }
   PRODUCTS = await getProducts();
   const items = cart.map(i => {
     const p = PRODUCTS.find(x=>x.id===i.id);
@@ -292,7 +297,7 @@ async function placeOrder() {
     items, total,
     status: 'pending'
   }).select().single();
-  if (error) return alert('下單失敗：' + error.message);
+  if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='確認下單';} return alert('下單失敗：' + error.message); }
   cart = []; saveCart(); updateCartUI(); closeCheckout();
   document.getElementById('cartSidebar').classList.add('translate-x-full');
   document.getElementById('overlay').classList.add('hidden');
