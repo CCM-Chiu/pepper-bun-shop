@@ -180,9 +180,10 @@ async function doAuth() {
   const users = await getUsers();
   if (authMode === 'register') {
     if (users.find(u => u.username === username)) return alert('帳號已存在');
-    const { error } = await db.from('users').insert({username, password, role:'member', name:username});
+    const verifyCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const { error } = await db.from('users').insert({username, password, role:'member', name:username, verified: false, verify_code: verifyCode});
     if (error) return alert('註冊失敗：' + error.message);
-    alert('註冊成功，請登入');
+    alert('註冊成功！\n\n您的驗證碼是：' + verifyCode + '\n\n請記下驗證碼，登入時需要輸入。');
     openAuth('login');
     return;
   }
@@ -193,6 +194,16 @@ async function doAuth() {
     document.getElementById('authPass').value = ''; return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
   }
   const user = users.find(u => u.username === username && u.password === password);
+  if (user && !user.verified) {
+    const code = prompt('帳號尚未驗證，請輸入驗證碼：');
+    if (code && code.toUpperCase() === user.verify_code) {
+      await db.from('users').update({verified: true}).eq('username', username);
+      user.verified = true;
+    } else {
+      document.getElementById('authPass').value = '';
+      return alert('驗證碼錯誤');
+    }
+  }
   if (!user) {
     attempts.count = (attempts.count || 0) + 1;
     if (attempts.count >= 5) {
