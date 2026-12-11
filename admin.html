@@ -295,83 +295,35 @@ function renderDashboard() {
 function renderProducts() {
   const products = getProducts();
   document.getElementById('productsTable').innerHTML = products.map(p => `
-    <tr class="border-t">
+    <tr class="border-t" id="prodrow-${p.id}">
       <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded" onerror="this.src='images/logo.jpg'"></td>
-      <td class="p-3"><input id="name-${p.id}" value="${p.name}" class="border p-1 rounded w-full"></td>
-      <td class="p-3"><input id="desc-${p.id}" value="${p.desc||''}" class="border p-1 rounded w-full"></td>
-      <td class="p-3"><input type="number" id="price-${p.id}" value="${p.price}" class="border p-1 rounded w-20"></td>
-      <td class="p-3"><input id="img-${p.id}" type="file" accept="image/*" class="text-xs w-28"></td>
+      <td class="p-3" id="pname-${p.id}">${p.name}</td>
+      <td class="p-3" id="pdesc-${p.id}">${p.desc||''}</td>
+      <td class="p-3" id="pprice-${p.id}">$${p.price}</td>
+      <td class="p-3" id="pimg-${p.id}"><span class="text-xs text-gray-400">目前圖片</span></td>
       <td class="p-3">
-        <button onclick="updateProduct(${p.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
-        <button onclick="delProduct(${p.id})" class="text-red-500 text-sm ml-1">刪除</button>
+        <button onclick="editProduct(${p.id})" class="text-amber-700 text-sm">修改</button>
+        <button onclick="delProduct(${p.id})" class="text-red-500 text-sm ml-2">刪除</button>
       </td>
     </tr>
   `).join('');
 }
-function updateProduct(id) {
-  const name = document.getElementById('name-'+id).value.trim();
-  const desc = document.getElementById('desc-'+id).value.trim();
-  const price = parseInt(document.getElementById('price-'+id).value);
-  const fileInput = document.getElementById('img-'+id);
-  if (!name || !price || price <= 0) return alert('請填寫名稱與有效價格');
-  let products = getProducts();
+function editProduct(id) {
+  const products = getProducts();
   const p = products.find(x => x.id === id);
   if (!p) return;
-  p.name = name;
-  p.desc = desc;
-  p.price = price;
-  if (fileInput.files && fileInput.files[0]) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-      p.img = e.target.result;
-      saveProducts(products);
-      alert('已更新（含新圖片），前台會同步顯示');
-      renderProducts();
-    };
-    reader.readAsDataURL(fileInput.files[0]);
-  } else {
-    saveProducts(products);
-    alert('已更新，前台會同步顯示');
-    renderProducts();
-  }
-}
-function addProduct() {
-  const name = document.getElementById('newProdName').value.trim();
-  const price = parseInt(document.getElementById('newProdPrice').value);
-  const desc = document.getElementById('newProdDesc').value.trim();
-  const fileInput = document.getElementById('newProdImg');
-  if (!name || !price || price <= 0) return alert('請填寫名稱與價格');
-  const finish = (img) => {
-    let products = getProducts();
-    products.push({id: Date.now(), name, price, desc, img});
-    saveProducts(products);
-    document.getElementById('newProdName').value = '';
-    document.getElementById('newProdPrice').value = '';
-    document.getElementById('newProdDesc').value = '';
-    fileInput.value = '';
-    alert('產品已上架，前台重新整理即可看到');
-    renderProducts();
-  };
-  if (fileInput.files && fileInput.files[0]) {
-    const reader = new FileReader();
-    reader.onload = e => finish(e.target.result);
-    reader.readAsDataURL(fileInput.files[0]);
-  } else {
-    finish('images/logo.jpg');
-  }
-}
-function delProduct(id) {
-  if (!confirm('確定下架此產品？')) return;
-  saveProducts(getProducts().filter(p => p.id !== id));
-  renderProducts();
-}
-let custPeriod = 'day';
-function setCustPeriod(p) {
-  custPeriod = p;
-  ['day','week','month','year'].forEach(x => {
-    document.getElementById('cbtn-'+x).className = 'px-4 py-1 rounded ' + (x===p ? 'bg-amber-600 text-white' : 'bg-gray-200');
-  });
-  renderCustomers();
+  const row = document.getElementById('prodrow-'+id);
+  row.innerHTML = `
+    <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded"></td>
+    <td class="p-3"><input id="name-${id}" value="${p.name}" class="border p-1 rounded w-full"></td>
+    <td class="p-3"><input id="desc-${id}" value="${p.desc||''}" class="border p-1 rounded w-full"></td>
+    <td class="p-3"><input type="number" id="price-${id}" value="${p.price}" class="border p-1 rounded w-20"></td>
+    <td class="p-3"><input id="img-${id}" type="file" accept="image/*" class="text-xs w-28"></td>
+    <td class="p-3">
+      <button onclick="updateProduct(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
+      <button onclick="renderProducts()" class="text-gray-500 text-sm ml-1">取消</button>
+    </td>
+  `;
 }
 function renderCustomers() {
   document.getElementById('custListView').classList.remove('hidden');
@@ -497,127 +449,80 @@ function renderInventory() {
   document.getElementById('inventoryTable').innerHTML = inv.map(i => {
     const sup = suppliers.find(s => s.id === i.supplierId);
     const totalCost = (i.stock * i.cost).toFixed(1);
-    return `<tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}">
-      <td class="p-2"><input id="invn-${i.id}" value="${i.name}" class="border p-1 rounded w-20 text-sm"></td>
-      <td class="p-2"><input id="invd-${i.id}" value="${i.desc||''}" class="border p-1 rounded w-24 text-sm"></td>
-      <td class="p-2"><input type="number" id="invs-${i.id}" value="${i.stock}" class="border p-1 rounded w-16 text-sm"> ${i.unit}</td>
-      <td class="p-2"><input type="number" step="0.01" id="invc-${i.id}" value="${i.cost}" class="border p-1 rounded w-16 text-sm"></td>
+    return `<tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}" id="invrow-${i.id}">
+      <td class="p-2">${i.name}</td>
+      <td class="p-2">${i.desc||'-'}</td>
+      <td class="p-2">${i.stock} ${i.unit}</td>
+      <td class="p-2">$${i.cost}</td>
       <td class="p-2 font-bold">$${totalCost}</td>
+      <td class="p-2">${sup ? sup.name : '-'}</td>
       <td class="p-2">
-        <select id="invsup-${i.id}" class="border p-1 rounded text-sm">
-          <option value="">-</option>
-          ${suppliers.map(s => `<option value="${s.id}" ${s.id===i.supplierId?'selected':''}>${s.name}</option>`).join('')}
-        </select>
-      </td>
-      <td class="p-2">
-        <button onclick="updateInvItem(${i.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">儲存</button>
+        <button onclick="editInvItem(${i.id})" class="text-amber-700 text-xs">修改</button>
         <button onclick="delInvItem(${i.id})" class="text-red-500 text-xs ml-1">刪</button>
       </td>
     </tr>`;
   }).join('');
   document.getElementById('invItem').innerHTML = inv.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
 }
-function updateInvItem(id) {
-  let inv = getInventory();
-  const item = inv.find(i => i.id === id);
-  if (!item) return;
-  item.name = document.getElementById('invn-'+id).value.trim();
-  item.desc = document.getElementById('invd-'+id).value.trim();
-  item.stock = parseFloat(document.getElementById('invs-'+id).value) || 0;
-  item.cost = parseFloat(document.getElementById('invc-'+id).value) || 0;
-  item.supplierId = document.getElementById('invsup-'+id).value;
-  saveInventory(inv);
-  alert('已更新');
-  renderInventory();
-}
-function addInventoryItem() {
-  const name = document.getElementById('newInvName').value.trim();
-  const unit = document.getElementById('newInvUnit').value.trim() || 'g';
-  const stock = parseFloat(document.getElementById('newInvStock').value) || 0;
-  const cost = parseFloat(document.getElementById('newInvCost').value) || 0;
-  const desc = document.getElementById('newInvDesc').value.trim();
-  const supplierId = document.getElementById('newInvSupplier').value;
-  if (!name) return alert('請填寫材料名稱');
-  let inv = getInventory();
-  inv.push({id: Date.now(), name, unit, stock, cost, threshold: 100, desc, supplierId});
-  saveInventory(inv);
-  document.getElementById('newInvName').value = '';
-  document.getElementById('newInvUnit').value = '';
-  document.getElementById('newInvStock').value = '';
-  document.getElementById('newInvCost').value = '';
-  document.getElementById('newInvDesc').value = '';
-  alert('材料已新增');
-  renderInventory();
-}
-function delInvItem(id) {
-  if (!confirm('確定刪除？')) return;
-  saveInventory(getInventory().filter(i => i.id !== id));
-  renderInventory();
-}
-function addStock() {
-  const id = parseInt(document.getElementById('invItem').value);
-  const qty = parseInt(document.getElementById('invQty').value);
-  if (!qty || qty <= 0) return alert('請輸入數量');
-  let inv = getInventory();
-  const item = inv.find(i => i.id === id);
-  if (item) item.stock += qty;
-  saveInventory(inv);
-  renderInventory();
-  document.getElementById('invQty').value = '';
+function editInvItem(id) {
+  const inv = getInventory();
+  const i = inv.find(x => x.id === id);
+  if (!i) return;
+  const suppliers = getSuppliers();
+  const row = document.getElementById('invrow-'+id);
+  row.innerHTML = `
+    <td class="p-2"><input id="invn-${id}" value="${i.name}" class="border p-1 rounded w-20 text-sm"></td>
+    <td class="p-2"><input id="invd-${id}" value="${i.desc||''}" class="border p-1 rounded w-24 text-sm"></td>
+    <td class="p-2"><input type="number" id="invs-${id}" value="${i.stock}" class="border p-1 rounded w-16 text-sm"> ${i.unit}</td>
+    <td class="p-2"><input type="number" step="0.01" id="invc-${id}" value="${i.cost}" class="border p-1 rounded w-16 text-sm"></td>
+    <td class="p-2">-</td>
+    <td class="p-2">
+      <select id="invsup-${id}" class="border p-1 rounded text-sm">
+        <option value="">-</option>
+        ${suppliers.map(s => `<option value="${s.id}" ${s.id===i.supplierId?'selected':''}>${s.name}</option>`).join('')}
+      </select>
+    </td>
+    <td class="p-2">
+      <button onclick="updateInvItem(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">儲存</button>
+      <button onclick="renderInventory()" class="text-gray-500 text-xs ml-1">取消</button>
+    </td>
+  `;
 }
 function renderSuppliers() {
   const suppliers = getSuppliers();
   document.getElementById('suppliersTable').innerHTML = suppliers.map(s => `
-    <tr class="border-t">
-      <td class="p-2"><input id="supn-${s.id}" value="${s.name}" class="border p-1 rounded w-24 text-sm"></td>
-      <td class="p-2"><input id="supc-${s.id}" value="${s.contact||''}" class="border p-1 rounded w-20 text-sm"></td>
-      <td class="p-2"><input id="supp-${s.id}" value="${s.phone||''}" class="border p-1 rounded w-24 text-sm"></td>
-      <td class="p-2"><input id="supe-${s.id}" value="${s.email||''}" class="border p-1 rounded w-32 text-sm"></td>
-      <td class="p-2"><input id="supa-${s.id}" value="${s.address||''}" class="border p-1 rounded w-40 text-sm"></td>
+    <tr class="border-t" id="suprow-${s.id}">
+      <td class="p-2">${s.name}</td>
+      <td class="p-2">${s.contact||'-'}</td>
+      <td class="p-2">${s.phone||'-'}</td>
+      <td class="p-2">${s.email||'-'}</td>
+      <td class="p-2">${s.address||'-'}</td>
       <td class="p-2">
-        <button onclick="updateSupplier(${s.id})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">儲存</button>
+        <button onclick="editSupplier(${s.id})" class="text-amber-700 text-xs">修改</button>
         <button onclick="delSupplier(${s.id})" class="text-red-500 text-xs ml-1">刪</button>
       </td>
     </tr>
-    <tr class="border-t bg-gray-50"><td colspan="6" class="p-2 text-sm text-gray-600">備註：<input id="supno-${s.id}" value="${s.notes||''}" class="border p-1 rounded w-full text-sm"></td></tr>
+    <tr class="border-t bg-gray-50" id="supnoterow-${s.id}"><td colspan="6" class="p-2 text-sm text-gray-600">備註：${s.notes||'-'}</td></tr>
   `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">尚無廠商</td></tr>';
 }
-function addSupplier() {
-  const name = document.getElementById('newSupName').value.trim();
-  if (!name) return alert('請填寫廠商名稱');
-  let suppliers = getSuppliers();
-  suppliers.push({
-    id: Date.now(),
-    name,
-    contact: document.getElementById('newSupContact').value.trim(),
-    phone: document.getElementById('newSupPhone').value.trim(),
-    email: document.getElementById('newSupEmail').value.trim(),
-    address: document.getElementById('newSupAddress').value.trim(),
-    notes: document.getElementById('newSupNotes').value.trim()
-  });
-  saveSuppliers(suppliers);
-  ['newSupName','newSupContact','newSupPhone','newSupEmail','newSupAddress','newSupNotes'].forEach(id => document.getElementById(id).value = '');
-  alert('廠商已新增');
-  renderSuppliers();
-}
-function updateSupplier(id) {
-  let suppliers = getSuppliers();
+function editSupplier(id) {
+  const suppliers = getSuppliers();
   const s = suppliers.find(x => x.id === id);
   if (!s) return;
-  s.name = document.getElementById('supn-'+id).value.trim();
-  s.contact = document.getElementById('supc-'+id).value.trim();
-  s.phone = document.getElementById('supp-'+id).value.trim();
-  s.email = document.getElementById('supe-'+id).value.trim();
-  s.address = document.getElementById('supa-'+id).value.trim();
-  s.notes = document.getElementById('supno-'+id).value.trim();
-  saveSuppliers(suppliers);
-  alert('已更新');
-  renderSuppliers();
-}
-function delSupplier(id) {
-  if (!confirm('確定刪除廠商？')) return;
-  saveSuppliers(getSuppliers().filter(s => s.id !== id));
-  renderSuppliers();
+  const row = document.getElementById('suprow-'+id);
+  const noteRow = document.getElementById('supnoterow-'+id);
+  row.innerHTML = `
+    <td class="p-2"><input id="supn-${id}" value="${s.name}" class="border p-1 rounded w-24 text-sm"></td>
+    <td class="p-2"><input id="supc-${id}" value="${s.contact||''}" class="border p-1 rounded w-20 text-sm"></td>
+    <td class="p-2"><input id="supp-${id}" value="${s.phone||''}" class="border p-1 rounded w-24 text-sm"></td>
+    <td class="p-2"><input id="supe-${id}" value="${s.email||''}" class="border p-1 rounded w-32 text-sm"></td>
+    <td class="p-2"><input id="supa-${id}" value="${s.address||''}" class="border p-1 rounded w-40 text-sm"></td>
+    <td class="p-2">
+      <button onclick="updateSupplier(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">儲存</button>
+      <button onclick="renderSuppliers()" class="text-gray-500 text-xs ml-1">取消</button>
+    </td>
+  `;
+  if (noteRow) noteRow.innerHTML = `<td colspan="6" class="p-2 text-sm">備註：<input id="supno-${id}" value="${s.notes||''}" class="border p-1 rounded w-full text-sm"></td>`;
 }
 function renderCosts() {
   const inv = getInventory();
