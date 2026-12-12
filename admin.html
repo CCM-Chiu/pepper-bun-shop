@@ -251,6 +251,14 @@
             <h3 class="font-bold text-lg">💬 聯絡客服</h3>
             <p class="text-gray-500 text-sm mt-1">發送訊息給客服</p>
           </button>
+          <button onclick="openCodNotifySettings()" class="bg-white p-6 rounded-xl shadow hover:shadow-lg text-left">
+            <h3 class="font-bold text-lg">🚚 貨到付款通知信</h3>
+            <p class="text-gray-500 text-sm mt-1">設定訂單處理完成的貨到付款通知內容</p>
+          </button>
+          <button onclick="openOtherNotifySettings()" class="bg-white p-6 rounded-xl shadow hover:shadow-lg text-left">
+            <h3 class="font-bold text-lg">💳 其他付款通知信</h3>
+            <p class="text-gray-500 text-sm mt-1">設定訂單處理完成的其他付款方式通知內容</p>
+          </button>
         </div>
         <div id="emailSettingsPanel" class="hidden bg-white p-6 rounded-xl shadow">
           <button onclick="closeEmailSettings()" class="mb-4 text-amber-700">← 返回</button>
@@ -298,6 +306,30 @@
               <button id="saveContactBtn" onclick="saveContactSettings()" class="hidden bg-green-600 text-white px-4 py-2 rounded">儲存</button>
               <button onclick="testContactSend()" class="bg-blue-600 text-white px-4 py-2 rounded">測試寄送</button>
             </div>
+          </div>
+        </div>
+        <div id="codNotifyPanel" class="hidden bg-white p-6 rounded-xl shadow">
+          <button onclick="closeCodNotifySettings()" class="mb-4 text-amber-700">← 返回</button>
+          <h3 class="font-bold mb-4 text-lg">🚚 貨到付款通知信設定</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-bold mb-1">通知內容模板</label>
+              <textarea id="codNotifyTemplate" autocomplete="off" rows="6" class="border p-2 rounded w-full font-mono text-sm"></textarea>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}</p>
+            </div>
+            <button onclick="saveCodNotifyTemplate()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
+          </div>
+        </div>
+        <div id="otherNotifyPanel" class="hidden bg-white p-6 rounded-xl shadow">
+          <button onclick="closeOtherNotifySettings()" class="mb-4 text-amber-700">← 返回</button>
+          <h3 class="font-bold mb-4 text-lg">💳 其他付款通知信設定</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-bold mb-1">通知內容模板</label>
+              <textarea id="otherNotifyTemplate" autocomplete="off" rows="6" class="border p-2 rounded w-full font-mono text-sm"></textarea>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}</p>
+            </div>
+            <button onclick="saveOtherNotifyTemplate()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
           </div>
         </div>
       </div>
@@ -505,6 +537,38 @@ async function openContactService() {
 function closeContactService() {
   document.getElementById('contactPanel').classList.add('hidden');
   document.querySelector('#tab-settings .grid').classList.remove('hidden');
+}
+const DEFAULT_COD_NOTIFY_TEMPLATE = '您的訂單已開始出貨準備中，請於預計出貨時間 {ship_time} 準備收款金額 ${total}。謝謝您的訂購。';
+const DEFAULT_OTHER_NOTIFY_TEMPLATE = '您的訂單將於確認收款後，於預計出貨時間 {ship_time} 送貨到府。謝謝您的訂購。';
+async function openCodNotifySettings() {
+  const { data } = await db.from('settings').select('*').eq('key', 'cod_notify_template');
+  document.getElementById('codNotifyTemplate').value = (data && data[0] && data[0].value) || DEFAULT_COD_NOTIFY_TEMPLATE;
+  document.getElementById('codNotifyPanel').classList.remove('hidden');
+  document.querySelector('#tab-settings .grid').classList.add('hidden');
+}
+function closeCodNotifySettings() {
+  document.getElementById('codNotifyPanel').classList.add('hidden');
+  document.querySelector('#tab-settings .grid').classList.remove('hidden');
+}
+async function saveCodNotifyTemplate() {
+  const value = document.getElementById('codNotifyTemplate').value;
+  await db.from('settings').upsert({key: 'cod_notify_template', value});
+  alert('設定已儲存');
+}
+async function openOtherNotifySettings() {
+  const { data } = await db.from('settings').select('*').eq('key', 'other_notify_template');
+  document.getElementById('otherNotifyTemplate').value = (data && data[0] && data[0].value) || DEFAULT_OTHER_NOTIFY_TEMPLATE;
+  document.getElementById('otherNotifyPanel').classList.remove('hidden');
+  document.querySelector('#tab-settings .grid').classList.add('hidden');
+}
+function closeOtherNotifySettings() {
+  document.getElementById('otherNotifyPanel').classList.add('hidden');
+  document.querySelector('#tab-settings .grid').classList.remove('hidden');
+}
+async function saveOtherNotifyTemplate() {
+  const value = document.getElementById('otherNotifyTemplate').value;
+  await db.from('settings').upsert({key: 'other_notify_template', value});
+  alert('設定已儲存');
 }
 function editContactSettings() {
   document.getElementById('contactTo').readOnly = false;
@@ -872,9 +936,18 @@ async function viewOrder(id) {
 async function sendOrderProcessedEmail(o) {
   if (!o.email) return false;
   const shipTimeStr = o.ship_time ? new Date(o.ship_time).toLocaleString() : '（尚未填寫）';
-  const message = o.payment_method === 'cod'
-    ? `您的訂單已開始出貨準備中，請於預計出貨時間 ${shipTimeStr} 準備收款金額 $${o.total}。謝謝您的訂購。`
-    : `您的訂單將於確認收款後，於預計出貨時間 ${shipTimeStr} 送貨到府。謝謝您的訂購。`;
+  const { data } = await db.from('settings').select('*').in('key', ['cod_notify_template', 'other_notify_template']);
+  const s = {};
+  (data||[]).forEach(x => s[x.key] = x.value);
+  const template = o.payment_method === 'cod'
+    ? (s.cod_notify_template || DEFAULT_COD_NOTIFY_TEMPLATE)
+    : (s.other_notify_template || DEFAULT_OTHER_NOTIFY_TEMPLATE);
+  const message = template
+    .replace(/\{order_number\}/g, o.order_number || ('#'+o.id))
+    .replace(/\{customer_name\}/g, o.customer_name || '')
+    .replace(/\{phone\}/g, o.phone || '')
+    .replace(/\{total\}/g, o.total)
+    .replace(/\{ship_time\}/g, shipTimeStr);
   try {
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
       email: o.email,
