@@ -34,6 +34,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
           <button id="registerBtn" onclick="openAuth('register');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100">註冊</button>
           <button id="lookupBtn" onclick="openOrderLookup();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">查詢訂單</button>
           <button id="profileBtn" onclick="openProfile();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">個人資料</button>
+          <button id="contactBtn" onclick="openContact();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">聯絡客服</button>
           <button id="changePwBtn" onclick="openChangePw();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">修改密碼</button>
           <a id="adminLink" href="admin.html" target="_blank" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">後台管理</a>
           <button id="logoutBtn" onclick="logout();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">登出</button>
@@ -283,7 +284,37 @@ async function changePassword() {
   alert('密碼修改成功，請重新登入');
   logout();
 }
-async function openProfile() {
+async function openContact() {
+  const user = getCurrentUser();
+  if (!user) return alert('請先登入');
+  document.getElementById('frontContactEmail').value = user.email || '';
+  document.getElementById('frontContactSubject').value = '';
+  document.getElementById('frontContactMessage').value = '';
+  document.getElementById('contactModal').classList.remove('hidden');
+}
+function closeContact() { document.getElementById('contactModal').classList.add('hidden'); }
+async function sendFrontContact() {
+  const email = document.getElementById('frontContactEmail').value;
+  const subject = document.getElementById('frontContactSubject').value.trim();
+  const message = document.getElementById('frontContactMessage').value.trim();
+  if (!subject || !message) return alert('請填寫主旨和訊息');
+  try {
+    await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
+      email: 'jiegu.chen@gmail.com',
+      cc: email,
+      order_id: '客服訊息',
+      customer_name: email,
+      phone: '',
+      total: '',
+      message: '主旨：' + subject + '<br><br>' + message.replace(/\n/g, '<br>')
+    });
+    alert('訊息已發送！');
+    closeContact();
+  } catch(e) {
+    alert('發送失敗：' + (e.text || e.message));
+  }
+}
+function openProfile() {
   const current = getCurrentUser();
   if (!current) return;
   const { data: user } = await db.from('users').select('*').eq('username', current.username).single();
@@ -322,6 +353,7 @@ function updateAuthUI() {
   if (user) {
     loginBtn.classList.add('hidden'); registerBtn.classList.add('hidden');
     logoutBtn.classList.remove('hidden'); changePwBtn.classList.remove('hidden'); document.getElementById('profileBtn').classList.remove('hidden');
+    document.getElementById('contactBtn').classList.remove('hidden');
     lookupBtn.classList.remove('hidden');
     userInfo.classList.remove('hidden');
     userInfo.textContent = user.name || user.username;
@@ -330,6 +362,7 @@ function updateAuthUI() {
   } else {
     loginBtn.classList.remove('hidden'); registerBtn.classList.remove('hidden');
     logoutBtn.classList.add('hidden'); changePwBtn.classList.add('hidden'); document.getElementById('profileBtn').classList.add('hidden');
+    document.getElementById('contactBtn').classList.add('hidden');
     lookupBtn.classList.add('hidden');
     adminLink.classList.add('hidden'); userInfo.classList.add('hidden');
   }
