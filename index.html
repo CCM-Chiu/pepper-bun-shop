@@ -114,6 +114,15 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <button onclick="closeLookup()" class="w-full border py-2 rounded mt-2">關閉</button>
   </div>
 </div>
+<div id="contactModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
+    <h3 class="text-2xl font-bold mb-4">聯絡客服</h3>
+    <input id="frontContactEmail" placeholder="您的 Email" class="w-full border p-3 mb-3 rounded">
+    <input id="frontContactSubject" placeholder="主旨 *" class="w-full border p-3 mb-3 rounded">
+    <textarea id="frontContactMessage" placeholder="訊息內容 *" class="w-full border p-3 mb-4 rounded" rows="4"></textarea>
+    <div class="flex gap-3"><button onclick="closeContact()" class="flex-1 border py-2 rounded">取消</button><button onclick="sendFrontContact()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">發送</button></div>
+  </div>
+</div>
 <section class="container mx-auto px-4 py-6"><div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto"><img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)"></div></section>
 <section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2">越來越胡椒餅</h2><p class="text-xl mb-4">純手工製作，美味一口接一口</p><p class="text-lg mb-6">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold">立即訂購</a></div></section>
 <section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
