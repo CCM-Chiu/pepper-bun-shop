@@ -109,6 +109,10 @@
       </div>
       <div id="tab-orders" class="hidden">
         <h2 class="text-2xl font-bold mb-4">訂單管理</h2>
+        <div class="mb-4 flex gap-2">
+          <button onclick="setOrderFilter('pending')" id="orderFilter-pending" class="px-4 py-2 rounded bg-amber-600 text-white">處理中訂單</button>
+          <button onclick="setOrderFilter('completed')" id="orderFilter-completed" class="px-4 py-2 rounded bg-gray-200">已完成訂單</button>
+        </div>
         <div id="ordersListView">
           <div class="bg-white rounded-xl shadow overflow-hidden">
             <table class="w-full">
@@ -571,9 +575,17 @@ async function viewCustomer(name) {
   `;
 }
 function backToCustList() { renderCustomers(); }
+let orderFilter = 'pending';
+function setOrderFilter(f) {
+  orderFilter = f;
+  document.getElementById('orderFilter-pending').className = 'px-4 py-2 rounded ' + (f==='pending'?'bg-amber-600 text-white':'bg-gray-200');
+  document.getElementById('orderFilter-completed').className = 'px-4 py-2 rounded ' + (f==='completed'?'bg-amber-600 text-white':'bg-gray-200');
+  renderOrders();
+}
 async function renderOrders() {
   const { data } = await db.from('orders').select('*').order('created_at', {ascending: false});
-  const orders = data || [];
+  const allOrders = data || [];
+  const orders = allOrders.filter(o => orderFilter === 'completed' ? o.status === 'completed' : o.status !== 'completed');
   document.getElementById('ordersListView').classList.remove('hidden');
   document.getElementById('orderDetailView').classList.add('hidden');
   document.getElementById('ordersTable').innerHTML = orders.map(o => `
