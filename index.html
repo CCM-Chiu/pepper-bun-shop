@@ -507,7 +507,7 @@ async function placeOrder() {
     const s = {};
     (settings||[]).forEach(x => s[x.key] = x.value);
     if (s.email_sender) {
-      await emailjs.send('service_hf22i4j', 'template_vt9qwei', {
+      await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
         email: s.email_sender,
         cc: s.email_cc || '',
         order_id: data.order_number,
