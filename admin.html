@@ -883,7 +883,7 @@ async function renderInventory() {
   const suppliers = await getSuppliers();
   document.getElementById('newInvSupplier').innerHTML = '<option value="">選擇廠商</option>' + suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
   document.getElementById('inventoryTable').innerHTML = inv.map(i => {
-    const sup = suppliers.find(s => s.id === i.supplierId);
+    const sup = suppliers.find(s => s.id === i.supplier_id);
     const totalCost = (i.stock * i.cost).toFixed(1);
     return `<tr class="border-t ${i.stock < i.threshold ? 'bg-red-50' : ''}" id="invrow-${i.id}">
       <td class="p-2">${i.name}</td>
@@ -909,14 +909,14 @@ async function editInvItem(id) {
   const row = document.getElementById('invrow-'+id);
   row.innerHTML = `
     <td class="p-2"><input id="invn-${id}" value="${i.name}" class="border p-1 rounded w-20 text-sm"></td>
-    <td class="p-2"><input id="invd-${id}" value="${i.desc||''}" class="border p-1 rounded w-24 text-sm"></td>
+    <td class="p-2"><input id="invd-${id}" value="${i.description||''}" class="border p-1 rounded w-24 text-sm"></td>
     <td class="p-2"><input type="number" id="invs-${id}" value="${i.stock}" class="border p-1 rounded w-16 text-sm"> ${i.unit}</td>
     <td class="p-2"><input type="number" step="0.01" id="invc-${id}" value="${i.cost}" class="border p-1 rounded w-16 text-sm"></td>
     <td class="p-2">-</td>
     <td class="p-2">
       <select id="invsup-${id}" class="border p-1 rounded text-sm">
         <option value="">-</option>
-        ${suppliers.map(s => `<option value="${s.id}" ${s.id===i.supplierId?'selected':''}>${s.name}</option>`).join('')}
+        ${suppliers.map(s => `<option value="${s.id}" ${s.id===i.supplier_id?'selected':''}>${s.name}</option>`).join('')}
       </select>
     </td>
     <td class="p-2">
@@ -955,7 +955,7 @@ async function addInventoryItem() {
   if (!name || isNaN(stock) || isNaN(totalCost)) return alert('請填寫材料名稱、進貨總價與初始庫存');
   const { error } = await db.from('inventory').insert({
     name, stock, unit, cost: isNaN(cost) ? 0 : cost,
-    supplierId: supplierId ? parseInt(supplierId) : null,
+    supplier_id: supplierId ? parseInt(supplierId) : null,
     description: desc, threshold: isNaN(threshold) ? 0 : threshold
   });
   if (error) return alert('新增失敗：' + error.message);
@@ -970,7 +970,7 @@ async function updateInvItem(id) {
   const supplierId = document.getElementById('invsup-'+id).value;
   if (!name || isNaN(stock) || isNaN(cost)) return alert('請填寫完整資料');
   const { error } = await db.from('inventory').update({
-    name, description: desc, stock, cost, supplierId: supplierId ? parseInt(supplierId) : null
+    name, description: desc, stock, cost, supplier_id: supplierId ? parseInt(supplierId) : null
   }).eq('id', id);
   if (error) return alert('儲存失敗：' + error.message);
   renderInventory();
