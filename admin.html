@@ -146,6 +146,10 @@
               </div>
               <select id="newInvSupplier" class="border p-2 rounded w-full"></select>
               <input id="newInvDesc" placeholder="說明" class="border p-2 rounded w-full">
+              <div>
+                <label class="block text-sm font-bold mb-1">低庫存警示值</label>
+                <input id="newInvThreshold" type="number" placeholder="低於此數量時標示提醒" class="border p-2 rounded w-full">
+              </div>
             </div>
             <div class="flex gap-3 mt-4">
               <button onclick="closeAddInventory()" class="flex-1 border py-2 rounded">取消</button>
@@ -355,8 +359,6 @@ async function getSuppliers() {
   const { data } = await db.from('suppliers').select('*').order('id');
   return data || [];
 }
-function saveSuppliers(s) { localStorage.setItem('suppliers', JSON.stringify(s)); }
-function saveInventory(inv) { localStorage.setItem('inventory', JSON.stringify(inv)); }
 const DEFAULT_RECIPES = {1:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],2:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],3:[{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]};
 function getRecipes() { return JSON.parse(localStorage.getItem('recipes') || JSON.stringify(DEFAULT_RECIPES)); }
 function saveRecipes(r) { localStorage.setItem('recipes', JSON.stringify(r)); }
@@ -923,6 +925,84 @@ async function editInvItem(id) {
     </td>
   `;
 }
+function calcUnitCost() {
+  const total = parseFloat(document.getElementById('newInvTotalCost').value);
+  const stock = parseFloat(document.getElementById('newInvStock').value);
+  document.getElementById('newInvCost').value = (stock > 0 && !isNaN(total)) ? (total / stock).toFixed(2) : '';
+}
+async function openAddInventory() {
+  document.getElementById('newInvName').value = '';
+  document.getElementById('newInvTotalCost').value = '';
+  document.getElementById('newInvStock').value = '';
+  document.getElementById('newInvUnit').value = '';
+  document.getElementById('newInvCost').value = '';
+  document.getElementById('newInvDesc').value = '';
+  document.getElementById('newInvThreshold').value = '';
+  const suppliers = await getSuppliers();
+  document.getElementById('newInvSupplier').innerHTML = '<option value="">選擇廠商</option>' + suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+  document.getElementById('addInventoryModal').classList.remove('hidden');
+}
+function closeAddInventory() { document.getElementById('addInventoryModal').classList.add('hidden'); }
+async function addInventoryItem() {
+  const name = document.getElementById('newInvName').value.trim();
+  const totalCost = parseFloat(document.getElementById('newInvTotalCost').value);
+  const stock = parseFloat(document.getElementById('newInvStock').value);
+  const unit = document.getElementById('newInvUnit').value.trim();
+  const cost = parseFloat(document.getElementById('newInvCost').value);
+  const supplierId = document.getElementById('newInvSupplier').value;
+  const desc = document.getElementById('newInvDesc').value.trim();
+  const threshold = parseFloat(document.getElementById('newInvThreshold').value);
+  if (!name || isNaN(stock) || isNaN(totalCost)) return alert('請填寫材料名稱、進貨總價與初始庫存');
+  const { error } = await db.from('inventory').insert({
+    name, stock, unit, cost: isNaN(cost) ? 0 : cost,
+    supplierId: supplierId ? parseInt(supplierId) : null,
+    description: desc, threshold: isNaN(threshold) ? 0 : threshold
+  });
+  if (error) return alert('新增失敗：' + error.message);
+  closeAddInventory();
+  renderInventory();
+}
+async function updateInvItem(id) {
+  const name = document.getElementById('invn-'+id).value.trim();
+  const desc = document.getElementById('invd-'+id).value.trim();
+  const stock = parseFloat(document.getElementById('invs-'+id).value);
+  const cost = parseFloat(document.getElementById('invc-'+id).value);
+  const supplierId = document.getElementById('invsup-'+id).value;
+  if (!name || isNaN(stock) || isNaN(cost)) return alert('請填寫完整資料');
+  const { error } = await db.from('inventory').update({
+    name, description: desc, stock, cost, supplierId: supplierId ? parseInt(supplierId) : null
+  }).eq('id', id);
+  if (error) return alert('儲存失敗：' + error.message);
+  renderInventory();
+}
+async function delInvItem(id) {
+  if (!confirm('確定刪除此材料？')) return;
+  await db.from('inventory').delete().eq('id', id);
+  renderInventory();
+}
+async function openRestock() {
+  await renderInventory();
+  document.getElementById('restockTotalCost').value = '';
+  document.getElementById('invQty').value = '';
+  document.getElementById('restockModal').classList.remove('hidden');
+}
+function closeRestock() { document.getElementById('restockModal').classList.add('hidden'); }
+async function addStock() {
+  const id = parseInt(document.getElementById('invItem').value);
+  const totalCost = parseFloat(document.getElementById('restockTotalCost').value);
+  const qty = parseFloat(document.getElementById('invQty').value);
+  if (!id || isNaN(qty) || qty <= 0 || isNaN(totalCost)) return alert('請選擇材料並填寫進貨總價與數量');
+  const inv = await getInventory();
+  const item = inv.find(i => i.id === id);
+  if (!item) return alert('找不到材料');
+  const oldStock = item.stock || 0;
+  const newStock = oldStock + qty;
+  const newCost = newStock > 0 ? ((oldStock * (item.cost || 0)) + totalCost) / newStock : (item.cost || 0);
+  const { error } = await db.from('inventory').update({ stock: newStock, cost: Number(newCost.toFixed(2)) }).eq('id', id);
+  if (error) return alert('入庫失敗：' + error.message);
+  closeRestock();
+  renderInventory();
+}
 async function renderSuppliers() {
   const suppliers = await getSuppliers();
   document.getElementById('suppliersTable').innerHTML = suppliers.map(s => `
@@ -958,6 +1038,49 @@ async function editSupplier(id) {
     </td>
   `;
   if (noteRow) noteRow.innerHTML = `<td colspan="9" class="p-2 text-sm">備註：<input id="supno-${id}" value="${s.notes||''}" class="border p-1 rounded w-full text-sm"></td>`;
+}
+function openAddSupplier() {
+  document.getElementById('newSupName').value = '';
+  document.getElementById('newSupContact').value = '';
+  document.getElementById('newSupPhone').value = '';
+  document.getElementById('newSupEmail').value = '';
+  document.getElementById('newSupAddress').value = '';
+  document.getElementById('newSupNotes').value = '';
+  document.getElementById('addSupplierModal').classList.remove('hidden');
+}
+function closeAddSupplier() { document.getElementById('addSupplierModal').classList.add('hidden'); }
+async function addSupplier() {
+  const name = document.getElementById('newSupName').value.trim();
+  const contact = document.getElementById('newSupContact').value.trim();
+  const phone = document.getElementById('newSupPhone').value.trim();
+  const email = document.getElementById('newSupEmail').value.trim();
+  const address = document.getElementById('newSupAddress').value.trim();
+  const notes = document.getElementById('newSupNotes').value.trim();
+  if (!name) return alert('請填寫廠商名稱');
+  const { error } = await db.from('suppliers').insert({name, contact, phone, email, address, notes});
+  if (error) return alert('新增失敗：' + error.message);
+  closeAddSupplier();
+  renderSuppliers();
+}
+async function updateSupplier(id) {
+  const name = document.getElementById('supn-'+id).value.trim();
+  const contact = document.getElementById('supc-'+id).value.trim();
+  const phone = document.getElementById('supp-'+id).value.trim();
+  const email = document.getElementById('supe-'+id).value.trim();
+  const address = document.getElementById('supa-'+id).value.trim();
+  const notesInput = document.getElementById('supno-'+id);
+  if (!name) return alert('請填寫廠商名稱');
+  const payload = {name, contact, phone, email, address};
+  if (notesInput) payload.notes = notesInput.value.trim();
+  const { error } = await db.from('suppliers').update(payload).eq('id', id);
+  if (error) return alert('儲存失敗：' + error.message);
+  renderSuppliers();
+}
+async function delSupplier(id) {
+  if (!confirm('確定刪除此廠商？（使用此廠商的庫存項目將不受影響，但廠商欄位會失去關聯）')) return;
+  await db.from('suppliers').delete().eq('id', id);
+  renderSuppliers();
+  renderInventory();
 }
 async function renderCosts() {
   document.getElementById('costsListView').classList.remove('hidden');
