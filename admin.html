@@ -238,8 +238,19 @@
       </div>
       <div id="tab-settings" class="hidden">
         <h2 class="text-2xl font-bold mb-4">其他設定</h2>
-        <div class="bg-white p-6 rounded-xl shadow">
-          <h3 class="font-bold mb-4 text-lg">📧 郵件通知</h3>
+        <div class="grid md:grid-cols-2 gap-4 mb-6">
+          <button onclick="openEmailSettings()" class="bg-white p-6 rounded-xl shadow hover:shadow-lg text-left">
+            <h3 class="font-bold text-lg">📧 郵件通知</h3>
+            <p class="text-gray-500 text-sm mt-1">設定訂單通知郵件</p>
+          </button>
+          <button onclick="openContactService()" class="bg-white p-6 rounded-xl shadow hover:shadow-lg text-left">
+            <h3 class="font-bold text-lg">💬 聯絡客服</h3>
+            <p class="text-gray-500 text-sm mt-1">發送訊息給客服</p>
+          </button>
+        </div>
+        <div id="emailSettingsPanel" class="hidden bg-white p-6 rounded-xl shadow">
+          <button onclick="closeEmailSettings()" class="mb-4 text-amber-700">← 返回</button>
+          <h3 class="font-bold mb-4 text-lg">📧 郵件通知設定</h3>
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-bold mb-1">收件帳號</label>
@@ -264,6 +275,27 @@
             </div>
             <button onclick="saveEmailSettings()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
             <button onclick="testEmail()" class="ml-2 bg-blue-600 text-white px-4 py-2 rounded">寄送測試</button>
+          </div>
+        </div>
+      </div>
+        </div>
+        <div id="contactPanel" class="hidden bg-white p-6 rounded-xl shadow">
+          <button onclick="closeContactService()" class="mb-4 text-amber-700">← 返回</button>
+          <h3 class="font-bold mb-4 text-lg">💬 聯絡客服</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-bold mb-1">您的 Email</label>
+              <input id="contactEmail" class="border p-2 rounded w-full bg-gray-100" readonly>
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1">主旨</label>
+              <input id="contactSubject" placeholder="請輸入主旨" class="border p-2 rounded w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1">訊息內容</label>
+              <textarea id="contactMessage" rows="5" placeholder="請輸入訊息" class="border p-2 rounded w-full"></textarea>
+            </div>
+            <button onclick="sendContactMessage()" class="bg-amber-600 text-white px-4 py-2 rounded">發送</button>
           </div>
         </div>
       </div>
@@ -445,6 +477,48 @@ async function delPayment(id) {
   if (!confirm('確定刪除？')) return;
   await db.from('payment_methods').delete().eq('id', id);
   renderPayments();
+}
+function openEmailSettings() {
+  document.getElementById('emailSettingsPanel').classList.remove('hidden');
+  document.querySelector('#tab-settings .grid').classList.add('hidden');
+  loadSettings();
+}
+function closeEmailSettings() {
+  document.getElementById('emailSettingsPanel').classList.add('hidden');
+  document.querySelector('#tab-settings .grid').classList.remove('hidden');
+}
+function openContactService() {
+  const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  document.getElementById('contactEmail').value = user.email || '';
+  document.getElementById('contactPanel').classList.remove('hidden');
+  document.querySelector('#tab-settings .grid').classList.add('hidden');
+}
+function closeContactService() {
+  document.getElementById('contactPanel').classList.add('hidden');
+  document.querySelector('#tab-settings .grid').classList.remove('hidden');
+}
+async function sendContactMessage() {
+  const email = document.getElementById('contactEmail').value;
+  const subject = document.getElementById('contactSubject').value.trim();
+  const message = document.getElementById('contactMessage').value.trim();
+  if (!subject || !message) return alert('請填寫主旨和訊息');
+  try {
+    await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
+      email: 'jiegu.chen@gmail.com',
+      cc: email,
+      order_id: '客服訊息',
+      customer_name: email,
+      phone: '',
+      total: '',
+      message: '主旨：' + subject + '<br><br>' + message.replace(/\n/g, '<br>')
+    });
+    alert('訊息已發送！');
+    document.getElementById('contactSubject').value = '';
+    document.getElementById('contactMessage').value = '';
+    closeContactService();
+  } catch(e) {
+    alert('發送失敗：' + (e.text || e.message));
+  }
 }
 async function loadSettings() {
   const { data } = await db.from('settings').select('*');
