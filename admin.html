@@ -487,9 +487,12 @@ function closeEmailSettings() {
   document.getElementById('emailSettingsPanel').classList.add('hidden');
   document.querySelector('#tab-settings .grid').classList.remove('hidden');
 }
-function openContactService() {
-  const user = JSON.parse(localStorage.getItem('currentUser') || '{}');
-  document.getElementById('contactEmail').value = user.email || '';
+async function openContactService() {
+  const { data } = await db.from('settings').select('*').in('key', ['contact_to', 'contact_subject']);
+  const s = {};
+  (data||[]).forEach(x => s[x.key] = x.value);
+  document.getElementById('contactTo').value = s.contact_to || 'jiegu.chen@gmail.com';
+  document.getElementById('contactSubject').value = s.contact_subject || '';
   document.getElementById('contactPanel').classList.remove('hidden');
   document.querySelector('#tab-settings .grid').classList.add('hidden');
 }
@@ -502,6 +505,9 @@ async function sendContactMessage() {
   const subject = document.getElementById('contactSubject').value.trim();
   const message = document.getElementById('contactMessage').value.trim();
   if (!to || !subject || !message) return alert('請填寫收件者、主旨和訊息');
+  // Save settings for frontend
+  await db.from('settings').upsert({key: 'contact_to', value: to});
+  await db.from('settings').upsert({key: 'contact_subject', value: subject});
   try {
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
       email: to,
