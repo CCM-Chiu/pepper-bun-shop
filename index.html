@@ -319,7 +319,7 @@ async function sendFrontContact() {
     alert('發送失敗：' + (e.text || e.message));
   }
 }
-function openProfile() {
+async function openProfile() {
   const current = getCurrentUser();
   if (!current) return;
   const { data: user } = await db.from('users').select('*').eq('username', current.username).single();
