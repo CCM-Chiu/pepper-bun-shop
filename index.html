@@ -287,9 +287,13 @@ async function changePassword() {
 async function openContact() {
   const user = getCurrentUser();
   if (!user) return alert('請先登入');
+  const { data } = await db.from('settings').select('*').in('key', ['contact_to', 'contact_subject']);
+  const s = {};
+  (data||[]).forEach(x => s[x.key] = x.value);
   document.getElementById('frontContactEmail').value = user.email || '';
-  document.getElementById('frontContactSubject').value = '';
+  document.getElementById('frontContactSubject').value = s.contact_subject || '';
   document.getElementById('frontContactMessage').value = '';
+  document.getElementById('contactModal').dataset.to = s.contact_to || 'jiegu.chen@gmail.com';
   document.getElementById('contactModal').classList.remove('hidden');
 }
 function closeContact() { document.getElementById('contactModal').classList.add('hidden'); }
@@ -297,10 +301,11 @@ async function sendFrontContact() {
   const email = document.getElementById('frontContactEmail').value;
   const subject = document.getElementById('frontContactSubject').value.trim();
   const message = document.getElementById('frontContactMessage').value.trim();
+  const to = document.getElementById('contactModal').dataset.to || 'jiegu.chen@gmail.com';
   if (!subject || !message) return alert('請填寫主旨和訊息');
   try {
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
-      email: 'jiegu.chen@gmail.com',
+      email: to,
       cc: email,
       order_id: '客服訊息',
       customer_name: email,
