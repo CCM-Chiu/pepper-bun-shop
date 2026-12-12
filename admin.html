@@ -243,23 +243,23 @@
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-bold mb-1">收件帳號</label>
-              <input id="emailSender" placeholder="your@email.com" class="border p-2 rounded w-full">
+              <input id="emailSender" autocomplete="off" placeholder="your@email.com" class="border p-2 rounded w-full">
             </div>
             <div>
               <label class="block text-sm font-bold mb-1">副本 (CC) - 預設帶購買者Email</label>
-              <input id="emailCC" placeholder="其他收件人，多個用逗號分隔" class="border p-2 rounded w-full">
+              <input id="emailCC" autocomplete="off" placeholder="其他收件人，多個用逗號分隔" class="border p-2 rounded w-full">
             </div>
             <div>
               <label class="block text-sm font-bold mb-1">密件副本 (BCC)</label>
-              <input id="emailBCC" placeholder="密件收件人，多個用逗號分隔" class="border p-2 rounded w-full">
+              <input id="emailBCC" autocomplete="off" placeholder="密件收件人，多個用逗號分隔" class="border p-2 rounded w-full">
             </div>
             <div>
               <label class="block text-sm font-bold mb-1">訂單通知主旨</label>
-              <input id="emailSubject" placeholder="新訂單通知" class="border p-2 rounded w-full">
+              <input id="emailSubject" autocomplete="off" placeholder="新訂單通知" class="border p-2 rounded w-full">
             </div>
             <div>
               <label class="block text-sm font-bold mb-1">通知內容模板</label>
-              <textarea id="emailTemplate" rows="8" class="border p-2 rounded w-full font-mono text-sm"></textarea>
+              <textarea id="emailTemplate" autocomplete="off" rows="8" class="border p-2 rounded w-full font-mono text-sm"></textarea>
               <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{email}、{total}</p>
             </div>
             <button onclick="saveEmailSettings()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
