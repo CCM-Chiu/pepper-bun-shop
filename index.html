@@ -516,7 +516,7 @@ async function placeOrder() {
         customer_name: name,
         phone: phone,
         total: total,
-        message: (s.email_template||'').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
+        message: (s.email_template||'').replace(/\\n/g, '<br>').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
       });
     }
   } catch(e) { console.log('Email notification failed:', e); }
