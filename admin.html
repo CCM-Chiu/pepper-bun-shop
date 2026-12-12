@@ -60,11 +60,11 @@
           <button onclick="setPeriod('month')" id="btn-month" class="px-4 py-1 rounded bg-gray-200">月</button>
           <button onclick="setPeriod('year')" id="btn-year" class="px-4 py-1 rounded bg-gray-200">年</button>
         </div>
-        <div class="grid grid-cols-4 gap-4 mb-6">
-          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">營收</p><p id="periodRevenue" class="text-2xl font-bold text-green-600">$0</p></div>
-          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">訂單數</p><p id="periodOrders" class="text-2xl font-bold">0</p></div>
-          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">客單價</p><p id="avgOrder" class="text-2xl font-bold text-blue-600">$0</p></div>
-          <div class="bg-white p-4 rounded-xl shadow"><p class="text-sm text-gray-500">預估毛利</p><p id="periodProfit" class="text-2xl font-bold text-amber-600">$0</p></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+          <div class="bg-white p-3 sm:p-4 rounded-xl shadow min-w-0"><p class="text-sm text-gray-500 whitespace-nowrap">營收</p><p id="periodRevenue" class="text-xl sm:text-2xl font-bold text-green-600 truncate">$0</p></div>
+          <div class="bg-white p-3 sm:p-4 rounded-xl shadow min-w-0"><p class="text-sm text-gray-500 whitespace-nowrap">訂單數</p><p id="periodOrders" class="text-xl sm:text-2xl font-bold truncate">0</p></div>
+          <div class="bg-white p-3 sm:p-4 rounded-xl shadow min-w-0"><p class="text-sm text-gray-500 whitespace-nowrap">客單價</p><p id="avgOrder" class="text-xl sm:text-2xl font-bold text-blue-600 truncate">$0</p></div>
+          <div class="bg-white p-3 sm:p-4 rounded-xl shadow min-w-0"><p class="text-sm text-gray-500 whitespace-nowrap">預估毛利</p><p id="periodProfit" class="text-xl sm:text-2xl font-bold text-amber-600 truncate">$0</p></div>
         </div>
         <div class="grid md:grid-cols-2 gap-6"><div class="bg-white p-4 rounded-xl shadow"><canvas id="trendChart"></canvas></div><div class="bg-white p-4 rounded-xl shadow"><canvas id="productChart"></canvas></div></div>
       </div>
