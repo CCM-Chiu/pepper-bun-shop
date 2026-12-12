@@ -507,9 +507,11 @@ async function placeOrder() {
     const s = {};
     (settings||[]).forEach(x => s[x.key] = x.value);
     if (s.email_sender) {
+      const ccList = [email, s.email_cc].filter(Boolean).join(', ');
       await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
         email: s.email_sender,
-        cc: s.email_cc || '',
+        cc: ccList,
+        bcc: s.email_bcc || '',
         order_id: data.order_number,
         customer_name: name,
         phone: phone,
