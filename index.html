@@ -20,13 +20,13 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </head>
 <body class="bg-amber-50">
 <header class="bg-amber-900 text-white sticky top-0 z-50 shadow-lg">
-  <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+  <div class="container mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-y-2">
     <div class="flex items-center gap-3">
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
       <h1 class="text-2xl font-black whitespace-nowrap">越來越胡椒餅</h1>
     </div>
     <div class="flex items-center gap-3">
-      <span id="userInfo" class="text-sm hidden"></span>
+      <span id="userInfo" class="text-sm hidden max-w-[7rem] truncate"></span>
       <div class="relative">
         <button onclick="toggleMenu()" class="bg-amber-700 px-4 py-2 rounded text-sm">選單 ▾</button>
         <div id="dropdownMenu" class="hidden absolute right-0 top-full mt-2 w-48 bg-white text-gray-800 rounded-lg shadow-lg z-[100]">
