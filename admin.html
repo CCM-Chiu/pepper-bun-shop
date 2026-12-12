@@ -7,6 +7,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>body{font-family:'Noto Sans TC',sans-serif;}</style>
@@ -254,6 +255,7 @@
               <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{email}、{total}</p>
             </div>
             <button onclick="saveEmailSettings()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
+            <button onclick="testEmail()" class="ml-2 bg-blue-600 text-white px-4 py-2 rounded">寄送測試</button>
           </div>
         </div>
       </div>
@@ -297,6 +299,7 @@
 const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+emailjs.init("XFphbJmE0tVNT_iyR");
 let currentPeriod = 'day';
 async function getProducts() {
   const { data } = await db.from('products').select('*').order('id');
@@ -442,6 +445,23 @@ async function loadSettings() {
   document.getElementById('emailSender').value = settings.email_sender || '';
   document.getElementById('emailSubject').value = settings.email_subject || '';
   document.getElementById('emailTemplate').value = settings.email_template || '';
+}
+async function testEmail() {
+  const sender = document.getElementById('emailSender').value.trim();
+  if (!sender) return alert('請先填寫寄件帳號');
+  try {
+    await emailjs.send('service_hf22i4j', 'template_vt9qwei', {
+      email: sender,
+      order_id: 'TEST-001',
+      customer_name: '測試客戶',
+      phone: '0912345678',
+      total: 100,
+      message: '這是一封測試郵件，確認郵件通知功能正常。'
+    });
+    alert('測試郵件已寄出！請檢查收件匣');
+  } catch(e) {
+    alert('寄送失敗：' + e.text || e.message);
+  }
 }
 async function saveEmailSettings() {
   const settings = [
