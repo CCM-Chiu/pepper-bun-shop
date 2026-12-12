@@ -134,6 +134,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <img id="paymentQRImg" class="mx-auto w-48 h-48 object-contain border rounded">
       <p class="text-sm text-gray-500 mt-2">請掃碼付款</p>
     </div>
+    <div id="paymentInfo" class="hidden bg-amber-50 p-3 rounded mb-3 text-sm"></div>
     <textarea id="notes" placeholder="備註（ 選填 ）" class="w-full border p-3 mb-4 rounded"></textarea>
     <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button id="placeOrderBtn" onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button></div>
   </div>
@@ -427,11 +428,18 @@ function showPaymentQR() {
   const code = document.getElementById('paymentMethod').value;
   const method = (window.paymentMethods||[]).find(p => p.code === code);
   const qrDiv = document.getElementById('paymentQR');
+  const infoDiv = document.getElementById('paymentInfo');
   if (method && method.qr_code) {
     document.getElementById('paymentQRImg').src = method.qr_code;
     qrDiv.classList.remove('hidden');
   } else {
     qrDiv.classList.add('hidden');
+  }
+  if (method && method.account_info) {
+    infoDiv.innerHTML = method.account_info.replace(/\n/g, '<br>');
+    infoDiv.classList.remove('hidden');
+  } else {
+    infoDiv.classList.add('hidden');
   }
 }
 async function openCheckout() {
