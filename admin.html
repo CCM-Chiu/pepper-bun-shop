@@ -189,12 +189,12 @@
           <div class="bg-white p-6 rounded-xl w-96 max-h-[90vh] overflow-y-auto">
             <h3 class="text-xl font-bold mb-4">新增廠商</h3>
             <div class="space-y-3">
-              <input id="newSupName" placeholder="廠商名稱 *" class="border p-2 rounded w-full">
-              <input id="newSupContact" placeholder="聯絡人" class="border p-2 rounded w-full">
-              <input id="newSupPhone" placeholder="電話" class="border p-2 rounded w-full">
-              <input id="newSupEmail" placeholder="Email" class="border p-2 rounded w-full">
-              <input id="newSupAddress" placeholder="地址" class="border p-2 rounded w-full">
-              <textarea id="newSupNotes" placeholder="備註" class="border p-2 rounded w-full"></textarea>
+              <div><label class="block text-sm font-bold mb-1">廠商名稱 *</label><input id="newSupName" class="border p-2 rounded w-full"></div>
+              <div><label class="block text-sm font-bold mb-1">聯絡人</label><input id="newSupContact" class="border p-2 rounded w-full"></div>
+              <div><label class="block text-sm font-bold mb-1">電話</label><input id="newSupPhone" class="border p-2 rounded w-full"></div>
+              <div><label class="block text-sm font-bold mb-1">Email</label><input id="newSupEmail" class="border p-2 rounded w-full"></div>
+              <div><label class="block text-sm font-bold mb-1">地址</label><input id="newSupAddress" class="border p-2 rounded w-full"></div>
+              <div><label class="block text-sm font-bold mb-1">備註</label><textarea id="newSupNotes" class="border p-2 rounded w-full"></textarea></div>
             </div>
             <div class="flex gap-3 mt-4">
               <button onclick="closeAddSupplier()" class="flex-1 border py-2 rounded">取消</button>
