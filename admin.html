@@ -284,8 +284,8 @@
           <h3 class="font-bold mb-4 text-lg">💬 聯絡客服</h3>
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-bold mb-1">您的 Email</label>
-              <input id="contactEmail" class="border p-2 rounded w-full bg-gray-100" readonly>
+              <label class="block text-sm font-bold mb-1">收件者</label>
+              <input id="contactTo" value="jiegu.chen@gmail.com" class="border p-2 rounded w-full">
             </div>
             <div>
               <label class="block text-sm font-bold mb-1">主旨</label>
@@ -498,16 +498,16 @@ function closeContactService() {
   document.querySelector('#tab-settings .grid').classList.remove('hidden');
 }
 async function sendContactMessage() {
-  const email = document.getElementById('contactEmail').value;
+  const to = document.getElementById('contactTo').value.trim();
   const subject = document.getElementById('contactSubject').value.trim();
   const message = document.getElementById('contactMessage').value.trim();
-  if (!subject || !message) return alert('請填寫主旨和訊息');
+  if (!to || !subject || !message) return alert('請填寫收件者、主旨和訊息');
   try {
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
-      email: 'jiegu.chen@gmail.com',
-      cc: email,
+      email: to,
+      cc: '',
       order_id: '客服訊息',
-      customer_name: email,
+      customer_name: to,
       phone: '',
       total: '',
       message: '主旨：' + subject + '<br><br>' + message.replace(/\n/g, '<br>')
