@@ -7,6 +7,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/bcryptjs@2.4.3/dist/bcrypt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 body { font-family: 'Noto Sans TC', sans-serif; }
@@ -143,6 +144,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+emailjs.init("XFphbJmE0tVNT_iyR");
 async function hashPassword(password) {
   return await dcodeIO.bcrypt.hash(password, 10);
 }
@@ -499,6 +501,22 @@ async function placeOrder() {
   cart = []; saveCart(); updateCartUI();
   document.getElementById('cartSidebar').classList.add('translate-x-full');
   document.getElementById('overlay').classList.add('hidden');
+  // Send email notification
+  try {
+    const { data: settings } = await db.from('settings').select('*');
+    const s = {};
+    (settings||[]).forEach(x => s[x.key] = x.value);
+    if (s.email_sender) {
+      await emailjs.send('service_hf22i4j', 'template_vt9qwei', {
+        email: s.email_sender,
+        order_id: data.order_number,
+        customer_name: name,
+        phone: phone,
+        total: total,
+        message: (s.email_template||'').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
+      });
+    }
+  } catch(e) { console.log('Email notification failed:', e); }
   document.getElementById('checkoutModal').innerHTML = `
     <div class="bg-white p-8 rounded-xl w-96 text-center">
       <h3 class="text-2xl font-bold text-green-600 mb-4">✓ 訂單已送出</h3>
