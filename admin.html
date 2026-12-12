@@ -242,8 +242,12 @@
           <h3 class="font-bold mb-4 text-lg">📧 郵件通知</h3>
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-bold mb-1">寄件帳號</label>
+              <label class="block text-sm font-bold mb-1">收件帳號</label>
               <input id="emailSender" placeholder="your@email.com" class="border p-2 rounded w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1">副本 (CC)</label>
+              <input id="emailCC" placeholder="其他收件人，多個用逗號分隔" class="border p-2 rounded w-full">
             </div>
             <div>
               <label class="block text-sm font-bold mb-1">訂單通知主旨</label>
@@ -443,6 +447,7 @@ async function loadSettings() {
   const settings = {};
   (data||[]).forEach(s => settings[s.key] = s.value);
   document.getElementById('emailSender').value = settings.email_sender || '';
+  document.getElementById('emailCC').value = settings.email_cc || '';
   document.getElementById('emailSubject').value = settings.email_subject || '';
   document.getElementById('emailTemplate').value = settings.email_template || '';
 }
@@ -466,6 +471,7 @@ async function testEmail() {
 async function saveEmailSettings() {
   const settings = [
     {key: 'email_sender', value: document.getElementById('emailSender').value.trim()},
+    {key: 'email_cc', value: document.getElementById('emailCC').value.trim()},
     {key: 'email_subject', value: document.getElementById('emailSubject').value.trim()},
     {key: 'email_template', value: document.getElementById('emailTemplate').value}
   ];
