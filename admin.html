@@ -229,7 +229,7 @@
         </div>
         <div class="bg-white rounded-xl shadow overflow-hidden">
           <table class="w-full">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">名稱</th><th class="p-3 text-left">代碼</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">名稱</th><th class="p-3 text-left">代碼</th><th class="p-3 text-left">QR Code</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
             <tbody id="paymentsTable"></tbody>
           </table>
         </div>
@@ -350,6 +350,7 @@ async function renderPayments() {
     <tr class="border-t" id="payrow-${p.id}">
       <td class="p-3">${p.name}</td>
       <td class="p-3">${p.code}</td>
+      <td class="p-3">${p.qr_code?'<img src="'+p.qr_code+'" class="w-12 h-12 object-cover rounded">':'無'}</td>
       <td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.hidden?'bg-gray-100':'bg-green-100'}">${p.hidden?'已隱藏':'顯示中'}</span></td>
       <td class="p-3">
         <button onclick="editPayment(${p.id})" class="text-amber-700 text-sm">修改</button>
@@ -380,6 +381,7 @@ async function editPayment(id) {
   row.innerHTML = `
     <td class="p-3"><input id="editPayName-${id}" value="${p.name}" class="border p-1 rounded w-full"></td>
     <td class="p-3">${p.code}</td>
+    <td class="p-3"><input type="file" id="editPayQR-${id}" accept="image/*" class="text-sm"></td>
     <td class="p-3">-</td>
     <td class="p-3">
       <button onclick="savePayment(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
@@ -390,7 +392,13 @@ async function editPayment(id) {
 async function savePayment(id) {
   const name = document.getElementById('editPayName-'+id).value.trim();
   if (!name) return alert('請填寫名稱');
-  await db.from('payment_methods').update({name}).eq('id', id);
+  let payload = {name};
+  const fileInput = document.getElementById('editPayQR-'+id);
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    payload.qr_code = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
+  }
+  await db.from('payment_methods').update(payload).eq('id', id);
   renderPayments();
 }
 async function togglePayment(id, hidden) {
