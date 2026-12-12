@@ -21,8 +21,8 @@
 - 圖表：Chart.js（僅後台）
 
 ## 資料儲存
-- **雲端資料庫（Supabase）**：商品 `products`、使用者 `users`、訂單 `orders`、收款方式 `payment_methods`、庫存 `inventory`、供應商 `suppliers`、站台設定 `settings`，皆存放於 Supabase，多裝置可共用。
-- **瀏覽器 localStorage（僅本機）**：購物車內容、登入狀態（`currentUser`）、登入失敗次數節流、後台的食材配方（recipes，目前 Supabase 無對應資料表）。
+- **雲端資料庫（Supabase）**：商品 `products`、使用者 `users`、訂單 `orders`、收款方式 `payment_methods`、庫存 `inventory`、供應商 `suppliers`、站台設定 `settings`、後台食材配方 `recipes`，皆存放於 Supabase，多裝置可共用。
+- **瀏覽器 localStorage（僅本機）**：購物車內容、登入狀態（`currentUser`）、登入失敗次數節流。
 
 ## 使用方式
 1. 直接用瀏覽器開啟 `index.html` 開始訂購

@@ -392,8 +392,20 @@ async function getSuppliers() {
   return data || [];
 }
 const DEFAULT_RECIPES = {1:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10}],2:[{name:'豬肉',qty:80},{name:'麵粉',qty:50},{name:'青蔥',qty:15},{name:'胡椒',qty:4},{name:'芝麻',qty:5},{name:'食用油',qty:10}],3:[{name:'豬肉',qty:70},{name:'麵粉',qty:50},{name:'青蔥',qty:10},{name:'胡椒',qty:2},{name:'芝麻',qty:5},{name:'食用油',qty:10},{name:'起司',qty:20}]};
-function getRecipes() { return JSON.parse(localStorage.getItem('recipes') || JSON.stringify(DEFAULT_RECIPES)); }
-function saveRecipes(r) { localStorage.setItem('recipes', JSON.stringify(r)); }
+async function getRecipes() {
+  const { data, error } = await db.from('recipes').select('*');
+  if (error) { console.log('讀取配方失敗（資料表可能尚未建立）：', error.message); return {}; }
+  const map = {};
+  (data||[]).forEach(r => map[r.product_id] = r.items || []);
+  return map;
+}
+async function saveRecipeForProduct(productId, items) {
+  const { error } = await db.from('recipes').upsert({product_id: productId, items});
+  if (error) alert('配方儲存失敗：' + error.message);
+}
+function recipeFor(recipesMap, productId) {
+  return recipesMap[productId] !== undefined ? recipesMap[productId] : (DEFAULT_RECIPES[productId] || []);
+}
 async function updateProduct(id) {
   const name = document.getElementById('name-'+id).value.trim();
   const desc = document.getElementById('desc-'+id).value.trim();
@@ -1192,8 +1204,9 @@ async function renderCosts() {
   document.getElementById('costDetailView').classList.add('hidden');
   const inv = await getInventory();
   const PRODUCTS = await getProducts();
+  const recipesMap = await getRecipes();
   document.getElementById('costsTable').innerHTML = PRODUCTS.map(p => {
-    const recipe = getRecipes()[p.id] || [];
+    const recipe = recipeFor(recipesMap, p.id);
     const cost = recipe.reduce((s,r) => { const ing = inv.find(i=>i.name===r.name); return s+(ing?ing.cost*r.qty:0); }, 0);
     const profit = p.price - cost;
     const margin = p.price ? Math.round(profit/p.price*100) : 0;
@@ -1211,8 +1224,8 @@ async function viewCostDetail(productId) {
   const PRODUCTS = await getProducts();
   const p = PRODUCTS.find(x => x.id === productId);
   if (!p) return;
-  const recipes = getRecipes();
-  const recipe = recipes[productId] || [];
+  const recipesMap = await getRecipes();
+  const recipe = recipeFor(recipesMap, productId);
   let totalCost = 0;
   const rows = recipe.map((r, idx) => {
     const ing = inv.find(i => i.name === r.name);
@@ -1265,35 +1278,35 @@ function editRecipeQty(idx) {
   document.getElementById('edit-btn-'+idx).classList.add('hidden');
   document.getElementById('save-btn-'+idx).classList.remove('hidden');
 }
-function saveRecipeQty(idx) {
+async function saveRecipeQty(idx) {
   const qty = parseFloat(document.getElementById('qty-edit-'+idx).value) || 0;
-  const recipes = getRecipes();
-  if (recipes[currentCostProductId] && recipes[currentCostProductId][idx]) {
-    recipes[currentCostProductId][idx].qty = qty;
-    saveRecipes(recipes);
+  const recipesMap = await getRecipes();
+  const recipe = recipeFor(recipesMap, currentCostProductId);
+  if (recipe[idx]) {
+    recipe[idx].qty = qty;
+    await saveRecipeForProduct(currentCostProductId, recipe);
     viewCostDetail(currentCostProductId);
   }
 }
 function toggleAddForm() {
   document.getElementById('addIngForm').classList.toggle('hidden');
 }
-function delRecipeItem(idx) {
+async function delRecipeItem(idx) {
   if (!confirm('確定刪除此材料？')) return;
-  const recipes = getRecipes();
-  if (recipes[currentCostProductId]) {
-    recipes[currentCostProductId].splice(idx, 1);
-    saveRecipes(recipes);
-    viewCostDetail(currentCostProductId);
-  }
+  const recipesMap = await getRecipes();
+  const recipe = recipeFor(recipesMap, currentCostProductId);
+  recipe.splice(idx, 1);
+  await saveRecipeForProduct(currentCostProductId, recipe);
+  viewCostDetail(currentCostProductId);
 }
-function addRecipeItem() {
+async function addRecipeItem() {
   const name = document.getElementById('addIngSelect').value;
   const qty = parseFloat(document.getElementById('addIngQty').value) || 0;
   if (!name || !qty) return alert('請選擇材料並輸入用量');
-  const recipes = getRecipes();
-  if (!recipes[currentCostProductId]) recipes[currentCostProductId] = [];
-  recipes[currentCostProductId].push({name, qty});
-  saveRecipes(recipes);
+  const recipesMap = await getRecipes();
+  const recipe = recipeFor(recipesMap, currentCostProductId);
+  recipe.push({name, qty});
+  await saveRecipeForProduct(currentCostProductId, recipe);
   viewCostDetail(currentCostProductId);
 }
 async function renderUsers() {
