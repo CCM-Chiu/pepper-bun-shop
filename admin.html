@@ -204,7 +204,7 @@
         </div>
         <div class="bg-white rounded-xl shadow overflow-x-auto">
           <table class="w-full min-w-[700px]">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">廠商</th><th class="p-3 text-left">聯絡人</th><th class="p-3 text-left">電話</th><th class="p-3 text-left">Email</th><th class="p-3 text-left">地址</th><th class="p-3">操作</th></tr></thead>
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">廠商</th><th class="p-3 text-left">聯絡人</th><th class="p-3 text-left">電話</th><th class="p-3 text-left">Email</th><th class="p-3 text-left">地址</th><th class="p-3 text-left">備註</th><th class="p-3">操作</th></tr></thead>
             <tbody id="suppliersTable"></tbody>
           </table>
         </div>
@@ -1045,32 +1045,31 @@ async function renderSuppliers() {
       <td class="p-2">${s.phone||'-'}</td>
       <td class="p-2">${s.email||'-'}</td>
       <td class="p-2">${s.address||'-'}</td>
+      <td class="p-2 text-sm text-gray-600" id="supnotecell-${s.id}">${s.notes||'-'}</td>
       <td class="p-2">
         <button onclick="editSupplier(${s.id})" class="text-amber-700 text-xs">修改</button>
         <button onclick="delSupplier(${s.id})" class="text-red-500 text-xs ml-1">刪</button>
       </td>
     </tr>
-    <tr class="border-t bg-gray-50" id="supnoterow-${s.id}"><td colspan="9" class="p-2 text-sm text-gray-600">備註：${s.notes||'-'}</td></tr>
-  `).join('') || '<tr><td colspan="9" class="p-4 text-center text-gray-500">尚無廠商</td></tr>';
+  `).join('') || '<tr><td colspan="7" class="p-4 text-center text-gray-500">尚無廠商</td></tr>';
 }
 async function editSupplier(id) {
   const suppliers = await getSuppliers();
   const s = suppliers.find(x => x.id === id);
   if (!s) return;
   const row = document.getElementById('suprow-'+id);
-  const noteRow = document.getElementById('supnoterow-'+id);
   row.innerHTML = `
     <td class="p-2"><input id="supn-${id}" value="${s.name}" class="border p-1 rounded w-24 text-sm"></td>
     <td class="p-2"><input id="supc-${id}" value="${s.contact||''}" class="border p-1 rounded w-20 text-sm"></td>
     <td class="p-2"><input id="supp-${id}" value="${s.phone||''}" class="border p-1 rounded w-24 text-sm"></td>
     <td class="p-2"><input id="supe-${id}" value="${s.email||''}" class="border p-1 rounded w-32 text-sm"></td>
     <td class="p-2"><input id="supa-${id}" value="${s.address||''}" class="border p-1 rounded w-40 text-sm"></td>
+    <td class="p-2"><input id="supno-${id}" value="${s.notes||''}" class="border p-1 rounded w-32 text-sm"></td>
     <td class="p-2">
       <button onclick="updateSupplier(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-xs">儲存</button>
       <button onclick="renderSuppliers()" class="text-gray-500 text-xs ml-1">取消</button>
     </td>
   `;
-  if (noteRow) noteRow.innerHTML = `<td colspan="9" class="p-2 text-sm">備註：<input id="supno-${id}" value="${s.notes||''}" class="border p-1 rounded w-full text-sm"></td>`;
 }
 function openAddSupplier() {
   document.getElementById('newSupName').value = '';
