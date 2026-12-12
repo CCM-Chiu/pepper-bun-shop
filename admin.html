@@ -89,8 +89,8 @@
             </div>
           </div>
         </div>
-        <div class="bg-white p-6 rounded-xl shadow">
-          <table class="w-full">
+        <div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
+          <table class="w-full min-w-[700px]">
             <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">換圖</th><th class="p-3">操作</th></tr></thead>
             <tbody id="productsTable"></tbody>
           </table>
@@ -106,8 +106,8 @@
             <button onclick="setCustPeriod('month')" id="cbtn-month" class="px-4 py-1 rounded bg-gray-200">月</button>
             <button onclick="setCustPeriod('year')" id="cbtn-year" class="px-4 py-1 rounded bg-gray-200">年</button>
           </div>
-          <div class="bg-white rounded-xl shadow overflow-hidden">
-            <table class="w-full">
+          <div class="bg-white rounded-xl shadow overflow-x-auto">
+            <table class="w-full min-w-[650px]">
               <thead class="bg-gray-50"><tr><th class="p-3 text-left">排名</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">訂單數</th><th class="p-3 text-left">總消費</th><th class="p-3 text-left">平均客單</th><th class="p-3"></th></tr></thead>
               <tbody id="customersTable"></tbody>
             </table>
@@ -125,8 +125,8 @@
           <button onclick="setOrderFilter('completed')" id="orderFilter-completed" class="px-4 py-2 rounded bg-gray-200">已完成訂單</button>
         </div>
         <div id="ordersListView">
-          <div class="bg-white rounded-xl shadow overflow-hidden">
-            <table class="w-full">
+          <div class="bg-white rounded-xl shadow overflow-x-auto">
+            <table class="w-full min-w-[1100px]">
               <thead class="bg-gray-50"><tr><th class="p-3 text-left">訂單編號</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">下單時間</th><th class="p-3 text-left">預計出貨時間</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">結帳方式</th><th class="p-3 text-left">處理狀態</th><th class="p-3 text-left">付款狀態</th><th class="p-3 text-left">收貨狀態</th><th class="p-3"></th></tr></thead>
               <tbody id="ordersTable"></tbody>
             </table>
@@ -221,7 +221,7 @@
       <div id="tab-costs" class="hidden">
         <h2 class="text-2xl font-bold mb-4">成本營利計算</h2>
         <div id="costsListView">
-          <div class="bg-white p-6 rounded-xl shadow"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">售價</th><th class="p-3 text-left">成本</th><th class="p-3 text-left">毛利</th><th class="p-3 text-left">毛利率</th></tr></thead><tbody id="costsTable"></tbody></table></div>
+          <div class="bg-white p-6 rounded-xl shadow overflow-x-auto"><table class="w-full min-w-[550px]"><thead class="bg-gray-50"><tr><th class="p-3 text-left">產品</th><th class="p-3 text-left">售價</th><th class="p-3 text-left">成本</th><th class="p-3 text-left">毛利</th><th class="p-3 text-left">毛利率</th></tr></thead><tbody id="costsTable"></tbody></table></div>
         </div>
         <div id="costDetailView" class="hidden bg-white p-6 rounded-xl shadow">
           <button onclick="backToCosts()" class="mb-4 text-amber-700">← 返回清單</button>
@@ -242,8 +242,8 @@
             </div>
           </div>
         </div>
-        <div class="bg-white rounded-xl shadow overflow-hidden">
-          <table class="w-full">
+        <div class="bg-white rounded-xl shadow overflow-x-auto">
+          <table class="w-full min-w-[800px]">
             <thead class="bg-gray-50"><tr><th class="p-3 text-left">名稱</th><th class="p-3 text-left">代碼</th><th class="p-3 text-left">排序</th><th class="p-3 text-left">帳號資訊</th><th class="p-3 text-left">QR Code</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
             <tbody id="paymentsTable"></tbody>
           </table>
@@ -368,7 +368,7 @@
           </div>
         </div>
         <div id="usersListView">
-          <div class="bg-white rounded-xl shadow overflow-hidden"><table class="w-full"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+          <div class="bg-white rounded-xl shadow overflow-x-auto"><table class="w-full min-w-[500px]"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
         </div>
         <div id="userDetailView" class="hidden bg-white p-6 rounded-xl shadow">
           <button onclick="backToUsers()" class="mb-4 text-amber-700">← 返回清單</button>
@@ -1277,10 +1277,10 @@ async function viewCostDetail(productId) {
       <button onclick="addRecipeItem()" class="bg-green-600 text-white px-4 py-2 rounded">確定</button>
       <button onclick="toggleAddForm()" class="border px-4 py-2 rounded">取消</button>
     </div>
-    <table class="w-full mb-4">
+    <div class="overflow-x-auto mb-4"><table class="w-full min-w-[550px]">
       <thead class="bg-gray-50"><tr><th class="p-2 text-left">材料</th><th class="p-2 text-left">用量</th><th class="p-2 text-left">單位成本</th><th class="p-2 text-left">小計</th><th class="p-2">操作</th></tr></thead>
       <tbody>${rows}</tbody>
-    </table>
+    </table></div>
     <div class="bg-amber-50 p-4 rounded">
       <p>總成本：<span class="font-bold">$${totalCost.toFixed(2)}</span></p>
       <p>毛利：<span class="font-bold text-green-600">$${profit.toFixed(2)}</span></p>
