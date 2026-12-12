@@ -1305,7 +1305,7 @@ async function addUser() {
   if (!username || !password) return alert('請填寫帳號與密碼');
   if (password !== password2) return alert('兩次密碼不一致');
   const users = await getUsers();
-  if (users.find(u => u.username === username)) return alert('帳號已存在');
+  if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) return alert('帳號已存在');
   const hashedPw = await dcodeIO.bcrypt.hash(password, 10);
   await db.from('users').insert({username, password: hashedPw, role, name: name || username, phone, email, address});
   closeAddUser();
@@ -1314,7 +1314,7 @@ async function addUser() {
   ['newUser','newPass','newPass2','newName','newPhone','newEmail','newAddress'].forEach(id => document.getElementById(id).value = '');
 }
 async function delUser(username) {
-  if (username === 'admin') return alert('無法刪除預設管理員');
+  if (username.toLowerCase() === 'admin') return alert('無法刪除預設管理員');
   if (!confirm('確定刪除？')) return;
   await db.from('users').delete().eq('username', username);
   renderUsers();

@@ -240,7 +240,7 @@ async function doAuth() {
   if (!username || !password) return alert('請填寫帳號與密碼');
   const users = await getUsers();
   if (authMode === 'register') {
-    if (users.find(u => u.username === username)) return alert('帳號已存在');
+    if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) return alert('帳號已存在');
     const verifyCode = Math.random().toString(36).substring(2, 8).toUpperCase();
     const hashedPw = await hashPassword(password);
     const { error } = await db.from('users').insert({username, password: hashedPw, role:'member', name:username, verified: false, verify_code: verifyCode});
@@ -254,12 +254,13 @@ async function doAuth() {
     return;
   }
   // Check lockout
-  const attempts = getLoginAttempts(username);
+  const loginKey = username.toLowerCase();
+  const attempts = getLoginAttempts(loginKey);
   if (attempts.lockUntil && Date.now() < attempts.lockUntil) {
     const mins = Math.ceil((attempts.lockUntil - Date.now()) / 60000);
     document.getElementById('authPass').value = ''; return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
   }
-  const user = users.find(u => u.username === username);
+  const user = users.find(u => u.username.toLowerCase() === loginKey);
   const userMatch = (user && await verifyPassword(password, user.password)) ? user : null;
   if (userMatch && !userMatch.verified) {
     document.getElementById('authPass').value = '';
@@ -270,13 +271,13 @@ async function doAuth() {
     if (attempts.count >= 5) {
       attempts.lockUntil = Date.now() + 10 * 60 * 1000;
       attempts.count = 0;
-      setLoginAttempts(username, attempts);
+      setLoginAttempts(loginKey, attempts);
       document.getElementById('authPass').value = ''; return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
     }
-    setLoginAttempts(username, attempts);
+    setLoginAttempts(loginKey, attempts);
     document.getElementById('authPass').value = ''; return alert('帳號或密碼錯誤（剩餘 ' + (5 - attempts.count) + ' 次）');
   }
-  clearLoginAttempts(username);
+  clearLoginAttempts(loginKey);
   setCurrentUser(user);
   document.getElementById('authUser').value = '';
   document.getElementById('authPass').value = '';
