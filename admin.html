@@ -112,7 +112,7 @@
         <div id="ordersListView">
           <div class="bg-white rounded-xl shadow overflow-hidden">
             <table class="w-full">
-              <thead class="bg-gray-50"><tr><th class="p-3 text-left">訂單編號</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">下單時間</th><th class="p-3 text-left">預計出貨時間</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">結帳方式</th><th class="p-3 text-left">付款狀態</th><th class="p-3 text-left">狀態</th><th class="p-3"></th></tr></thead>
+              <thead class="bg-gray-50"><tr><th class="p-3 text-left">訂單編號</th><th class="p-3 text-left">客戶</th><th class="p-3 text-left">下單時間</th><th class="p-3 text-left">預計出貨時間</th><th class="p-3 text-left">金額</th><th class="p-3 text-left">結帳方式</th><th class="p-3 text-left">付款狀態</th><th class="p-3 text-left">收貨狀態</th><th class="p-3 text-left">狀態</th><th class="p-3"></th></tr></thead>
               <tbody id="ordersTable"></tbody>
             </table>
           </div>
@@ -585,6 +585,7 @@ async function renderOrders() {
       <td class="p-3 font-bold">$${o.total}</td>
       <td class="p-3 text-sm">${{cash:'現金',cod:'貨到付款',credit:'信用卡',wechat:'WeChat',linepay:'LinePay'}[o.payment_method]||'-'}</td>
       <td class="p-3"><span class="px-2 py-1 rounded text-xs ${o.payment_status==='paid'?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}">${o.payment_status==='paid'?'已付款':'未付款'}</span></td>
+      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${o.delivery_status==='received'?'bg-green-100 text-green-700':o.delivery_status==='shipped'?'bg-blue-100 text-blue-700':'bg-gray-100'}">${o.delivery_status==='received'?'已收貨':o.delivery_status==='shipped'?'已出貨':'待出貨'}</span></td>
       <td class="p-3"><span class="px-2 py-1 rounded text-xs ${o.status==='completed'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'}">${o.status==='completed'?'已處理':'待處理'}</span></td>
       <td class="p-3"><button onclick="viewOrder(${o.id})" class="text-amber-700 text-sm">查看</button></td>
     </tr>
@@ -630,6 +631,12 @@ async function viewOrder(id) {
         <option value="unpaid" ${o.payment_status!=='paid'?'selected':''}>未付款</option>
         <option value="paid" ${o.payment_status==='paid'?'selected':''}>已付款</option>
       </select>
+      <p class="font-bold mt-3 mb-1">收貨狀態</p>
+      <select id="deliveryStatus" class="border p-2 rounded mr-2">
+        <option value="pending" ${o.delivery_status==='pending'||!o.delivery_status?'selected':''}>待出貨</option>
+        <option value="shipped" ${o.delivery_status==='shipped'?'selected':''}>已出貨</option>
+        <option value="received" ${o.delivery_status==='received'?'selected':''}>已收貨</option>
+      </select>
       <p class="font-bold mt-3 mb-1">預計出貨時間</p>
       <input type="datetime-local" id="shipTime" value="${o.ship_time ? o.ship_time.replace(' ', 'T').slice(0,16) : ''}" class="border p-2 rounded">
       <button onclick="saveOrderStatus(${o.id})" class="ml-2 bg-amber-600 text-white px-4 py-2 rounded">儲存</button>
@@ -640,8 +647,9 @@ async function viewOrder(id) {
 async function saveOrderStatus(id) {
   const status = document.getElementById('orderStatus').value;
   const payment_status = document.getElementById('paymentStatus').value;
+  const delivery_status = document.getElementById('deliveryStatus').value;
   const ship_time = document.getElementById('shipTime').value;
-  await db.from('orders').update({status, payment_status, ship_time}).eq('id', id);
+  await db.from('orders').update({status, payment_status, delivery_status, ship_time}).eq('id', id);
   alert('已儲存，前台查詢會同步更新');
   renderOrders();
 }
