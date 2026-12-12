@@ -279,21 +279,21 @@
         </div>
         <div id="contactPanel" class="hidden bg-white p-6 rounded-xl shadow">
           <button onclick="closeContactService()" class="mb-4 text-amber-700">← 返回</button>
-          <h3 class="font-bold mb-4 text-lg">💬 聯絡客服</h3>
+          <h3 class="font-bold mb-4 text-lg">💬 聯絡客服設定</h3>
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-bold mb-1">收件者</label>
-              <input id="contactTo" value="jiegu.chen@gmail.com" class="border p-2 rounded w-full">
+              <input id="contactTo" value="jiegu.chen@gmail.com" class="border p-2 rounded w-full bg-gray-100" readonly>
             </div>
             <div>
-              <label class="block text-sm font-bold mb-1">主旨</label>
-              <input id="contactSubject" placeholder="請輸入主旨" class="border p-2 rounded w-full">
+              <label class="block text-sm font-bold mb-1">預設主旨</label>
+              <input id="contactSubject" placeholder="請輸入主旨" class="border p-2 rounded w-full bg-gray-100" readonly>
             </div>
-            <div>
-              <label class="block text-sm font-bold mb-1">訊息內容</label>
-              <textarea id="contactMessage" rows="5" placeholder="請輸入訊息" class="border p-2 rounded w-full"></textarea>
+            <div class="flex gap-2">
+              <button id="editContactBtn" onclick="editContactSettings()" class="bg-amber-600 text-white px-4 py-2 rounded">修改</button>
+              <button id="saveContactBtn" onclick="saveContactSettings()" class="hidden bg-green-600 text-white px-4 py-2 rounded">儲存</button>
+              <button onclick="testContactSend()" class="bg-blue-600 text-white px-4 py-2 rounded">測試寄送</button>
             </div>
-            <button onclick="sendContactMessage()" class="bg-amber-600 text-white px-4 py-2 rounded">發送</button>
           </div>
         </div>
       </div>
@@ -497,6 +497,47 @@ async function openContactService() {
 function closeContactService() {
   document.getElementById('contactPanel').classList.add('hidden');
   document.querySelector('#tab-settings .grid').classList.remove('hidden');
+}
+function editContactSettings() {
+  document.getElementById('contactTo').readOnly = false;
+  document.getElementById('contactTo').classList.remove('bg-gray-100');
+  document.getElementById('contactSubject').readOnly = false;
+  document.getElementById('contactSubject').classList.remove('bg-gray-100');
+  document.getElementById('editContactBtn').classList.add('hidden');
+  document.getElementById('saveContactBtn').classList.remove('hidden');
+}
+async function saveContactSettings() {
+  const to = document.getElementById('contactTo').value.trim();
+  const subject = document.getElementById('contactSubject').value.trim();
+  if (!to) return alert('請填寫收件者');
+  await db.from('settings').upsert({key: 'contact_to', value: to});
+  await db.from('settings').upsert({key: 'contact_subject', value: subject});
+  document.getElementById('contactTo').readOnly = true;
+  document.getElementById('contactTo').classList.add('bg-gray-100');
+  document.getElementById('contactSubject').readOnly = true;
+  document.getElementById('contactSubject').classList.add('bg-gray-100');
+  document.getElementById('editContactBtn').classList.remove('hidden');
+  document.getElementById('saveContactBtn').classList.add('hidden');
+  alert('設定已儲存');
+}
+async function testContactSend() {
+  const to = document.getElementById('contactTo').value.trim();
+  const subject = document.getElementById('contactSubject').value.trim() || '測試訊息';
+  if (!to) return alert('請先設定收件者');
+  try {
+    await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
+      email: to,
+      cc: '',
+      order_id: '測試',
+      customer_name: '管理員',
+      phone: '',
+      total: '',
+      message: '這是一封測試郵件，確認聯絡客服功能正常。'
+    });
+    alert('測試郵件已寄出！');
+  } catch(e) {
+    alert('寄送失敗：' + (e.text || e.message));
+  }
 }
 async function sendContactMessage() {
   const to = document.getElementById('contactTo').value.trim();
