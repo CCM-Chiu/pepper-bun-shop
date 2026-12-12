@@ -246,8 +246,12 @@
               <input id="emailSender" placeholder="your@email.com" class="border p-2 rounded w-full">
             </div>
             <div>
-              <label class="block text-sm font-bold mb-1">副本 (CC)</label>
+              <label class="block text-sm font-bold mb-1">副本 (CC) - 預設帶購買者Email</label>
               <input id="emailCC" placeholder="其他收件人，多個用逗號分隔" class="border p-2 rounded w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1">密件副本 (BCC)</label>
+              <input id="emailBCC" placeholder="密件收件人，多個用逗號分隔" class="border p-2 rounded w-full">
             </div>
             <div>
               <label class="block text-sm font-bold mb-1">訂單通知主旨</label>
@@ -448,6 +452,7 @@ async function loadSettings() {
   (data||[]).forEach(s => settings[s.key] = s.value);
   document.getElementById('emailSender').value = settings.email_sender || '';
   document.getElementById('emailCC').value = settings.email_cc || '';
+  document.getElementById('emailBCC').value = settings.email_bcc || '';
   document.getElementById('emailSubject').value = settings.email_subject || '';
   document.getElementById('emailTemplate').value = settings.email_template || '';
 }
@@ -472,6 +477,7 @@ async function saveEmailSettings() {
   const settings = [
     {key: 'email_sender', value: document.getElementById('emailSender').value.trim()},
     {key: 'email_cc', value: document.getElementById('emailCC').value.trim()},
+    {key: 'email_bcc', value: document.getElementById('emailBCC').value.trim()},
     {key: 'email_subject', value: document.getElementById('emailSubject').value.trim()},
     {key: 'email_template', value: document.getElementById('emailTemplate').value}
   ];
