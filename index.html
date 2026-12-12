@@ -140,15 +140,27 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <input id="custEmail" placeholder="Email *" class="w-full border p-3 mb-3 rounded">
     <input id="custAddress" placeholder="地址 *" class="w-full border p-3 mb-3 rounded">
     <label class="block text-sm font-bold mb-1">結帳方式 *</label>
-    <select id="paymentMethod" class="w-full border p-3 mb-3 rounded" onchange="showPaymentQR()"></select>
-    <div id="paymentQR" class="hidden text-center mb-3">
+    <select id="paymentMethod" class="w-full border p-3 mb-3 rounded"></select>
+    <textarea id="notes" placeholder="備註（ 選填 ）" class="w-full border p-3 mb-4 rounded"></textarea>
+    <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button id="placeOrderBtn" onclick="goToPayment()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">下一步：前往付款</button></div>
+  </div>
+</div>
+<div id="paymentModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white p-8 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto text-center">
+    <h3 class="text-2xl font-bold mb-2 text-amber-700">請完成付款</h3>
+    <p class="text-sm text-gray-500 mb-4">請依下方資訊完成付款，付款完成後點擊「我已完成付款」送出訂單</p>
+    <p id="paymentMethodName" class="font-bold mb-3"></p>
+    <div id="paymentQR" class="hidden mb-3">
       <img id="paymentQRImg" class="mx-auto w-48 h-48 object-contain border rounded">
       <p class="text-sm text-gray-500 mt-2">請掃碼付款</p>
     </div>
-    <div id="paymentInfo" class="hidden bg-amber-50 p-3 rounded mb-3 text-sm"></div>
-    <textarea id="notes" placeholder="備註（ 選填 ）" class="w-full border p-3 mb-4 rounded"></textarea>
-    <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button id="placeOrderBtn" onclick="placeOrder()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">確認下單</button></div>
+    <div id="paymentInfo" class="hidden bg-amber-50 p-3 rounded mb-3 text-sm text-left"></div>
+    <p class="text-xl font-bold mb-4">應付金額：$<span id="paymentTotal">0</span></p>
+    <div class="flex gap-3"><button onclick="backToCheckoutForm()" class="flex-1 border py-2 rounded">返回修改</button><button id="confirmPaymentBtn" onclick="confirmPaymentAndOrder()" class="flex-1 bg-green-600 text-white py-2 rounded font-bold">我已完成付款</button></div>
   </div>
+</div>
+<div id="orderResultModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
+  <div class="bg-white p-8 rounded-xl w-96 text-center" id="orderResultContent"></div>
 </div>
 <script>
 const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
@@ -494,11 +506,10 @@ function showPaymentQR() {
 async function openCheckout() {
   if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; }
   if (!cart.length) return alert('購物車是空的');
-  // Load payment methods
+  // Load payment methods (account info / QR code are not shown yet at this step)
   const { data: payments } = await db.from('payment_methods').select('*').eq('hidden', false).order('sort_order');
   window.paymentMethods = payments || [];
   document.getElementById('paymentMethod').innerHTML = window.paymentMethods.map(p => `<option value="${p.code}">${p.name}</option>`).join('');
-  showPaymentQR();
   const current = getCurrentUser();
   // Fetch latest profile from database
   const { data: user } = await db.from('users').select('*').eq('username', current.username).single();
@@ -512,17 +523,40 @@ async function openCheckout() {
   document.getElementById('checkoutModal').classList.remove('hidden');
 }
 function closeCheckout() { document.getElementById('checkoutModal').classList.add('hidden'); }
+// Step 2: after the customer confirms their info, show payment account info / QR code and the total due.
+async function goToPayment() {
+  const name = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  const email = document.getElementById('custEmail').value.trim();
+  const address = document.getElementById('custAddress').value.trim();
+  if (!name || !phone || !email || !address) return alert('請填寫姓名、電話、Email與地址');
+  const code = document.getElementById('paymentMethod').value;
+  if (!code) return alert('請選擇結帳方式');
+  PRODUCTS = await getProducts();
+  const total = cart.reduce((s,i) => { const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? p.price*i.qty : 0); }, 0);
+  document.getElementById('paymentTotal').textContent = total;
+  const method = (window.paymentMethods||[]).find(p => p.code === code);
+  document.getElementById('paymentMethodName').textContent = method ? ('付款方式：' + method.name) : '';
+  showPaymentQR();
+  document.getElementById('checkoutModal').classList.add('hidden');
+  document.getElementById('paymentModal').classList.remove('hidden');
+}
+function backToCheckoutForm() {
+  document.getElementById('paymentModal').classList.add('hidden');
+  document.getElementById('checkoutModal').classList.remove('hidden');
+}
 let orderSubmitting = false;
-async function placeOrder() {
+// Step 3: customer confirms payment is done — only now is the order actually created and the confirmation email sent.
+async function confirmPaymentAndOrder() {
   if (orderSubmitting) return;
   orderSubmitting = true;
-  const btn = document.getElementById('placeOrderBtn');
+  const btn = document.getElementById('confirmPaymentBtn');
   if (btn) { btn.disabled = true; btn.textContent = '處理中...'; }
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
   const email = document.getElementById('custEmail').value.trim();
   const address = document.getElementById('custAddress').value.trim();
-  if (!name || !phone || !email || !address) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='確認下單';} return alert('請填寫姓名、電話、Email與地址'); }
+  if (!name || !phone || !email || !address) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='我已完成付款';} return alert('請填寫姓名、電話、Email與地址'); }
   PRODUCTS = await getProducts();
   const items = cart.map(i => {
     const p = PRODUCTS.find(x=>x.id===i.id);
@@ -544,11 +578,12 @@ async function placeOrder() {
     items, total,
     status: 'pending'
   }).select().single();
-  if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='確認下單';} return alert('下單失敗：' + error.message); }
+  if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='我已完成付款';} return alert('訂單送出失敗：' + error.message); }
   cart = []; saveCart(); updateCartUI();
   document.getElementById('cartSidebar').classList.add('translate-x-full');
   document.getElementById('overlay').classList.add('hidden');
-  // Send email notification
+  // Send confirmation email — receiving this email is what tells the customer their order is accepted/established.
+  let emailSent = false;
   try {
     const { data: settings } = await db.from('settings').select('*');
     const s = {};
@@ -565,18 +600,19 @@ async function placeOrder() {
         total: total,
         message: (s.email_template||'').replace(/\\n/g, '<br>').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
       });
+      emailSent = true;
     }
   } catch(e) { console.log('Email notification failed:', e); }
-  document.getElementById('checkoutModal').innerHTML = `
-    <div class="bg-white p-8 rounded-xl w-96 text-center">
-      <h3 class="text-2xl font-bold text-green-600 mb-4">✓ 訂單已送出</h3>
-      <p class="mb-2">訂單編號：<span class="font-bold text-amber-700 text-xl">${data.order_number}</span></p>
-      <p class="mb-2">電話：${phone}</p>
-      <p class="mb-4">Email：${email}</p>
-      <p class="text-sm text-gray-500 mb-4">請記下訂單編號，可用來查詢訂單</p>
-      <button onclick="location.reload()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">完成</button>
-    </div>
+  document.getElementById('paymentModal').classList.add('hidden');
+  document.getElementById('orderResultContent').innerHTML = `
+    <h3 class="text-2xl font-bold text-green-600 mb-4">✓ 訂單已送出</h3>
+    <p class="mb-2">訂單編號：<span class="font-bold text-amber-700 text-xl">${data.order_number}</span></p>
+    <p class="mb-2">電話：${phone}</p>
+    <p class="mb-4">Email：${email}</p>
+    <p class="text-sm text-gray-500 mb-4">${emailSent ? '我們已寄出一封訂單確認信，收到此信即代表賣家已確認收到您的訂單並開始處理。' : '目前尚未設定自動通知信，若需確認訂單是否已受理，請透過「聯絡客服」與我們聯繫。'}</p>
+    <button onclick="location.reload()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">完成</button>
   `;
+  document.getElementById('orderResultModal').classList.remove('hidden');
 }
 init();
 </script>
