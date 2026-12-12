@@ -585,7 +585,7 @@ function setOrderFilter(f) {
 async function renderOrders() {
   const { data } = await db.from('orders').select('*').order('created_at', {ascending: false});
   const allOrders = data || [];
-  const orders = allOrders.filter(o => orderFilter === 'completed' ? o.status === 'completed' : o.status !== 'completed');
+  const orders = allOrders.filter(o => { const isComplete = o.status === 'completed' && o.payment_status === 'paid' && o.delivery_status === 'received'; return orderFilter === 'completed' ? isComplete : !isComplete; });
   document.getElementById('ordersListView').classList.remove('hidden');
   document.getElementById('orderDetailView').classList.add('hidden');
   document.getElementById('ordersTable').innerHTML = orders.map(o => `
