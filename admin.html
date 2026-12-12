@@ -862,13 +862,39 @@ async function viewOrder(id) {
     </div>
   `;
 }
+async function sendOrderProcessedEmail(o) {
+  if (!o.email) return false;
+  const shipTimeStr = o.ship_time ? new Date(o.ship_time).toLocaleString() : '（尚未填寫）';
+  const message = o.payment_method === 'cod'
+    ? `您的訂單已開始出貨準備中，請於預計出貨時間 ${shipTimeStr} 準備收款金額 $${o.total}。謝謝您的訂購。`
+    : `您的訂單將於確認收款後，於預計出貨時間 ${shipTimeStr} 送貨到府。謝謝您的訂購。`;
+  try {
+    await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
+      email: o.email,
+      cc: '',
+      order_id: o.order_number || ('#'+o.id),
+      customer_name: o.customer_name,
+      phone: o.phone || '',
+      total: o.total,
+      message
+    });
+    return true;
+  } catch(e) { console.log('Order-processed email failed:', e); return false; }
+}
 async function saveOrderStatus(id) {
   const status = document.getElementById('orderStatus').value;
   const payment_status = document.getElementById('paymentStatus').value;
   const delivery_status = document.getElementById('deliveryStatus').value;
   const ship_time = document.getElementById('shipTime').value;
-  await db.from('orders').update({status, payment_status, delivery_status, ship_time}).eq('id', id);
-  alert('已儲存，前台查詢會同步更新');
+  const { data: before } = await db.from('orders').select('status').eq('id', id).single();
+  const wasCompleted = before && before.status === 'completed';
+  const { data: order, error } = await db.from('orders').update({status, payment_status, delivery_status, ship_time}).eq('id', id).select().single();
+  if (error) return alert('儲存失敗：' + error.message);
+  let notified = false;
+  if (status === 'completed' && !wasCompleted) {
+    notified = await sendOrderProcessedEmail(order);
+  }
+  alert(notified ? '已儲存，已寄送處理通知信給客戶' : '已儲存，前台查詢會同步更新');
   renderOrders();
 }
 async function deleteOrder(id) {
