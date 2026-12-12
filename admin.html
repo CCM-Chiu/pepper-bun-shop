@@ -38,6 +38,7 @@
       <button onclick="showTab('suppliers')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">🏭 供貨廠商</button>
       <button onclick="showTab('costs')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💰 成本營利</button>
       <button onclick="showTab('payments')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">💳 付款方式</button>
+      <button onclick="showTab('settings')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">⚙️ 其他設定</button>
       <button onclick="showTab('users')" class="w-full text-left p-3 hover:bg-amber-100 rounded mb-1">👥 帳號管理</button>
     </nav>
     <main class="flex-1 p-6">
@@ -234,6 +235,28 @@
           </table>
         </div>
       </div>
+      <div id="tab-settings" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">其他設定</h2>
+        <div class="bg-white p-6 rounded-xl shadow">
+          <h3 class="font-bold mb-4 text-lg">📧 郵件通知</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-bold mb-1">寄件帳號</label>
+              <input id="emailSender" placeholder="your@email.com" class="border p-2 rounded w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1">訂單通知主旨</label>
+              <input id="emailSubject" placeholder="新訂單通知" class="border p-2 rounded w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1">通知內容模板</label>
+              <textarea id="emailTemplate" rows="8" class="border p-2 rounded w-full font-mono text-sm"></textarea>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{email}、{total}</p>
+            </div>
+            <button onclick="saveEmailSettings()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
+          </div>
+        </div>
+      </div>
       <div id="tab-users" class="hidden">
         <h2 class="text-2xl font-bold mb-4">帳號管理</h2>
         <button onclick="openAddUser()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">＋ 新增帳號</button>
@@ -412,6 +435,25 @@ async function delPayment(id) {
   await db.from('payment_methods').delete().eq('id', id);
   renderPayments();
 }
+async function loadSettings() {
+  const { data } = await db.from('settings').select('*');
+  const settings = {};
+  (data||[]).forEach(s => settings[s.key] = s.value);
+  document.getElementById('emailSender').value = settings.email_sender || '';
+  document.getElementById('emailSubject').value = settings.email_subject || '';
+  document.getElementById('emailTemplate').value = settings.email_template || '';
+}
+async function saveEmailSettings() {
+  const settings = [
+    {key: 'email_sender', value: document.getElementById('emailSender').value.trim()},
+    {key: 'email_subject', value: document.getElementById('emailSubject').value.trim()},
+    {key: 'email_template', value: document.getElementById('emailTemplate').value}
+  ];
+  for (const s of settings) {
+    await db.from('settings').upsert(s);
+  }
+  alert('設定已儲存');
+}
 function checkAuth() {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (user && user.role === 'admin') { document.getElementById('adminPanel').classList.remove('hidden'); showTab('dashboard'); }
@@ -433,7 +475,7 @@ async function login() {
 }
 function logout() { localStorage.removeItem('currentUser'); location.href = 'index.html'; }
 function showTab(tab) {
-  ['dashboard','products','customers','orders','inventory','suppliers','costs','payments','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
+  ['dashboard','products','customers','orders','inventory','suppliers','costs','payments','settings','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
   document.getElementById('tab-'+tab).classList.remove('hidden');
   if (tab === 'dashboard') renderDashboard();
   if (tab === 'products') renderProducts();
@@ -443,6 +485,7 @@ function showTab(tab) {
   if (tab === 'suppliers') renderSuppliers();
   if (tab === 'costs') renderCosts();
   if (tab === 'payments') renderPayments();
+  if (tab === 'settings') loadSettings();
   if (tab === 'users') renderUsers();
 }
 function setPeriod(p) {
