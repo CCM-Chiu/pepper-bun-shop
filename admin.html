@@ -779,6 +779,7 @@ async function viewCustomer(name) {
         <p>時間：${o.created_at?new Date(o.created_at).toLocaleString():'-'}</p>
         <p>電話：${o.phone||'-'} | Email：${o.email||'-'}</p>
         <p>地址：${o.address||'-'}</p>
+        <p>付款方式：${{cash:'現金',cod:'貨到付款',transfer:'轉帳付款',wechat:'WeChat',linepay:'LinePay'}[o.payment_method]||o.payment_method||'-'}</p>
         <p class="mt-1">${items}</p>
         <p class="font-bold">金額：$${o.total} | 狀態：${o.status==='completed'?'已處理':'待處理'}</p>
         <p>預計出貨：${o.ship_time||'未填'}</p>
