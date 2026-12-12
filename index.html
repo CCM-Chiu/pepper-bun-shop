@@ -332,7 +332,7 @@ async function sendFrontContact() {
       customer_name: email,
       phone: '',
       total: '',
-      message: '主旨：' + subject + '<br><br>' + message.replace(/\n/g, '<br>')
+      message: '主旨：' + subject + '\n\n' + message
     });
     alert('訊息已發送！');
     closeContact();
@@ -598,7 +598,7 @@ async function confirmPaymentAndOrder() {
         customer_name: name,
         phone: phone,
         total: total,
-        message: (s.email_template||'').replace(/\\n/g, '<br>').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
+        message: (s.email_template||'').replace(/\\n/g, '\n').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
       });
       emailSent = true;
     }

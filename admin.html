@@ -557,7 +557,7 @@ async function sendContactMessage() {
       customer_name: to,
       phone: '',
       total: '',
-      message: '主旨：' + subject + '<br><br>' + message.replace(/\n/g, '<br>')
+      message: '主旨：' + subject + '\n\n' + message
     });
     alert('訊息已發送！');
     document.getElementById('contactSubject').value = '';
