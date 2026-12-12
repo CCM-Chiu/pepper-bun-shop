@@ -455,7 +455,7 @@ async function testEmail() {
   const sender = document.getElementById('emailSender').value.trim();
   if (!sender) return alert('請先填寫寄件帳號');
   try {
-    await emailjs.send('service_hf22i4j', 'template_vt9qwei', {
+    await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
       email: sender,
       order_id: 'TEST-001',
       customer_name: '測試客戶',
