@@ -509,6 +509,7 @@ async function placeOrder() {
     if (s.email_sender) {
       await emailjs.send('service_hf22i4j', 'template_vt9qwei', {
         email: s.email_sender,
+        cc: s.email_cc || '',
         order_id: data.order_number,
         customer_name: name,
         phone: phone,
