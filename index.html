@@ -16,20 +16,14 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 #imgModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; align-items: center; justify-content: center; }
 #imgModal.show { display: flex; }
 #imgModal img { max-width: 95vw; max-height: 95vh; border-radius: 8px; }
+.lang-btn { opacity: 0.6; }
+.lang-btn.lang-active { opacity: 1; background: rgba(255,255,255,0.2); font-weight: 700; }
 </style>
 </head>
 <body class="bg-amber-50">
 <header class="bg-amber-900 text-white sticky top-0 z-50 shadow-lg">
   <div class="container mx-auto px-4 py-3 flex justify-between items-center">
     <div class="flex items-center gap-3">
-      <div class="relative">
-        <button onclick="toggleLangMenu()" class="bg-amber-700 px-3 py-2 rounded text-sm whitespace-nowrap"><span id="langMenuLabel">中文</span> ▾</button>
-        <div id="langDropdown" class="hidden absolute left-0 top-full mt-2 w-28 bg-white text-gray-800 rounded-lg shadow-lg z-[100]">
-          <button onclick="setLang('zh');toggleLangMenu()" data-lang-btn="zh" class="lang-opt block w-full text-left px-4 py-2 hover:bg-amber-100">中文</button>
-          <button onclick="setLang('en');toggleLangMenu()" data-lang-btn="en" class="lang-opt block w-full text-left px-4 py-2 hover:bg-amber-100">EN</button>
-          <button onclick="setLang('vi');toggleLangMenu()" data-lang-btn="vi" class="lang-opt block w-full text-left px-4 py-2 hover:bg-amber-100">VI</button>
-        </div>
-      </div>
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
       <h1 class="text-2xl font-black" data-i18n="brand_name">越來越胡椒餅</h1>
     </div>
@@ -55,6 +49,13 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     </div>
   </div>
 </header>
+<div class="bg-amber-950 text-white text-xs py-1.5">
+  <div class="container mx-auto px-4 flex justify-end gap-1.5">
+    <button onclick="setLang('zh')" data-lang-btn="zh" class="lang-btn px-2 py-0.5 rounded">中文</button>
+    <button onclick="setLang('en')" data-lang-btn="en" class="lang-btn px-2 py-0.5 rounded">EN</button>
+    <button onclick="setLang('vi')" data-lang-btn="vi" class="lang-btn px-2 py-0.5 rounded">VI</button>
+  </div>
+</div>
 <div id="imgModal" onclick="closeImg()"><img id="imgModalSrc" src="" alt=""></div>
 <div id="verifyModal" class="fixed inset-0 bg-black/50 hidden z-[70] flex items-center justify-center">
   <div class="bg-white p-6 rounded-xl w-96 text-center">
@@ -302,9 +303,7 @@ function applyI18n() {
   document.title = t('brand_name');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
-  const langLabels = { zh: '中文', en: 'EN', vi: 'VI' };
-  if (document.getElementById('langMenuLabel')) document.getElementById('langMenuLabel').textContent = langLabels[currentLang] || currentLang;
-  document.querySelectorAll('.lang-opt').forEach(btn => { btn.classList.toggle('bg-amber-100', btn.dataset.langBtn === currentLang); btn.classList.toggle('font-bold', btn.dataset.langBtn === currentLang); });
+  document.querySelectorAll('.lang-btn').forEach(btn => { btn.classList.toggle('lang-active', btn.dataset.langBtn === currentLang); });
   if (document.getElementById('authTitle')) {
     document.getElementById('authTitle').textContent = authMode === 'login' ? t('auth_login_title') : t('auth_register_title');
     document.getElementById('authSubmit').textContent = authMode === 'login' ? t('login') : t('register');
@@ -546,7 +545,6 @@ function updateAuthUI() {
   }
 }
 function toggleMenu() { document.getElementById('dropdownMenu').classList.toggle('hidden'); }
-function toggleLangMenu() { document.getElementById('langDropdown').classList.toggle('hidden'); }
 function openImg(src) { document.getElementById('imgModalSrc').src = src; document.getElementById('imgModal').classList.add('show'); }
 function closeImg() { document.getElementById('imgModal').classList.remove('show'); }
 function openOrderLookup() { document.getElementById('lookupModal').classList.remove('hidden'); document.getElementById('lookupResult').innerHTML = ''; }
