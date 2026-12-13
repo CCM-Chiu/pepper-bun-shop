@@ -454,16 +454,17 @@ async function changePassword() {
 async function openContact() {
   const user = getCurrentUser();
   if (!user) return alert(t('alert_login_first'));
-  const { data } = await db.from('settings').select('*').in('key', ['contact_to', 'contact_subject']);
+  const { data } = await db.from('settings').select('*').in('key', ['contact_to', 'contact_subject', 'contact_subject_zh', 'contact_subject_en', 'contact_subject_vi']);
   const s = {};
   (data||[]).forEach(x => s[x.key] = x.value);
   document.getElementById('frontContactEmail').value = user.email || '';
-  document.getElementById('frontContactSubject').value = s.contact_subject || '';
+  document.getElementById('frontContactSubject').value = s['contact_subject_' + currentLang] || (currentLang === 'zh' ? s.contact_subject : '') || s.contact_subject_zh || s.contact_subject || '';
   document.getElementById('frontContactMessage').value = '';
   document.getElementById('contactModal').dataset.to = s.contact_to || 'jiegu.chen@gmail.com';
   document.getElementById('contactModal').classList.remove('hidden');
 }
 function closeContact() { document.getElementById('contactModal').classList.add('hidden'); }
+const LANG_LABEL = { zh: '中文', en: 'English', vi: 'Tiếng Việt' };
 async function sendFrontContact() {
   const email = document.getElementById('frontContactEmail').value;
   const subject = document.getElementById('frontContactSubject').value.trim();
@@ -478,7 +479,7 @@ async function sendFrontContact() {
       customer_name: email,
       phone: '',
       total: '',
-      message: '主旨：' + subject + '\n\n' + message
+      message: '[Lang: ' + (LANG_LABEL[currentLang] || currentLang) + ']\n主旨：' + subject + '\n\n' + message
     });
     alert(t('alert_message_sent'));
     closeContact();
@@ -722,7 +723,8 @@ async function confirmPaymentAndOrder() {
     notes: document.getElementById('notes').value,
     payment_method: document.getElementById('paymentMethod').value,
     items, total,
-    status: 'pending'
+    status: 'pending',
+    lang: currentLang
   }).select().single();
   if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent=t('confirm_paid');} return alert(t('alert_order_failed_prefix') + error.message); }
   cart = []; saveCart(); updateCartUI();
@@ -736,6 +738,7 @@ async function confirmPaymentAndOrder() {
     (settings||[]).forEach(x => s[x.key] = x.value);
     if (s.email_sender) {
       const ccList = [email, s.email_cc].filter(Boolean).join(', ');
+      const template = s['email_template_' + currentLang] || (currentLang === 'zh' ? s.email_template : '') || s.email_template_zh || s.email_template || '';
       await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
         email: s.email_sender,
         cc: ccList,
@@ -744,7 +747,7 @@ async function confirmPaymentAndOrder() {
         customer_name: name,
         phone: phone,
         total: total,
-        message: (s.email_template||'').replace(/\\n/g, '\n').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
+        message: template.replace(/\\n/g, '\n').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
       });
       emailSent = true;
     }
