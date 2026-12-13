@@ -16,9 +16,18 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 #imgModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 999; align-items: center; justify-content: center; }
 #imgModal.show { display: flex; }
 #imgModal img { max-width: 95vw; max-height: 95vh; border-radius: 8px; }
+.lang-btn { opacity: 0.6; }
+.lang-btn.lang-active { opacity: 1; background: rgba(255,255,255,0.2); font-weight: 700; }
 </style>
 </head>
 <body class="bg-amber-50">
+<div class="bg-amber-950 text-white text-xs py-1.5">
+  <div class="container mx-auto px-4 flex justify-end gap-1.5">
+    <button onclick="setLang('zh')" data-lang-btn="zh" class="lang-btn px-2 py-0.5 rounded">中文</button>
+    <button onclick="setLang('en')" data-lang-btn="en" class="lang-btn px-2 py-0.5 rounded">EN</button>
+    <button onclick="setLang('vi')" data-lang-btn="vi" class="lang-btn px-2 py-0.5 rounded">VI</button>
+  </div>
+</div>
 <header class="bg-amber-900 text-white sticky top-0 z-50 shadow-lg">
   <div class="container mx-auto px-4 py-3 flex justify-between items-center">
     <div class="flex items-center gap-3">
@@ -28,16 +37,16 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <div class="flex items-center gap-3">
       <span id="userInfo" class="text-sm hidden max-w-[5rem] break-words"></span>
       <div class="relative">
-        <button onclick="toggleMenu()" class="bg-amber-700 px-4 py-2 rounded text-sm whitespace-nowrap">選單 ▾</button>
+        <button onclick="toggleMenu()" class="bg-amber-700 px-4 py-2 rounded text-sm whitespace-nowrap" data-i18n="menu_label">選單 ▾</button>
         <div id="dropdownMenu" class="hidden absolute right-0 top-full mt-2 w-48 bg-white text-gray-800 rounded-lg shadow-lg z-[100]">
-          <button id="loginBtn" onclick="openAuth('login');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100">登入</button>
-          <button id="registerBtn" onclick="openAuth('register');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100">註冊</button>
-          <button id="lookupBtn" onclick="openOrderLookup();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">查詢訂單</button>
-          <button id="profileBtn" onclick="openProfile();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">個人資料</button>
-          <button id="contactBtn" onclick="openContact();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">聯絡客服</button>
-          <button id="changePwBtn" onclick="openChangePw();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">修改密碼</button>
-          <a id="adminLink" href="admin.html" target="_blank" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">後台管理</a>
-          <button id="logoutBtn" onclick="logout();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100">登出</button>
+          <button id="loginBtn" onclick="openAuth('login');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="login">登入</button>
+          <button id="registerBtn" onclick="openAuth('register');toggleMenu()" class="block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="register">註冊</button>
+          <button id="lookupBtn" onclick="openOrderLookup();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="lookup_order">查詢訂單</button>
+          <button id="profileBtn" onclick="openProfile();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="profile">個人資料</button>
+          <button id="contactBtn" onclick="openContact();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="contact">聯絡客服</button>
+          <button id="changePwBtn" onclick="openChangePw();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="change_pw">修改密碼</button>
+          <a id="adminLink" href="admin.html" target="_blank" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="admin_link">後台管理</a>
+          <button id="logoutBtn" onclick="logout();toggleMenu()" class="hidden block w-full text-left px-4 py-2 hover:bg-amber-100" data-i18n="logout">登出</button>
         </div>
       </div>
       <button onclick="toggleCart()" class="relative bg-amber-700 px-4 py-2 rounded-full">
@@ -50,113 +59,113 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <div id="imgModal" onclick="closeImg()"><img id="imgModalSrc" src="" alt=""></div>
 <div id="verifyModal" class="fixed inset-0 bg-black/50 hidden z-[70] flex items-center justify-center">
   <div class="bg-white p-6 rounded-xl w-96 text-center">
-    <h3 class="text-2xl font-bold mb-4">帳號驗證</h3>
-    <p class="mb-2">您的驗證碼是：</p>
+    <h3 class="text-2xl font-bold mb-4" data-i18n="verify_title">帳號驗證</h3>
+    <p class="mb-2" data-i18n="verify_your_code">您的驗證碼是：</p>
     <p id="verifyCodeDisplay" class="text-3xl font-bold text-amber-600 mb-4 tracking-widest"></p>
-    <p class="text-sm text-gray-500 mb-4">請記下驗證碼，然後在下方輸入</p>
-    <input id="verifyInput" placeholder="輸入驗證碼" class="w-full border p-3 mb-4 rounded text-center text-xl tracking-widest">
-    <button onclick="submitVerify()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">確認驗證</button>
+    <p class="text-sm text-gray-500 mb-4" data-i18n="verify_hint">請記下驗證碼，然後在下方輸入</p>
+    <input id="verifyInput" data-i18n-placeholder="verify_placeholder" placeholder="輸入驗證碼" class="w-full border p-3 mb-4 rounded text-center text-xl tracking-widest">
+    <button onclick="submitVerify()" class="w-full bg-amber-600 text-white py-3 rounded font-bold" data-i18n="verify_confirm">確認驗證</button>
   </div>
 </div>
 <div id="authModal" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
-    <h3 id="authTitle" class="text-2xl font-bold mb-4">會員登入</h3>
-    <input id="authUser" placeholder="帳號" class="w-full border p-3 mb-3 rounded">
+    <h3 id="authTitle" class="text-2xl font-bold mb-4" data-i18n="auth_login_title">會員登入</h3>
+    <input id="authUser" data-i18n-placeholder="auth_user_placeholder" placeholder="帳號" class="w-full border p-3 mb-3 rounded">
     <div class="relative mb-4">
-      <input id="authPass" type="password" placeholder="密碼" class="w-full border p-3 rounded pr-10" onkeypress="if(event.key==='Enter')doAuth()">
+      <input id="authPass" type="password" data-i18n-placeholder="auth_pass_placeholder" placeholder="密碼" class="w-full border p-3 rounded pr-10" onkeypress="if(event.key==='Enter')doAuth()">
       <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">👁️</button>
     </div>
-    <div class="flex gap-3"><button onclick="closeAuth()" class="flex-1 border py-2 rounded">取消</button><button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">登入</button></div>
+    <div class="flex gap-3"><button onclick="closeAuth()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button><button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="login">登入</button></div>
   </div>
 </div>
 <div id="profileModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-6 rounded-xl w-[480px]">
-    <h3 class="text-xl font-bold mb-4">個人資料</h3>
+    <h3 class="text-xl font-bold mb-4" data-i18n="profile">個人資料</h3>
     <div class="grid grid-cols-2 gap-4 mb-4">
       <div>
-        <label class="block text-sm font-bold mb-1">姓名</label>
+        <label class="block text-sm font-bold mb-1" data-i18n="name_label">姓名</label>
         <input id="profileName" class="border p-2 rounded w-full">
       </div>
       <div>
-        <label class="block text-sm font-bold mb-1">電話</label>
+        <label class="block text-sm font-bold mb-1" data-i18n="phone_label">電話</label>
         <input id="profilePhone" class="border p-2 rounded w-full">
       </div>
     </div>
     <div class="mb-4">
-      <label class="block text-sm font-bold mb-1">Email</label>
+      <label class="block text-sm font-bold mb-1" data-i18n="email_label">Email</label>
       <input id="profileEmail" class="border p-2 rounded w-full">
     </div>
     <div class="mb-4">
-      <label class="block text-sm font-bold mb-1">地址</label>
+      <label class="block text-sm font-bold mb-1" data-i18n="address_label">地址</label>
       <input id="profileAddress" class="border p-2 rounded w-full">
     </div>
     <div class="flex gap-3">
-      <button onclick="closeProfile()" class="flex-1 border py-2 rounded">取消</button>
-      <button onclick="saveProfile()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">儲存</button>
+      <button onclick="closeProfile()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button>
+      <button onclick="saveProfile()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="save_btn">儲存</button>
     </div>
   </div>
 </div>
 <div id="changePwModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
-    <h3 class="text-2xl font-bold mb-4">修改密碼</h3>
-    <input id="oldPass" type="password" placeholder="舊密碼" class="w-full border p-3 mb-3 rounded">
-    <input id="newPass" type="password" placeholder="新密碼" class="w-full border p-3 mb-3 rounded">
-    <input id="confirmPass" type="password" placeholder="確認新密碼" class="w-full border p-3 mb-4 rounded">
-    <div class="flex gap-3"><button onclick="closeChangePw()" class="flex-1 border py-2 rounded">取消</button><button onclick="changePassword()" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold">確認修改</button></div>
+    <h3 class="text-2xl font-bold mb-4" data-i18n="change_pw">修改密碼</h3>
+    <input id="oldPass" type="password" data-i18n-placeholder="old_pass_placeholder" placeholder="舊密碼" class="w-full border p-3 mb-3 rounded">
+    <input id="newPass" type="password" data-i18n-placeholder="new_pass_placeholder" placeholder="新密碼" class="w-full border p-3 mb-3 rounded">
+    <input id="confirmPass" type="password" data-i18n-placeholder="confirm_pass_placeholder" placeholder="確認新密碼" class="w-full border p-3 mb-4 rounded">
+    <div class="flex gap-3"><button onclick="closeChangePw()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button><button onclick="changePassword()" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold" data-i18n="confirm_change">確認修改</button></div>
   </div>
 </div>
 <div id="lookupModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
-    <h3 class="text-2xl font-bold mb-4">查詢訂單</h3>
-    <input id="lookupKey" placeholder="訂單編號 / 電話 / Email" class="w-full border p-3 mb-3 rounded" onkeypress="if(event.key==='Enter')lookupOrder()">
-    <button onclick="lookupOrder()" class="w-full bg-green-600 text-white py-2 rounded font-bold mb-4">查詢</button>
+    <h3 class="text-2xl font-bold mb-4" data-i18n="lookup_order">查詢訂單</h3>
+    <input id="lookupKey" data-i18n-placeholder="lookup_placeholder" placeholder="訂單編號 / 電話 / Email" class="w-full border p-3 mb-3 rounded" onkeypress="if(event.key==='Enter')lookupOrder()">
+    <button onclick="lookupOrder()" class="w-full bg-green-600 text-white py-2 rounded font-bold mb-4" data-i18n="search_btn">查詢</button>
     <div id="lookupResult"></div>
-    <button onclick="closeLookup()" class="w-full border py-2 rounded mt-2">關閉</button>
+    <button onclick="closeLookup()" class="w-full border py-2 rounded mt-2" data-i18n="close_btn">關閉</button>
   </div>
 </div>
 <div id="contactModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
-    <h3 class="text-2xl font-bold mb-4">聯絡客服</h3>
-    <input id="frontContactEmail" placeholder="您的 Email" class="w-full border p-3 mb-3 rounded">
-    <input id="frontContactSubject" placeholder="主旨 *" class="w-full border p-3 mb-3 rounded">
-    <textarea id="frontContactMessage" placeholder="訊息內容 *" class="w-full border p-3 mb-4 rounded" rows="4"></textarea>
-    <div class="flex gap-3"><button onclick="closeContact()" class="flex-1 border py-2 rounded">取消</button><button onclick="sendFrontContact()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">發送</button></div>
+    <h3 class="text-2xl font-bold mb-4" data-i18n="contact">聯絡客服</h3>
+    <input id="frontContactEmail" data-i18n-placeholder="your_email_placeholder" placeholder="您的 Email" class="w-full border p-3 mb-3 rounded">
+    <input id="frontContactSubject" data-i18n-placeholder="subject_placeholder" placeholder="主旨 *" class="w-full border p-3 mb-3 rounded">
+    <textarea id="frontContactMessage" data-i18n-placeholder="message_placeholder" placeholder="訊息內容 *" class="w-full border p-3 mb-4 rounded" rows="4"></textarea>
+    <div class="flex gap-3"><button onclick="closeContact()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button><button onclick="sendFrontContact()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="send_btn">發送</button></div>
   </div>
 </div>
 <section class="container mx-auto px-4 py-6"><div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto"><img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)"></div></section>
-<section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2">越來越胡椒餅</h2><p class="text-xl mb-4">純手工製作，美味一口接一口</p><p class="text-lg mb-6">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold">立即訂購</a></div></section>
-<section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
+<section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2">越來越胡椒餅</h2><p class="text-xl mb-4" data-i18n="hero_sub1">純手工製作，美味一口接一口</p><p class="text-lg mb-6" data-i18n="hero_sub2">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold" data-i18n="order_now">立即訂購</a></div></section>
+<section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10" data-i18n="menu_heading">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
 <div id="cartSidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform z-50 p-6 overflow-y-auto">
-  <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-bold">購物車</h3><button onclick="toggleCart()" class="text-2xl">&times;</button></div>
+  <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-bold" data-i18n="cart_title">購物車</h3><button onclick="toggleCart()" class="text-2xl">&times;</button></div>
   <div id="cartItems"></div>
-  <div class="mt-6 border-t pt-4"><p class="text-xl font-bold">總計: $<span id="cartTotal">0</span></p><button onclick="openCheckout()" class="w-full bg-amber-600 text-white py-3 rounded-lg mt-4 font-bold hover:bg-amber-700">結帳</button></div>
+  <div class="mt-6 border-t pt-4"><p class="text-xl font-bold"><span data-i18n="cart_total">總計</span>: $<span id="cartTotal">0</span></p><button onclick="openCheckout()" class="w-full bg-amber-600 text-white py-3 rounded-lg mt-4 font-bold hover:bg-amber-700" data-i18n="checkout_btn">結帳</button></div>
 </div>
 <div id="overlay" class="fixed inset-0 bg-black/50 hidden z-40" onclick="toggleCart()"></div>
 <div id="checkoutModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
-    <h3 class="text-2xl font-bold mb-4">填寫訂購資料</h3>
-    <input id="custName" placeholder="姓名 *" class="w-full border p-3 mb-3 rounded">
-    <input id="custPhone" placeholder="電話 *" class="w-full border p-3 mb-3 rounded">
-    <input id="custEmail" placeholder="Email *" class="w-full border p-3 mb-3 rounded">
-    <input id="custAddress" placeholder="地址 *" class="w-full border p-3 mb-3 rounded">
-    <label class="block text-sm font-bold mb-1">結帳方式 *</label>
+    <h3 class="text-2xl font-bold mb-4" data-i18n="checkout_title">填寫訂購資料</h3>
+    <input id="custName" data-i18n-placeholder="name_req" placeholder="姓名 *" class="w-full border p-3 mb-3 rounded">
+    <input id="custPhone" data-i18n-placeholder="phone_req" placeholder="電話 *" class="w-full border p-3 mb-3 rounded">
+    <input id="custEmail" data-i18n-placeholder="email_req" placeholder="Email *" class="w-full border p-3 mb-3 rounded">
+    <input id="custAddress" data-i18n-placeholder="address_req" placeholder="地址 *" class="w-full border p-3 mb-3 rounded">
+    <label class="block text-sm font-bold mb-1" data-i18n="payment_method_label">結帳方式 *</label>
     <select id="paymentMethod" class="w-full border p-3 mb-3 rounded"></select>
-    <textarea id="notes" placeholder="備註（ 選填 ）" class="w-full border p-3 mb-4 rounded"></textarea>
-    <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded">取消</button><button id="placeOrderBtn" onclick="goToPayment()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">下一步：前往付款</button></div>
+    <textarea id="notes" data-i18n-placeholder="notes_placeholder" placeholder="備註（ 選填 ）" class="w-full border p-3 mb-4 rounded"></textarea>
+    <div class="flex gap-3"><button onclick="closeCheckout()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button><button id="placeOrderBtn" onclick="goToPayment()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="next_to_payment">下一步：前往付款</button></div>
   </div>
 </div>
 <div id="paymentModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto text-center">
-    <h3 class="text-2xl font-bold mb-2 text-amber-700">請完成付款</h3>
-    <p class="text-sm text-gray-500 mb-4">請依下方資訊完成付款，付款完成後點擊「我已完成付款」送出訂單</p>
+    <h3 class="text-2xl font-bold mb-2 text-amber-700" data-i18n="payment_title">請完成付款</h3>
+    <p class="text-sm text-gray-500 mb-4" data-i18n="payment_hint">請依下方資訊完成付款，付款完成後點擊「我已完成付款」送出訂單</p>
     <p id="paymentMethodName" class="font-bold mb-3"></p>
     <div id="paymentQR" class="hidden mb-3">
       <img id="paymentQRImg" class="mx-auto w-48 h-48 object-contain border rounded">
-      <p class="text-sm text-gray-500 mt-2">請掃碼付款</p>
+      <p class="text-sm text-gray-500 mt-2" data-i18n="scan_to_pay">請掃碼付款</p>
     </div>
     <div id="paymentInfo" class="hidden bg-amber-50 p-3 rounded mb-3 text-sm text-left"></div>
-    <p class="text-xl font-bold mb-4">應付金額：$<span id="paymentTotal">0</span></p>
-    <div class="flex gap-3"><button onclick="backToCheckoutForm()" class="flex-1 border py-2 rounded">返回修改</button><button id="confirmPaymentBtn" onclick="confirmPaymentAndOrder()" class="flex-1 bg-green-600 text-white py-2 rounded font-bold">我已完成付款</button></div>
+    <p class="text-xl font-bold mb-4"><span data-i18n="amount_due">應付金額：</span>$<span id="paymentTotal">0</span></p>
+    <div class="flex gap-3"><button onclick="backToCheckoutForm()" class="flex-1 border py-2 rounded" data-i18n="back_to_edit">返回修改</button><button id="confirmPaymentBtn" onclick="confirmPaymentAndOrder()" class="flex-1 bg-green-600 text-white py-2 rounded font-bold" data-i18n="confirm_paid">我已完成付款</button></div>
   </div>
 </div>
 <div id="orderResultModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
@@ -167,6 +176,142 @@ const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 emailjs.init("XFphbJmE0tVNT_iyR");
+
+// ===== 多語系 i18n =====
+const I18N = {
+  zh: {
+    menu_label: '選單 ▾', login: '登入', register: '註冊', lookup_order: '查詢訂單', profile: '個人資料',
+    contact: '聯絡客服', change_pw: '修改密碼', admin_link: '後台管理', logout: '登出',
+    hero_sub1: '純手工製作，美味一口接一口', hero_sub2: '每週一、三、五新鮮開爐製作', order_now: '立即訂購',
+    menu_heading: '菜單 Menu', add_to_cart: '加入購物車',
+    cart_title: '購物車', cart_empty: '購物車是空的', cart_total: '總計', checkout_btn: '結帳',
+    verify_title: '帳號驗證', verify_your_code: '您的驗證碼是：', verify_hint: '請記下驗證碼，然後在下方輸入',
+    verify_placeholder: '輸入驗證碼', verify_confirm: '確認驗證',
+    auth_login_title: '會員登入', auth_register_title: '會員註冊',
+    auth_user_placeholder: '帳號', auth_pass_placeholder: '密碼', cancel: '取消',
+    name_label: '姓名', phone_label: '電話', email_label: 'Email', address_label: '地址', save_btn: '儲存',
+    old_pass_placeholder: '舊密碼', new_pass_placeholder: '新密碼', confirm_pass_placeholder: '確認新密碼', confirm_change: '確認修改',
+    lookup_placeholder: '訂單編號 / 電話 / Email', search_btn: '查詢', close_btn: '關閉', no_orders_found: '查無此訂單',
+    your_email_placeholder: '您的 Email', subject_placeholder: '主旨 *', message_placeholder: '訊息內容 *', send_btn: '發送',
+    checkout_title: '填寫訂購資料', name_req: '姓名 *', phone_req: '電話 *', email_req: 'Email *', address_req: '地址 *',
+    payment_method_label: '結帳方式 *', notes_placeholder: '備註（ 選填 ）', next_to_payment: '下一步：前往付款',
+    payment_title: '請完成付款', payment_hint: '請依下方資訊完成付款，付款完成後點擊「我已完成付款」送出訂單',
+    scan_to_pay: '請掃碼付款', amount_due: '應付金額：', payment_method_prefix: '付款方式：',
+    back_to_edit: '返回修改', confirm_paid: '我已完成付款', processing: '處理中...',
+    order_placed: '✓ 訂單已送出', order_number_label: '訂單編號：', phone_colon: '電話：', email_colon: 'Email：',
+    email_sent_note: '我們已寄出一封訂單確認信，收到此信即代表賣家已確認收到您的訂單並開始處理。',
+    email_not_sent_note: '目前尚未設定自動通知信，若需確認訂單是否已受理，請透過「聯絡客服」與我們聯繫。', done_btn: '完成',
+    order_no_field: '訂單編號:', order_time_field: '下單時間:', name_field: '姓名:', phone_field: '電話:',
+    email_field: 'Email:', address_field: '地址:', items_field: '明細:', total_field: '總計:', status_field: '狀態:',
+    status_completed: '已完成', status_pending: '處理中', ship_time_field: '預計出貨:', ship_time_unset: '待後台填寫',
+    alert_fill_user_pass: '請填寫帳號與密碼', alert_account_exists: '帳號已存在', alert_register_failed_prefix: '註冊失敗：',
+    alert_locked: '密碼輸入錯誤，請10分鐘後再嘗試登入。', alert_not_verified: '帳號尚未驗證，請重新註冊',
+    alert_wrong_credentials_prefix: '帳號或密碼錯誤（剩餘 ', alert_wrong_credentials_suffix: ' 次）',
+    alert_verify_success: '驗證成功！請登入', alert_verify_wrong: '驗證碼錯誤，請重新輸入',
+    alert_fill_all_fields: '請填寫所有欄位', alert_pw_mismatch: '新密碼與確認密碼不相符', alert_pw_too_short: '新密碼至少 4 個字元',
+    alert_login_first: '請先登入', alert_account_not_found: '找不到帳號', alert_old_pw_wrong: '舊密碼錯誤',
+    alert_pw_changed: '密碼修改成功，請重新登入', alert_fill_subject_message: '請填寫主旨和訊息',
+    alert_message_sent: '訊息已發送！', alert_send_failed_prefix: '發送失敗：', alert_profile_updated: '個人資料已更新',
+    alert_lookup_failed: '查詢失敗', alert_enter_lookup_key: '請輸入訂單編號、電話或 Email',
+    alert_login_required_order: '請先登入才能下單', alert_fill_checkout_fields: '請填寫姓名、電話、Email與地址',
+    alert_choose_payment: '請選擇結帳方式', alert_order_failed_prefix: '訂單送出失敗：',
+  },
+  en: {
+    menu_label: 'Menu ▾', login: 'Log In', register: 'Register', lookup_order: 'Order Lookup', profile: 'Profile',
+    contact: 'Contact Us', change_pw: 'Change Password', admin_link: 'Admin', logout: 'Log Out',
+    hero_sub1: 'Handmade with care, delicious in every bite', hero_sub2: 'Freshly baked every Monday, Wednesday and Friday', order_now: 'Order Now',
+    menu_heading: 'Menu', add_to_cart: 'Add to Cart',
+    cart_title: 'Cart', cart_empty: 'Your cart is empty', cart_total: 'Total', checkout_btn: 'Checkout',
+    verify_title: 'Account Verification', verify_your_code: 'Your verification code is:', verify_hint: 'Please note the code and enter it below',
+    verify_placeholder: 'Enter verification code', verify_confirm: 'Confirm',
+    auth_login_title: 'Member Login', auth_register_title: 'Member Registration',
+    auth_user_placeholder: 'Username', auth_pass_placeholder: 'Password', cancel: 'Cancel',
+    name_label: 'Name', phone_label: 'Phone', email_label: 'Email', address_label: 'Address', save_btn: 'Save',
+    old_pass_placeholder: 'Old Password', new_pass_placeholder: 'New Password', confirm_pass_placeholder: 'Confirm New Password', confirm_change: 'Confirm',
+    lookup_placeholder: 'Order Number / Phone / Email', search_btn: 'Search', close_btn: 'Close', no_orders_found: 'No matching orders found',
+    your_email_placeholder: 'Your Email', subject_placeholder: 'Subject *', message_placeholder: 'Message *', send_btn: 'Send',
+    checkout_title: 'Order Details', name_req: 'Name *', phone_req: 'Phone *', email_req: 'Email *', address_req: 'Address *',
+    payment_method_label: 'Payment Method *', notes_placeholder: 'Notes (optional)', next_to_payment: 'Next: Proceed to Payment',
+    payment_title: 'Please Complete Payment', payment_hint: 'Please complete payment using the information below, then click "I Have Paid" to submit your order',
+    scan_to_pay: 'Please scan to pay', amount_due: 'Amount Due: ', payment_method_prefix: 'Payment Method: ',
+    back_to_edit: 'Back to Edit', confirm_paid: 'I Have Paid', processing: 'Processing...',
+    order_placed: '✓ Order Submitted', order_number_label: 'Order Number: ', phone_colon: 'Phone: ', email_colon: 'Email: ',
+    email_sent_note: "We've sent a confirmation email — receiving it means the seller has received your order and will begin processing it.",
+    email_not_sent_note: 'Automatic notification email isn\'t set up yet. To confirm your order was received, please contact us via "Contact Us".', done_btn: 'Done',
+    order_no_field: 'Order Number:', order_time_field: 'Order Time:', name_field: 'Name:', phone_field: 'Phone:',
+    email_field: 'Email:', address_field: 'Address:', items_field: 'Items:', total_field: 'Total:', status_field: 'Status:',
+    status_completed: 'Completed', status_pending: 'Processing', ship_time_field: 'Est. Shipping:', ship_time_unset: 'To be confirmed',
+    alert_fill_user_pass: 'Please enter your username and password', alert_account_exists: 'This account already exists', alert_register_failed_prefix: 'Registration failed: ',
+    alert_locked: 'Incorrect password. Please try again in 10 minutes.', alert_not_verified: 'This account is not verified yet. Please register again.',
+    alert_wrong_credentials_prefix: 'Incorrect username or password (', alert_wrong_credentials_suffix: ' attempts left)',
+    alert_verify_success: 'Verification successful! Please log in.', alert_verify_wrong: 'Incorrect verification code. Please try again.',
+    alert_fill_all_fields: 'Please fill in all fields', alert_pw_mismatch: 'New password and confirmation do not match', alert_pw_too_short: 'New password must be at least 4 characters',
+    alert_login_first: 'Please log in first', alert_account_not_found: 'Account not found', alert_old_pw_wrong: 'Old password is incorrect',
+    alert_pw_changed: 'Password changed successfully. Please log in again.', alert_fill_subject_message: 'Please fill in both subject and message',
+    alert_message_sent: 'Message sent!', alert_send_failed_prefix: 'Failed to send: ', alert_profile_updated: 'Profile updated',
+    alert_lookup_failed: 'Lookup failed', alert_enter_lookup_key: 'Please enter an order number, phone number or email',
+    alert_login_required_order: 'Please log in before placing an order', alert_fill_checkout_fields: 'Please fill in name, phone, email and address',
+    alert_choose_payment: 'Please choose a payment method', alert_order_failed_prefix: 'Order submission failed: ',
+  },
+  vi: {
+    menu_label: 'Menu ▾', login: 'Đăng nhập', register: 'Đăng ký', lookup_order: 'Tra cứu đơn hàng', profile: 'Hồ sơ cá nhân',
+    contact: 'Liên hệ hỗ trợ', change_pw: 'Đổi mật khẩu', admin_link: 'Quản trị', logout: 'Đăng xuất',
+    hero_sub1: 'Làm thủ công, ngon trong từng miếng', hero_sub2: 'Nướng mới mỗi Thứ Hai, Thứ Tư và Thứ Sáu', order_now: 'Đặt hàng ngay',
+    menu_heading: 'Thực đơn', add_to_cart: 'Thêm vào giỏ',
+    cart_title: 'Giỏ hàng', cart_empty: 'Giỏ hàng trống', cart_total: 'Tổng cộng', checkout_btn: 'Thanh toán',
+    verify_title: 'Xác minh tài khoản', verify_your_code: 'Mã xác minh của bạn là:', verify_hint: 'Vui lòng ghi lại mã rồi nhập bên dưới',
+    verify_placeholder: 'Nhập mã xác minh', verify_confirm: 'Xác nhận',
+    auth_login_title: 'Đăng nhập thành viên', auth_register_title: 'Đăng ký thành viên',
+    auth_user_placeholder: 'Tên đăng nhập', auth_pass_placeholder: 'Mật khẩu', cancel: 'Hủy',
+    name_label: 'Họ tên', phone_label: 'Số điện thoại', email_label: 'Email', address_label: 'Địa chỉ', save_btn: 'Lưu',
+    old_pass_placeholder: 'Mật khẩu cũ', new_pass_placeholder: 'Mật khẩu mới', confirm_pass_placeholder: 'Xác nhận mật khẩu mới', confirm_change: 'Xác nhận',
+    lookup_placeholder: 'Mã đơn hàng / SĐT / Email', search_btn: 'Tra cứu', close_btn: 'Đóng', no_orders_found: 'Không tìm thấy đơn hàng',
+    your_email_placeholder: 'Email của bạn', subject_placeholder: 'Chủ đề *', message_placeholder: 'Nội dung *', send_btn: 'Gửi',
+    checkout_title: 'Thông tin đặt hàng', name_req: 'Họ tên *', phone_req: 'Số điện thoại *', email_req: 'Email *', address_req: 'Địa chỉ *',
+    payment_method_label: 'Phương thức thanh toán *', notes_placeholder: 'Ghi chú (không bắt buộc)', next_to_payment: 'Tiếp theo: Thanh toán',
+    payment_title: 'Vui lòng hoàn tất thanh toán', payment_hint: 'Vui lòng thanh toán theo thông tin bên dưới, sau đó nhấn "Tôi đã thanh toán" để gửi đơn hàng',
+    scan_to_pay: 'Vui lòng quét mã để thanh toán', amount_due: 'Số tiền cần thanh toán: ', payment_method_prefix: 'Phương thức thanh toán: ',
+    back_to_edit: 'Quay lại chỉnh sửa', confirm_paid: 'Tôi đã thanh toán', processing: 'Đang xử lý...',
+    order_placed: '✓ Đơn hàng đã được gửi', order_number_label: 'Mã đơn hàng: ', phone_colon: 'Số điện thoại: ', email_colon: 'Email: ',
+    email_sent_note: 'Chúng tôi đã gửi email xác nhận — nếu bạn nhận được nghĩa là người bán đã nhận đơn và sẽ bắt đầu xử lý.',
+    email_not_sent_note: 'Email thông báo tự động chưa được thiết lập. Để xác nhận đơn hàng, vui lòng liên hệ qua "Liên hệ hỗ trợ".', done_btn: 'Hoàn tất',
+    order_no_field: 'Mã đơn hàng:', order_time_field: 'Thời gian đặt:', name_field: 'Họ tên:', phone_field: 'Số điện thoại:',
+    email_field: 'Email:', address_field: 'Địa chỉ:', items_field: 'Chi tiết:', total_field: 'Tổng cộng:', status_field: 'Trạng thái:',
+    status_completed: 'Hoàn tất', status_pending: 'Đang xử lý', ship_time_field: 'Dự kiến giao:', ship_time_unset: 'Sẽ được xác nhận',
+    alert_fill_user_pass: 'Vui lòng nhập tên đăng nhập và mật khẩu', alert_account_exists: 'Tài khoản đã tồn tại', alert_register_failed_prefix: 'Đăng ký thất bại: ',
+    alert_locked: 'Mật khẩu không đúng. Vui lòng thử lại sau 10 phút.', alert_not_verified: 'Tài khoản chưa được xác minh. Vui lòng đăng ký lại.',
+    alert_wrong_credentials_prefix: 'Sai tên đăng nhập hoặc mật khẩu (còn ', alert_wrong_credentials_suffix: ' lần thử)',
+    alert_verify_success: 'Xác minh thành công! Vui lòng đăng nhập.', alert_verify_wrong: 'Mã xác minh không đúng. Vui lòng nhập lại.',
+    alert_fill_all_fields: 'Vui lòng điền đầy đủ thông tin', alert_pw_mismatch: 'Mật khẩu mới và xác nhận không khớp', alert_pw_too_short: 'Mật khẩu mới phải có ít nhất 4 ký tự',
+    alert_login_first: 'Vui lòng đăng nhập trước', alert_account_not_found: 'Không tìm thấy tài khoản', alert_old_pw_wrong: 'Mật khẩu cũ không đúng',
+    alert_pw_changed: 'Đổi mật khẩu thành công. Vui lòng đăng nhập lại.', alert_fill_subject_message: 'Vui lòng điền chủ đề và nội dung',
+    alert_message_sent: 'Tin nhắn đã được gửi!', alert_send_failed_prefix: 'Gửi thất bại: ', alert_profile_updated: 'Hồ sơ đã được cập nhật',
+    alert_lookup_failed: 'Tra cứu thất bại', alert_enter_lookup_key: 'Vui lòng nhập mã đơn hàng, số điện thoại hoặc email',
+    alert_login_required_order: 'Vui lòng đăng nhập trước khi đặt hàng', alert_fill_checkout_fields: 'Vui lòng điền họ tên, số điện thoại, email và địa chỉ',
+    alert_choose_payment: 'Vui lòng chọn phương thức thanh toán', alert_order_failed_prefix: 'Gửi đơn hàng thất bại: ',
+  },
+};
+let currentLang = localStorage.getItem('lang') || 'zh';
+function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.zh[key] ?? key; }
+function prodName(p) { if (currentLang === 'zh') return p.name; return p['name_' + currentLang] || p.name; }
+function prodDesc(p) { const d = currentLang === 'zh' ? p.description : (p['description_' + currentLang] || p.description); return d || ''; }
+function applyI18n() {
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : currentLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+  document.querySelectorAll('.lang-btn').forEach(btn => { btn.classList.toggle('lang-active', btn.dataset.langBtn === currentLang); });
+  if (document.getElementById('authTitle')) {
+    document.getElementById('authTitle').textContent = authMode === 'login' ? t('auth_login_title') : t('auth_register_title');
+    document.getElementById('authSubmit').textContent = authMode === 'login' ? t('login') : t('register');
+  }
+}
+async function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  applyI18n();
+  await renderProducts();
+  await updateCartUI();
+}
 async function hashPassword(password) {
   return await dcodeIO.bcrypt.hash(password, 10);
 }
@@ -179,9 +324,9 @@ async function getProducts() {
   if (error || !data || data.length === 0) {
     // fallback to default if empty
     return [
-      {id:1, name:'中式經典胡椒餅', price:50, description:'傳統豬肉蔥餡，胡椒香濃', img:'images/pepper1.jpg'},
-      {id:2, name:'越式創新胡椒餅', price:40, description:'清爽口味', img:'images/pepper2.jpg'},
-      {id:3, name:'爆漿芝士胡椒餅', price:60, description:'牽絲起司＋胡椒肉餡', img:'images/pepper3.jpg'}
+      {id:1, name:'中式經典胡椒餅', name_en:'Classic Chinese Pepper Bun', name_vi:'Bánh tiêu kiểu Trung Hoa cổ điển', price:50, description:'傳統豬肉蔥餡，胡椒香濃', description_en:'Traditional pork and scallion filling, rich pepper aroma', description_vi:'Nhân thịt heo và hành lá truyền thống, thơm nồng vị tiêu', img:'images/pepper1.jpg'},
+      {id:2, name:'越式創新胡椒餅', name_en:'Vietnamese-Style Pepper Bun', name_vi:'Bánh tiêu kiểu Việt sáng tạo', price:40, description:'清爽口味', description_en:'Light and refreshing flavor', description_vi:'Hương vị thanh nhẹ', img:'images/pepper2.jpg'},
+      {id:3, name:'爆漿芝士胡椒餅', name_en:'Molten Cheese Pepper Bun', name_vi:'Bánh tiêu phô mai tan chảy', price:60, description:'牽絲起司＋胡椒肉餡', description_en:'Melty cheese with peppery meat filling', description_vi:'Phô mai kéo sợi kết hợp nhân thịt tiêu', img:'images/pepper3.jpg'}
     ];
   }
   return data.map(p => ({...p, desc: p.description}));
@@ -203,16 +348,16 @@ async function submitVerify() {
   if (input.value.toUpperCase() === code) {
     await db.from('users').update({verified: true}).eq('username', username);
     document.getElementById('verifyModal').classList.add('hidden');
-    alert('驗證成功！請登入');
+    alert(t('alert_verify_success'));
     openAuth('login');
   } else {
-    alert('驗證碼錯誤，請重新輸入');
+    alert(t('alert_verify_wrong'));
   }
 }
 function openAuth(mode) {
   authMode = mode;
-  document.getElementById('authTitle').textContent = mode === 'login' ? '會員登入' : '會員註冊';
-  document.getElementById('authSubmit').textContent = mode === 'login' ? '登入' : '註冊';
+  document.getElementById('authTitle').textContent = mode === 'login' ? t('auth_login_title') : t('auth_register_title');
+  document.getElementById('authSubmit').textContent = mode === 'login' ? t('login') : t('register');
   document.getElementById('authModal').classList.remove('hidden');
 }
 function closeAuth() { document.getElementById('authModal').classList.add('hidden'); }
@@ -237,14 +382,14 @@ function clearLoginAttempts(username) {
 async function doAuth() {
   const username = document.getElementById('authUser').value.trim();
   const password = document.getElementById('authPass').value;
-  if (!username || !password) return alert('請填寫帳號與密碼');
+  if (!username || !password) return alert(t('alert_fill_user_pass'));
   const users = await getUsers();
   if (authMode === 'register') {
-    if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) return alert('帳號已存在');
+    if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) return alert(t('alert_account_exists'));
     const verifyCode = Math.random().toString(36).substring(2, 8).toUpperCase();
     const hashedPw = await hashPassword(password);
     const { error } = await db.from('users').insert({username, password: hashedPw, role:'member', name:username, verified: false, verify_code: verifyCode});
-    if (error) return alert('註冊失敗：' + error.message);
+    if (error) return alert(t('alert_register_failed_prefix') + error.message);
     document.getElementById('verifyCodeDisplay').textContent = verifyCode;
     document.getElementById('verifyInput').value = '';
     document.getElementById('verifyInput').dataset.username = username;
@@ -258,13 +403,13 @@ async function doAuth() {
   const attempts = getLoginAttempts(loginKey);
   if (attempts.lockUntil && Date.now() < attempts.lockUntil) {
     const mins = Math.ceil((attempts.lockUntil - Date.now()) / 60000);
-    document.getElementById('authPass').value = ''; return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
+    document.getElementById('authPass').value = ''; return alert(t('alert_locked'));
   }
   const user = users.find(u => u.username.toLowerCase() === loginKey);
   const userMatch = (user && await verifyPassword(password, user.password)) ? user : null;
   if (userMatch && !userMatch.verified) {
     document.getElementById('authPass').value = '';
-    return alert('帳號尚未驗證，請重新註冊');
+    return alert(t('alert_not_verified'));
   }
   if (!userMatch) {
     attempts.count = (attempts.count || 0) + 1;
@@ -272,10 +417,10 @@ async function doAuth() {
       attempts.lockUntil = Date.now() + 10 * 60 * 1000;
       attempts.count = 0;
       setLoginAttempts(loginKey, attempts);
-      document.getElementById('authPass').value = ''; return alert('密碼輸入錯誤，請10分鐘後再嘗試登入。');
+      document.getElementById('authPass').value = ''; return alert(t('alert_locked'));
     }
     setLoginAttempts(loginKey, attempts);
-    document.getElementById('authPass').value = ''; return alert('帳號或密碼錯誤（剩餘 ' + (5 - attempts.count) + ' 次）');
+    document.getElementById('authPass').value = ''; return alert(t('alert_wrong_credentials_prefix') + (5 - attempts.count) + t('alert_wrong_credentials_suffix'));
   }
   clearLoginAttempts(loginKey);
   setCurrentUser(user);
@@ -291,24 +436,24 @@ async function changePassword() {
   const oldPass = document.getElementById('oldPass').value;
   const newPass = document.getElementById('newPass').value;
   const confirmPass = document.getElementById('confirmPass').value;
-  if (!oldPass || !newPass || !confirmPass) return alert('請填寫所有欄位');
-  if (newPass !== confirmPass) return alert('新密碼與確認密碼不相符');
-  if (newPass.length < 4) return alert('新密碼至少 4 個字元');
+  if (!oldPass || !newPass || !confirmPass) return alert(t('alert_fill_all_fields'));
+  if (newPass !== confirmPass) return alert(t('alert_pw_mismatch'));
+  if (newPass.length < 4) return alert(t('alert_pw_too_short'));
   const user = getCurrentUser();
-  if (!user) return alert('請先登入');
+  if (!user) return alert(t('alert_login_first'));
   const users = await getUsers();
   const u = users.find(x => x.username === user.username);
-  if (!u) return alert('找不到帳號');
-  if (!await verifyPassword(oldPass, u.password)) return alert('舊密碼錯誤');
+  if (!u) return alert(t('alert_account_not_found'));
+  if (!await verifyPassword(oldPass, u.password)) return alert(t('alert_old_pw_wrong'));
   const hashedNew = await hashPassword(newPass);
   await db.from('users').update({password: hashedNew}).eq('username', user.username);
   closeChangePw();
-  alert('密碼修改成功，請重新登入');
+  alert(t('alert_pw_changed'));
   logout();
 }
 async function openContact() {
   const user = getCurrentUser();
-  if (!user) return alert('請先登入');
+  if (!user) return alert(t('alert_login_first'));
   const { data } = await db.from('settings').select('*').in('key', ['contact_to', 'contact_subject']);
   const s = {};
   (data||[]).forEach(x => s[x.key] = x.value);
@@ -324,7 +469,7 @@ async function sendFrontContact() {
   const subject = document.getElementById('frontContactSubject').value.trim();
   const message = document.getElementById('frontContactMessage').value.trim();
   const to = document.getElementById('contactModal').dataset.to || 'jiegu.chen@gmail.com';
-  if (!subject || !message) return alert('請填寫主旨和訊息');
+  if (!subject || !message) return alert(t('alert_fill_subject_message'));
   try {
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
       email: to,
@@ -335,10 +480,10 @@ async function sendFrontContact() {
       total: '',
       message: '主旨：' + subject + '\n\n' + message
     });
-    alert('訊息已發送！');
+    alert(t('alert_message_sent'));
     closeContact();
   } catch(e) {
-    alert('發送失敗：' + (e.text || e.message));
+    alert(t('alert_send_failed_prefix') + (e.text || e.message));
   }
 }
 async function openProfile() {
@@ -366,7 +511,7 @@ async function saveProfile() {
   user.name = name; user.phone = phone; user.email = email; user.address = address;
   setCurrentUser(user);
   closeProfile();
-  alert('個人資料已更新');
+  alert(t('alert_profile_updated'));
 }
 function updateAuthUI() {
   const user = getCurrentUser();
@@ -401,11 +546,11 @@ function openOrderLookup() { document.getElementById('lookupModal').classList.re
 function closeLookup() { document.getElementById('lookupModal').classList.add('hidden'); }
 async function lookupOrder() {
   const user = getCurrentUser();
-  if (!user) return alert('請先登入');
+  if (!user) return alert(t('alert_login_first'));
   const key = document.getElementById('lookupKey').value.trim().toLowerCase();
-  if (!key) return alert('請輸入訂單編號、電話或 Email');
+  if (!key) return alert(t('alert_enter_lookup_key'));
   const { data: orders, error } = await db.from('orders').select('*').order('created_at', {ascending: false});
-  if (error) return alert('查詢失敗');
+  if (error) return alert(t('alert_lookup_failed'));
   // Only show orders belonging to the current user
   const myOrders = (orders||[]).filter(o => 
     (user.email && o.email && o.email.toLowerCase() === user.email.toLowerCase()) ||
@@ -420,42 +565,42 @@ async function lookupOrder() {
   );
   const PRODUCTS = await getProducts();
   if (!found.length) {
-    document.getElementById('lookupResult').innerHTML = '<p class="text-gray-500">查無此訂單</p>';
+    document.getElementById('lookupResult').innerHTML = `<p class="text-gray-500">${t('no_orders_found')}</p>`;
     return;
   }
   document.getElementById('lookupResult').innerHTML = found.map(o => {
     const items = (o.items||[]).map(i => {
       const p = PRODUCTS.find(x => x.id === i.id);
-      return p ? `${p.name} x ${i.qty}` : '';
+      return p ? `${prodName(p)} x ${i.qty}` : '';
     }).filter(Boolean).join('<br>');
     return `<div class="border rounded p-4 mb-3 text-sm">
-      <p class="font-bold">訂單編號: ${o.id}</p>
-      <p>下單時間: ${o.created_at ? new Date(o.created_at).toLocaleString() : '-'}</p>
-      <p>姓名: ${o.customer_name}</p>
-      <p>電話: ${o.phone}</p>
-      <p>Email: ${o.email||'-'}</p>
-      <p>地址: ${o.address||'-'}</p>
-      <p class="mt-2">明細:<br>${items}</p>
-      <p class="font-bold mt-1">總計: $${o.total}</p>
-      <p>狀態: ${o.status==='completed'?'已完成':'處理中'}</p>
-      <p class="text-amber-700 font-bold">預計出貨: ${o.ship_time || '待後台填寫'}</p>
+      <p class="font-bold">${t('order_no_field')} ${o.id}</p>
+      <p>${t('order_time_field')} ${o.created_at ? new Date(o.created_at).toLocaleString() : '-'}</p>
+      <p>${t('name_field')} ${o.customer_name}</p>
+      <p>${t('phone_field')} ${o.phone}</p>
+      <p>${t('email_field')} ${o.email||'-'}</p>
+      <p>${t('address_field')} ${o.address||'-'}</p>
+      <p class="mt-2">${t('items_field')}<br>${items}</p>
+      <p class="font-bold mt-1">${t('total_field')} $${o.total}</p>
+      <p>${t('status_field')} ${o.status==='completed'?t('status_completed'):t('status_pending')}</p>
+      <p class="text-amber-700 font-bold">${t('ship_time_field')} ${o.ship_time || t('ship_time_unset')}</p>
     </div>`;
   }).join('');
 }
 let PRODUCTS = getProducts();
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-async function init() { PRODUCTS = await getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
+async function init() { applyI18n(); PRODUCTS = await getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
 async function renderProducts() {
   PRODUCTS = await getProducts();
   document.getElementById('productList').innerHTML = PRODUCTS.filter(p => !p.hidden).map(p => `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
       <img src="${p.img}" class="w-full h-48 object-cover cursor-pointer" onclick="openImg('${p.img}')">
       <div class="p-6">
-        <h3 class="text-xl font-bold">${p.name}</h3>
-        <p class="text-gray-600 text-sm mt-1">${p.desc}</p>
+        <h3 class="text-xl font-bold">${prodName(p)}</h3>
+        <p class="text-gray-600 text-sm mt-1">${prodDesc(p)}</p>
         <div class="flex justify-between items-center mt-4">
           <span class="text-2xl font-black text-amber-700">$${p.price}</span>
-          <button onclick="addToCart(${p.id})" class="bg-amber-600 text-white px-4 py-2 rounded-full hover:bg-amber-700">加入購物車</button>
+          <button onclick="addToCart(${p.id})" class="bg-amber-600 text-white px-4 py-2 rounded-full hover:bg-amber-700">${t('add_to_cart')}</button>
         </div>
       </div>
     </div>
@@ -470,10 +615,10 @@ async function updateCartUI() {
   PRODUCTS = await getProducts();
   document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
   const itemsDiv = document.getElementById('cartItems');
-  if (!cart.length) { itemsDiv.innerHTML = '<p class="text-gray-500">購物車是空的</p>'; document.getElementById('cartTotal').textContent = 0; return; }
+  if (!cart.length) { itemsDiv.innerHTML = `<p class="text-gray-500">${t('cart_empty')}</p>`; document.getElementById('cartTotal').textContent = 0; return; }
   itemsDiv.innerHTML = cart.map(item => {
     const p = PRODUCTS.find(x => x.id === item.id);
-    return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${p.name}</p><p class="text-sm text-gray-500">$${p.price} x ${item.qty}</p></div><div><button onclick="changeQty(${item.id}, -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty(${item.id}, 1)" class="px-2">+</button></div></div>`;
+    return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${prodName(p)}</p><p class="text-sm text-gray-500">$${p.price} x ${item.qty}</p></div><div><button onclick="changeQty(${item.id}, -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty(${item.id}, 1)" class="px-2">+</button></div></div>`;
   }).join('');
   document.getElementById('cartTotal').textContent = cart.reduce((s,i)=>s+PRODUCTS.find(p=>p.id===i.id).price*i.qty,0);
 }
@@ -505,8 +650,8 @@ function showPaymentQR() {
   }
 }
 async function openCheckout() {
-  if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert('請先登入才能下單'); openAuth('login'); return; }
-  if (!cart.length) return alert('購物車是空的');
+  if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert(t('alert_login_required_order')); openAuth('login'); return; }
+  if (!cart.length) return alert(t('cart_empty'));
   // Load payment methods (account info / QR code are not shown yet at this step)
   const { data: payments } = await db.from('payment_methods').select('*').eq('hidden', false).order('sort_order');
   window.paymentMethods = payments || [];
@@ -530,14 +675,14 @@ async function goToPayment() {
   const phone = document.getElementById('custPhone').value.trim();
   const email = document.getElementById('custEmail').value.trim();
   const address = document.getElementById('custAddress').value.trim();
-  if (!name || !phone || !email || !address) return alert('請填寫姓名、電話、Email與地址');
+  if (!name || !phone || !email || !address) return alert(t('alert_fill_checkout_fields'));
   const code = document.getElementById('paymentMethod').value;
-  if (!code) return alert('請選擇結帳方式');
+  if (!code) return alert(t('alert_choose_payment'));
   PRODUCTS = await getProducts();
   const total = cart.reduce((s,i) => { const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? p.price*i.qty : 0); }, 0);
   document.getElementById('paymentTotal').textContent = total;
   const method = (window.paymentMethods||[]).find(p => p.code === code);
-  document.getElementById('paymentMethodName').textContent = method ? ('付款方式：' + method.name) : '';
+  document.getElementById('paymentMethodName').textContent = method ? (t('payment_method_prefix') + method.name) : '';
   showPaymentQR();
   document.getElementById('checkoutModal').classList.add('hidden');
   document.getElementById('paymentModal').classList.remove('hidden');
@@ -552,12 +697,12 @@ async function confirmPaymentAndOrder() {
   if (orderSubmitting) return;
   orderSubmitting = true;
   const btn = document.getElementById('confirmPaymentBtn');
-  if (btn) { btn.disabled = true; btn.textContent = '處理中...'; }
+  if (btn) { btn.disabled = true; btn.textContent = t('processing'); }
   const name = document.getElementById('custName').value.trim();
   const phone = document.getElementById('custPhone').value.trim();
   const email = document.getElementById('custEmail').value.trim();
   const address = document.getElementById('custAddress').value.trim();
-  if (!name || !phone || !email || !address) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='我已完成付款';} return alert('請填寫姓名、電話、Email與地址'); }
+  if (!name || !phone || !email || !address) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent=t('confirm_paid');} return alert(t('alert_fill_checkout_fields')); }
   PRODUCTS = await getProducts();
   const items = cart.map(i => {
     const p = PRODUCTS.find(x=>x.id===i.id);
@@ -579,7 +724,7 @@ async function confirmPaymentAndOrder() {
     items, total,
     status: 'pending'
   }).select().single();
-  if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent='我已完成付款';} return alert('訂單送出失敗：' + error.message); }
+  if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent=t('confirm_paid');} return alert(t('alert_order_failed_prefix') + error.message); }
   cart = []; saveCart(); updateCartUI();
   document.getElementById('cartSidebar').classList.add('translate-x-full');
   document.getElementById('overlay').classList.add('hidden');
@@ -606,12 +751,12 @@ async function confirmPaymentAndOrder() {
   } catch(e) { console.log('Email notification failed:', e); }
   document.getElementById('paymentModal').classList.add('hidden');
   document.getElementById('orderResultContent').innerHTML = `
-    <h3 class="text-2xl font-bold text-green-600 mb-4">✓ 訂單已送出</h3>
-    <p class="mb-2">訂單編號：<span class="font-bold text-amber-700 text-xl">${data.order_number}</span></p>
-    <p class="mb-2">電話：${phone}</p>
-    <p class="mb-4">Email：${email}</p>
-    <p class="text-sm text-gray-500 mb-4">${emailSent ? '我們已寄出一封訂單確認信，收到此信即代表賣家已確認收到您的訂單並開始處理。' : '目前尚未設定自動通知信，若需確認訂單是否已受理，請透過「聯絡客服」與我們聯繫。'}</p>
-    <button onclick="location.reload()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">完成</button>
+    <h3 class="text-2xl font-bold text-green-600 mb-4">${t('order_placed')}</h3>
+    <p class="mb-2">${t('order_number_label')}<span class="font-bold text-amber-700 text-xl">${data.order_number}</span></p>
+    <p class="mb-2">${t('phone_colon')}${phone}</p>
+    <p class="mb-4">${t('email_colon')}${email}</p>
+    <p class="text-sm text-gray-500 mb-4">${emailSent ? t('email_sent_note') : t('email_not_sent_note')}</p>
+    <button onclick="location.reload()" class="w-full bg-amber-600 text-white py-3 rounded font-bold">${t('done_btn')}</button>
   `;
   document.getElementById('orderResultModal').classList.remove('hidden');
 }
