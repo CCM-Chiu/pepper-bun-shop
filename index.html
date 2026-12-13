@@ -21,7 +21,8 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </style>
 </head>
 <body class="bg-amber-50">
-<header class="bg-amber-900 text-white sticky top-0 z-50 shadow-lg">
+<div class="sticky top-0 z-50">
+<header class="bg-amber-900 text-white shadow-lg">
   <div class="container mx-auto px-4 py-3 flex justify-between items-center">
     <div class="flex items-center gap-3">
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
@@ -55,6 +56,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <button onclick="setLang('en')" data-lang-btn="en" class="lang-btn px-2 py-0.5 rounded" data-i18n="lang_en">英文</button>
     <button onclick="setLang('vi')" data-lang-btn="vi" class="lang-btn px-2 py-0.5 rounded" data-i18n="lang_vi">越南文</button>
   </div>
+</div>
 </div>
 <div id="imgModal" onclick="closeImg()"><img id="imgModalSrc" src="" alt=""></div>
 <div id="verifyModal" class="fixed inset-0 bg-black/50 hidden z-[70] flex items-center justify-center">
