@@ -343,10 +343,19 @@ let currentLang = localStorage.getItem('lang') || 'zh';
 function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.zh[key] ?? key; }
 function prodName(p) { if (currentLang === 'zh') return p.name; return p['name_' + currentLang] || p.name; }
 function prodDesc(p) { const d = currentLang === 'zh' ? p.description : (p['description_' + currentLang] || p.description); return d || ''; }
+const CURRENCY_TO_LANG = { twd: 'zh', usd: 'en', vnd: 'vi', cny: 'cn' };
+// If the product has an admin-set default currency, its price/currency is fixed to that
+// currency and does NOT follow the viewer's chosen display language. Otherwise, price
+// follows the viewer's language as before.
+function prodCurrencyLang(p) {
+  if (p && p.default_currency && CURRENCY_TO_LANG[p.default_currency]) return CURRENCY_TO_LANG[p.default_currency];
+  return currentLang;
+}
 function prodPrice(p) {
-  if (currentLang === 'cn' && p.price_cn != null && p.price_cn !== '') return p.price_cn;
-  if (currentLang === 'en' && p.price_en != null && p.price_en !== '') return p.price_en;
-  if (currentLang === 'vi' && p.price_vi != null && p.price_vi !== '') return p.price_vi;
+  const lang = prodCurrencyLang(p);
+  if (lang === 'cn' && p.price_cn != null && p.price_cn !== '') return p.price_cn;
+  if (lang === 'en' && p.price_en != null && p.price_en !== '') return p.price_en;
+  if (lang === 'vi' && p.price_vi != null && p.price_vi !== '') return p.price_vi;
   return p.price;
 }
 function formatAmountForLang(val, lang) {
@@ -355,8 +364,15 @@ function formatAmountForLang(val, lang) {
   if (lang === 'vi') return Number(val).toLocaleString('vi-VN') + '₫';
   return '$' + val;
 }
+// The cart/payment total is one number, so it needs one fixed currency to sum in.
+// Use the first cart item's own currency (its default_currency if set, else current UI language).
+function cartCurrencyLang() {
+  if (!cart.length) return currentLang;
+  const p0 = PRODUCTS.find(x => x.id === cart[0].id);
+  return p0 ? prodCurrencyLang(p0) : currentLang;
+}
 function formatAmount(val) { return formatAmountForLang(val, currentLang); }
-function formatPrice(p) { return formatAmount(prodPrice(p)); }
+function formatPrice(p) { return formatAmountForLang(prodPrice(p), prodCurrencyLang(p)); }
 function applyI18n() {
   document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : (currentLang === 'cn' ? 'zh-CN' : currentLang);
   document.title = t('brand_name');
@@ -684,7 +700,7 @@ async function updateCartUI() {
     const p = PRODUCTS.find(x => x.id === item.id);
     return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${prodName(p)}</p><p class="text-sm text-gray-500">${formatPrice(p)} x ${item.qty}</p></div><div><button onclick="changeQty(${item.id}, -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty(${item.id}, 1)" class="px-2">+</button></div></div>`;
   }).join('');
-  document.getElementById('cartTotal').textContent = formatAmount(cart.reduce((s,i)=>{ const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? prodPrice(p)*i.qty : 0); },0));
+  document.getElementById('cartTotal').textContent = formatAmountForLang(cart.reduce((s,i)=>{ const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? prodPrice(p)*i.qty : 0); },0), cartCurrencyLang());
 }
 function changeQty(id, delta) {
   const item = cart.find(i => i.id === id);
@@ -744,7 +760,7 @@ async function goToPayment() {
   if (!code) return alert(t('alert_choose_payment'));
   PRODUCTS = await getProducts();
   const total = cart.reduce((s,i) => { const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? prodPrice(p)*i.qty : 0); }, 0);
-  document.getElementById('paymentTotal').textContent = formatAmount(total);
+  document.getElementById('paymentTotal').textContent = formatAmountForLang(total, cartCurrencyLang());
   const method = (window.paymentMethods||[]).find(p => p.code === code);
   document.getElementById('paymentMethodName').textContent = method ? (t('payment_method_prefix') + method.name) : '';
   showPaymentQR();
@@ -787,7 +803,7 @@ async function confirmPaymentAndOrder() {
     payment_method: document.getElementById('paymentMethod').value,
     items, total,
     status: 'pending',
-    lang: currentLang
+    lang: cartCurrencyLang()
   }).select().single();
   if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent=t('confirm_paid');} return alert(t('alert_order_failed_prefix') + error.message); }
   cart = []; saveCart(); updateCartUI();

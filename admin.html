@@ -82,6 +82,17 @@
               <input id="newProdPrice" type="number" placeholder="價格 *" class="border p-2 rounded w-full">
               <input id="newProdDesc" placeholder="說明" class="border p-2 rounded w-full">
               <div>
+                <label class="block text-sm font-bold mb-1">預設幣別（可選）</label>
+                <select id="newProdCurrency" class="border p-2 rounded w-full">
+                  <option value="">跟隨語系切換（預設）</option>
+                  <option value="twd">台幣 TWD</option>
+                  <option value="usd">美金 USD</option>
+                  <option value="vnd">越南盾 VND</option>
+                  <option value="cny">人民幣 RMB</option>
+                </select>
+                <p class="text-xs text-gray-400 mt-1">設定後，前台不論切換哪種語言，此產品一律顯示此幣別的價格</p>
+              </div>
+              <div>
                 <label class="block text-sm font-bold mb-1">產品圖片</label>
                 <input id="newProdImg" type="file" accept="image/*" class="border p-2 rounded w-full">
               </div>
@@ -488,15 +499,16 @@ async function updateProduct(id) {
   const name = document.getElementById('name-'+id).value.trim();
   const desc = document.getElementById('desc-'+id).value.trim();
   const price = parseInt(document.getElementById('price-'+id).value);
+  const defaultCurrency = document.getElementById('currency-'+id).value || null;
   const fileInput = document.getElementById('img-'+id);
   if (!name || !price) return alert('請填寫名稱與價格');
-  let payload = {name, description: desc, price};
+  let payload = {name, description: desc, price, default_currency: defaultCurrency};
   if (fileInput.files && fileInput.files[0]) {
     const reader = new FileReader();
     payload.img = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
   }
   const { error } = await db.from('products').update(payload).eq('id', id);
-  if (error) return alert('儲存失敗：' + error.message);
+  if (error) return alert('儲存失敗：' + error.message + '\n\n若訊息提到 default_currency 欄位不存在，請先在 Supabase 執行：\nalter table public.products add column if not exists default_currency text;');
   alert('已更新');
   renderProducts();
 }
@@ -506,6 +518,7 @@ async function addProduct() {
   const name = document.getElementById('newProdName').value.trim();
   const price = parseInt(document.getElementById('newProdPrice').value);
   const desc = document.getElementById('newProdDesc').value.trim();
+  const defaultCurrency = document.getElementById('newProdCurrency').value || null;
   const fileInput = document.getElementById('newProdImg');
   if (!name || !price) return alert('請填寫名稱與價格');
   let img = 'images/logo.jpg';
@@ -513,11 +526,12 @@ async function addProduct() {
     const reader = new FileReader();
     img = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
   }
-  const { error } = await db.from('products').insert({name, price, description: desc, img});
-  if (error) return alert('上架失敗：' + error.message);
+  const { error } = await db.from('products').insert({name, price, description: desc, img, default_currency: defaultCurrency});
+  if (error) return alert('上架失敗：' + error.message + '\n\n若訊息提到 default_currency 欄位不存在，請先在 Supabase 執行：\nalter table public.products add column if not exists default_currency text;');
   document.getElementById('newProdName').value = '';
   document.getElementById('newProdPrice').value = '';
   document.getElementById('newProdDesc').value = '';
+  document.getElementById('newProdCurrency').value = '';
   fileInput.value = '';
   closeAddProduct();
   alert('已上架');
@@ -899,7 +913,7 @@ async function renderProducts() {
       <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded" onerror="this.src='images/logo.jpg'"></td>
       <td class="p-3" id="pname-${p.id}">${p.name}</td>
       <td class="p-3" id="pdesc-${p.id}">${p.desc||''}</td>
-      <td class="p-3" id="pprice-${p.id}">$${p.price}</td>
+      <td class="p-3" id="pprice-${p.id}">$${p.price}${p.default_currency ? `<br><span class="text-xs text-gray-400">固定幣別：${({twd:'台幣',usd:'美金',vnd:'越南盾',cny:'人民幣'})[p.default_currency]||p.default_currency}</span>` : ''}</td>
       <td class="p-3" id="pimg-${p.id}"><span class="text-xs text-gray-400">目前圖片</span></td>
       <td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.hidden?'bg-gray-100':'bg-green-100'}">${p.hidden?'已下架':'上架中'}</span></td>
       <td class="p-3">
@@ -963,7 +977,16 @@ async function editProduct(id) {
     <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded"></td>
     <td class="p-3"><input id="name-${id}" value="${p.name}" class="border p-1 rounded w-full"></td>
     <td class="p-3"><input id="desc-${id}" value="${p.desc||''}" class="border p-1 rounded w-full"></td>
-    <td class="p-3"><input type="number" id="price-${id}" value="${p.price}" class="border p-1 rounded w-20"></td>
+    <td class="p-3">
+      <input type="number" id="price-${id}" value="${p.price}" class="border p-1 rounded w-20 mb-1">
+      <select id="currency-${id}" class="border p-1 rounded text-xs w-full">
+        <option value="" ${!p.default_currency?'selected':''}>跟隨語系</option>
+        <option value="twd" ${p.default_currency==='twd'?'selected':''}>台幣</option>
+        <option value="usd" ${p.default_currency==='usd'?'selected':''}>美金</option>
+        <option value="vnd" ${p.default_currency==='vnd'?'selected':''}>越南盾</option>
+        <option value="cny" ${p.default_currency==='cny'?'selected':''}>人民幣</option>
+      </select>
+    </td>
     <td class="p-3"><input id="img-${id}" type="file" accept="image/*" class="text-xs w-28"></td>
     <td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.hidden?'bg-gray-100':'bg-green-100'}">${p.hidden?'已下架':'上架中'}</span></td>
     <td class="p-3">
