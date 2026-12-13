@@ -32,7 +32,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   <div class="container mx-auto px-4 py-3 flex justify-between items-center">
     <div class="flex items-center gap-3">
       <img src="images/logo.jpg" alt="Logo" class="w-14 h-14 rounded-full border-2 border-amber-300 object-cover cursor-pointer" onclick="openImg('images/logo.jpg')">
-      <h1 class="text-2xl font-black">越來越胡椒餅</h1>
+      <h1 class="text-2xl font-black" data-i18n="brand_name">越來越胡椒餅</h1>
     </div>
     <div class="flex items-center gap-3">
       <span id="userInfo" class="text-sm hidden max-w-[5rem] break-words"></span>
@@ -133,7 +133,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   </div>
 </div>
 <section class="container mx-auto px-4 py-6"><div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto"><img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)"></div></section>
-<section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2">越來越胡椒餅</h2><p class="text-xl mb-4" data-i18n="hero_sub1">純手工製作，美味一口接一口</p><p class="text-lg mb-6" data-i18n="hero_sub2">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold" data-i18n="order_now">立即訂購</a></div></section>
+<section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2" data-i18n="brand_name">越來越胡椒餅</h2><p class="text-xl mb-4" data-i18n="hero_sub1">純手工製作，美味一口接一口</p><p class="text-lg mb-6" data-i18n="hero_sub2">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold" data-i18n="order_now">立即訂購</a></div></section>
 <section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10" data-i18n="menu_heading">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
 <div id="cartSidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform z-50 p-6 overflow-y-auto">
   <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-bold" data-i18n="cart_title">購物車</h3><button onclick="toggleCart()" class="text-2xl">&times;</button></div>
@@ -180,6 +180,7 @@ emailjs.init("XFphbJmE0tVNT_iyR");
 // ===== 多語系 i18n =====
 const I18N = {
   zh: {
+    brand_name: '越來越胡椒餅',
     menu_label: '選單 ▾', login: '登入', register: '註冊', lookup_order: '查詢訂單', profile: '個人資料',
     contact: '聯絡客服', change_pw: '修改密碼', admin_link: '後台管理', logout: '登出',
     hero_sub1: '純手工製作，美味一口接一口', hero_sub2: '每週一、三、五新鮮開爐製作', order_now: '立即訂購',
@@ -217,6 +218,7 @@ const I18N = {
     alert_choose_payment: '請選擇結帳方式', alert_order_failed_prefix: '訂單送出失敗：',
   },
   en: {
+    brand_name: 'Yue Lai Yue Pepper Bun',
     menu_label: 'Menu ▾', login: 'Log In', register: 'Register', lookup_order: 'Order Lookup', profile: 'Profile',
     contact: 'Contact Us', change_pw: 'Change Password', admin_link: 'Admin', logout: 'Log Out',
     hero_sub1: 'Handmade with care, delicious in every bite', hero_sub2: 'Freshly baked every Monday, Wednesday and Friday', order_now: 'Order Now',
@@ -254,6 +256,7 @@ const I18N = {
     alert_choose_payment: 'Please choose a payment method', alert_order_failed_prefix: 'Order submission failed: ',
   },
   vi: {
+    brand_name: 'Bánh Tiêu Yue Lai Yue',
     menu_label: 'Menu ▾', login: 'Đăng nhập', register: 'Đăng ký', lookup_order: 'Tra cứu đơn hàng', profile: 'Hồ sơ cá nhân',
     contact: 'Liên hệ hỗ trợ', change_pw: 'Đổi mật khẩu', admin_link: 'Quản trị', logout: 'Đăng xuất',
     hero_sub1: 'Làm thủ công, ngon trong từng miếng', hero_sub2: 'Nướng mới mỗi Thứ Hai, Thứ Tư và Thứ Sáu', order_now: 'Đặt hàng ngay',
@@ -297,6 +300,7 @@ function prodName(p) { if (currentLang === 'zh') return p.name; return p['name_'
 function prodDesc(p) { const d = currentLang === 'zh' ? p.description : (p['description_' + currentLang] || p.description); return d || ''; }
 function applyI18n() {
   document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : currentLang;
+  document.title = t('brand_name');
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
   document.querySelectorAll('.lang-btn').forEach(btn => { btn.classList.toggle('lang-active', btn.dataset.langBtn === currentLang); });
