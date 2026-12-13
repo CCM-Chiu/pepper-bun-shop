@@ -344,11 +344,13 @@ function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.z
 function prodName(p) { if (currentLang === 'zh') return p.name; return p['name_' + currentLang] || p.name; }
 function prodDesc(p) { const d = currentLang === 'zh' ? p.description : (p['description_' + currentLang] || p.description); return d || ''; }
 function prodPrice(p) {
+  if (currentLang === 'cn' && p.price_cn != null && p.price_cn !== '') return p.price_cn;
   if (currentLang === 'en' && p.price_en != null && p.price_en !== '') return p.price_en;
   if (currentLang === 'vi' && p.price_vi != null && p.price_vi !== '') return p.price_vi;
   return p.price;
 }
 function formatAmountForLang(val, lang) {
+  if (lang === 'cn') return '¥' + val;
   if (lang === 'en') return 'US$' + val;
   if (lang === 'vi') return Number(val).toLocaleString('vi-VN') + '₫';
   return '$' + val;

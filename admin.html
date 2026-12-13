@@ -101,6 +101,7 @@
               <p class="text-sm font-bold text-amber-700 mb-2">简体中文</p>
               <input id="transNameCn" placeholder="產品名稱（簡體中文）" class="border p-2 rounded w-full mb-2">
               <textarea id="transDescCn" placeholder="說明（簡體中文）" class="border p-2 rounded w-full mb-2" rows="2"></textarea>
+              <input id="transPriceCn" type="number" step="0.01" placeholder="售價（人民幣 RMB，留空則顯示台幣原價）" class="border p-2 rounded w-full">
             </div>
             <div class="mb-4">
               <p class="text-sm font-bold text-amber-700 mb-2">EN 英文</p>
@@ -449,6 +450,7 @@ function fmtOrderAmount(o) {
   const val = o.total;
   if (lang === 'en') return 'US$' + val;
   if (lang === 'vi') return Number(val).toLocaleString('vi-VN') + '₫';
+  if (lang === 'cn') return '¥' + val;
   return '$' + val;
 }
 async function getProducts() {
@@ -922,6 +924,7 @@ async function openTranslate(id) {
   document.getElementById('translateProdName').textContent = '產品：' + p.name;
   document.getElementById('transNameCn').value = p.name_cn || '';
   document.getElementById('transDescCn').value = p.description_cn || '';
+  document.getElementById('transPriceCn').value = (p.price_cn ?? '');
   document.getElementById('transNameEn').value = p.name_en || '';
   document.getElementById('transDescEn').value = p.description_en || '';
   document.getElementById('transNameVi').value = p.name_vi || '';
@@ -933,11 +936,13 @@ async function openTranslate(id) {
 function closeTranslate() { document.getElementById('translateModal').classList.add('hidden'); }
 async function saveTranslate() {
   const id = parseInt(document.getElementById('translateId').value);
+  const priceCnRaw = document.getElementById('transPriceCn').value.trim();
   const priceEnRaw = document.getElementById('transPriceEn').value.trim();
   const priceViRaw = document.getElementById('transPriceVi').value.trim();
   const payload = {
     name_cn: document.getElementById('transNameCn').value.trim() || null,
     description_cn: document.getElementById('transDescCn').value.trim() || null,
+    price_cn: priceCnRaw === '' ? null : parseFloat(priceCnRaw),
     name_en: document.getElementById('transNameEn').value.trim() || null,
     description_en: document.getElementById('transDescEn').value.trim() || null,
     name_vi: document.getElementById('transNameVi').value.trim() || null,
@@ -946,7 +951,7 @@ async function saveTranslate() {
     price_vi: priceViRaw === '' ? null : parseFloat(priceViRaw),
   };
   const { error } = await db.from('products').update(payload).eq('id', id);
-  if (error) return alert('翻譯儲存失敗：' + error.message + '\n\n若訊息提到欄位不存在，請先在 Supabase 執行：\nalter table public.products add column if not exists name_cn text;\nalter table public.products add column if not exists description_cn text;\nalter table public.products add column if not exists name_en text;\nalter table public.products add column if not exists description_en text;\nalter table public.products add column if not exists name_vi text;\nalter table public.products add column if not exists description_vi text;\nalter table public.products add column if not exists price_en numeric;\nalter table public.products add column if not exists price_vi numeric;');
+  if (error) return alert('翻譯儲存失敗：' + error.message + '\n\n若訊息提到欄位不存在，請先在 Supabase 執行：\nalter table public.products add column if not exists name_cn text;\nalter table public.products add column if not exists description_cn text;\nalter table public.products add column if not exists price_cn numeric;\nalter table public.products add column if not exists name_en text;\nalter table public.products add column if not exists description_en text;\nalter table public.products add column if not exists name_vi text;\nalter table public.products add column if not exists description_vi text;\nalter table public.products add column if not exists price_en numeric;\nalter table public.products add column if not exists price_vi numeric;');
   closeTranslate();
 }
 async function editProduct(id) {
