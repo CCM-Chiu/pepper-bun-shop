@@ -447,7 +447,7 @@ let cart = JSON.parse(localStorage.getItem('cart') || '[]');
 async function init() { PRODUCTS = await getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
 async function renderProducts() {
   PRODUCTS = await getProducts();
-  document.getElementById('productList').innerHTML = PRODUCTS.map(p => `
+  document.getElementById('productList').innerHTML = PRODUCTS.filter(p => !p.hidden).map(p => `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
       <img src="${p.img}" class="w-full h-48 object-cover cursor-pointer" onclick="openImg('${p.img}')">
       <div class="p-6">
