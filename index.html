@@ -140,7 +140,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <div id="cartSidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform z-50 p-6 overflow-y-auto">
   <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-bold" data-i18n="cart_title">購物車</h3><button onclick="toggleCart()" class="text-2xl">&times;</button></div>
   <div id="cartItems"></div>
-  <div class="mt-6 border-t pt-4"><p class="text-xl font-bold"><span data-i18n="cart_total">總計</span>: $<span id="cartTotal">0</span></p><button onclick="openCheckout()" class="w-full bg-amber-600 text-white py-3 rounded-lg mt-4 font-bold hover:bg-amber-700" data-i18n="checkout_btn">結帳</button></div>
+  <div class="mt-6 border-t pt-4"><p class="text-xl font-bold"><span data-i18n="cart_total">總計</span>: <span id="cartTotal">$0</span></p><button onclick="openCheckout()" class="w-full bg-amber-600 text-white py-3 rounded-lg mt-4 font-bold hover:bg-amber-700" data-i18n="checkout_btn">結帳</button></div>
 </div>
 <div id="overlay" class="fixed inset-0 bg-black/50 hidden z-40" onclick="toggleCart()"></div>
 <div id="checkoutModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
@@ -166,7 +166,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <p class="text-sm text-gray-500 mt-2" data-i18n="scan_to_pay">請掃碼付款</p>
     </div>
     <div id="paymentInfo" class="hidden bg-amber-50 p-3 rounded mb-3 text-sm text-left"></div>
-    <p class="text-xl font-bold mb-4"><span data-i18n="amount_due">應付金額：</span>$<span id="paymentTotal">0</span></p>
+    <p class="text-xl font-bold mb-4"><span data-i18n="amount_due">應付金額：</span><span id="paymentTotal">$0</span></p>
     <div class="flex gap-3"><button onclick="backToCheckoutForm()" class="flex-1 border py-2 rounded" data-i18n="back_to_edit">返回修改</button><button id="confirmPaymentBtn" onclick="confirmPaymentAndOrder()" class="flex-1 bg-green-600 text-white py-2 rounded font-bold" data-i18n="confirm_paid">我已完成付款</button></div>
   </div>
 </div>
@@ -303,6 +303,18 @@ let currentLang = localStorage.getItem('lang') || 'zh';
 function t(key) { return (I18N[currentLang] && I18N[currentLang][key]) ?? I18N.zh[key] ?? key; }
 function prodName(p) { if (currentLang === 'zh') return p.name; return p['name_' + currentLang] || p.name; }
 function prodDesc(p) { const d = currentLang === 'zh' ? p.description : (p['description_' + currentLang] || p.description); return d || ''; }
+function prodPrice(p) {
+  if (currentLang === 'en' && p.price_en != null && p.price_en !== '') return p.price_en;
+  if (currentLang === 'vi' && p.price_vi != null && p.price_vi !== '') return p.price_vi;
+  return p.price;
+}
+function formatAmountForLang(val, lang) {
+  if (lang === 'en') return 'US$' + val;
+  if (lang === 'vi') return Number(val).toLocaleString('vi-VN') + '₫';
+  return '$' + val;
+}
+function formatAmount(val) { return formatAmountForLang(val, currentLang); }
+function formatPrice(p) { return formatAmount(prodPrice(p)); }
 function applyI18n() {
   document.documentElement.lang = currentLang === 'zh' ? 'zh-TW' : currentLang;
   document.title = t('brand_name');
@@ -591,7 +603,7 @@ async function lookupOrder() {
       <p>${t('email_field')} ${o.email||'-'}</p>
       <p>${t('address_field')} ${o.address||'-'}</p>
       <p class="mt-2">${t('items_field')}<br>${items}</p>
-      <p class="font-bold mt-1">${t('total_field')} $${o.total}</p>
+      <p class="font-bold mt-1">${t('total_field')} ${formatAmountForLang(o.total, o.lang || 'zh')}</p>
       <p>${t('status_field')} ${o.status==='completed'?t('status_completed'):t('status_pending')}</p>
       <p class="text-amber-700 font-bold">${t('ship_time_field')} ${o.ship_time || t('ship_time_unset')}</p>
     </div>`;
@@ -609,7 +621,7 @@ async function renderProducts() {
         <h3 class="text-xl font-bold">${prodName(p)}</h3>
         <p class="text-gray-600 text-sm mt-1">${prodDesc(p)}</p>
         <div class="flex justify-between items-center mt-4">
-          <span class="text-2xl font-black text-amber-700">$${p.price}</span>
+          <span class="text-2xl font-black text-amber-700">${formatPrice(p)}</span>
           <button onclick="addToCart(${p.id})" class="bg-amber-600 text-white px-4 py-2 rounded-full hover:bg-amber-700">${t('add_to_cart')}</button>
         </div>
       </div>
@@ -625,12 +637,12 @@ async function updateCartUI() {
   PRODUCTS = await getProducts();
   document.getElementById('cartCount').textContent = cart.reduce((s,i)=>s+i.qty,0);
   const itemsDiv = document.getElementById('cartItems');
-  if (!cart.length) { itemsDiv.innerHTML = `<p class="text-gray-500">${t('cart_empty')}</p>`; document.getElementById('cartTotal').textContent = 0; return; }
+  if (!cart.length) { itemsDiv.innerHTML = `<p class="text-gray-500">${t('cart_empty')}</p>`; document.getElementById('cartTotal').textContent = formatAmount(0); return; }
   itemsDiv.innerHTML = cart.map(item => {
     const p = PRODUCTS.find(x => x.id === item.id);
-    return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${prodName(p)}</p><p class="text-sm text-gray-500">$${p.price} x ${item.qty}</p></div><div><button onclick="changeQty(${item.id}, -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty(${item.id}, 1)" class="px-2">+</button></div></div>`;
+    return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${prodName(p)}</p><p class="text-sm text-gray-500">${formatPrice(p)} x ${item.qty}</p></div><div><button onclick="changeQty(${item.id}, -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty(${item.id}, 1)" class="px-2">+</button></div></div>`;
   }).join('');
-  document.getElementById('cartTotal').textContent = cart.reduce((s,i)=>s+PRODUCTS.find(p=>p.id===i.id).price*i.qty,0);
+  document.getElementById('cartTotal').textContent = formatAmount(cart.reduce((s,i)=>{ const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? prodPrice(p)*i.qty : 0); },0));
 }
 function changeQty(id, delta) {
   const item = cart.find(i => i.id === id);
@@ -689,8 +701,8 @@ async function goToPayment() {
   const code = document.getElementById('paymentMethod').value;
   if (!code) return alert(t('alert_choose_payment'));
   PRODUCTS = await getProducts();
-  const total = cart.reduce((s,i) => { const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? p.price*i.qty : 0); }, 0);
-  document.getElementById('paymentTotal').textContent = total;
+  const total = cart.reduce((s,i) => { const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? prodPrice(p)*i.qty : 0); }, 0);
+  document.getElementById('paymentTotal').textContent = formatAmount(total);
   const method = (window.paymentMethods||[]).find(p => p.code === code);
   document.getElementById('paymentMethodName').textContent = method ? (t('payment_method_prefix') + method.name) : '';
   showPaymentQR();
@@ -716,7 +728,7 @@ async function confirmPaymentAndOrder() {
   PRODUCTS = await getProducts();
   const items = cart.map(i => {
     const p = PRODUCTS.find(x=>x.id===i.id);
-    return {id: i.id, qty: i.qty, price: p.price, name: p.name};
+    return {id: i.id, qty: i.qty, price: prodPrice(p), name: prodName(p)};
   });
   const total = items.reduce((s,i)=>s+i.price*i.qty,0);
   // Generate order number: YYYYMMDD-XXX
