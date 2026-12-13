@@ -395,7 +395,7 @@
               <textarea id="codNotifyTemplate_cn" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="codNotifyTemplate" data-lang="cn"></textarea>
               <textarea id="codNotifyTemplate_en" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="codNotifyTemplate" data-lang="en"></textarea>
               <textarea id="codNotifyTemplate_vi" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="codNotifyTemplate" data-lang="vi"></textarea>
-              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；{total} 會自動依該訂單實際幣別帶入正確符號（例如 ¥100、US$100、100,000₫），文字裡不用自己加錢幣符號；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
             </div>
             <button onclick="saveCodNotifyTemplate()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
           </div>
@@ -416,7 +416,7 @@
               <textarea id="otherNotifyTemplate_cn" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="otherNotifyTemplate" data-lang="cn"></textarea>
               <textarea id="otherNotifyTemplate_en" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="otherNotifyTemplate" data-lang="en"></textarea>
               <textarea id="otherNotifyTemplate_vi" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="otherNotifyTemplate" data-lang="vi"></textarea>
-              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；{total} 會自動依該訂單實際幣別帶入正確符號（例如 ¥100、US$100、100,000₫），文字裡不用自己加錢幣符號；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
             </div>
             <button onclick="saveOtherNotifyTemplate()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
           </div>
@@ -665,9 +665,9 @@ function closeContactService() {
   document.getElementById('contactPanel').classList.add('hidden');
   document.querySelector('#tab-settings .grid').classList.remove('hidden');
 }
-const DEFAULT_COD_NOTIFY_TEMPLATE_ZH = '您的訂單已開始出貨準備中，請於預計出貨時間 {ship_time} 準備收款金額 ${total}。謝謝您的訂購。';
-const DEFAULT_COD_NOTIFY_TEMPLATE_EN = 'Your order is being prepared for shipment. Please have US${total} ready at the estimated shipping time {ship_time}. Thank you for your order.';
-const DEFAULT_COD_NOTIFY_TEMPLATE_VI = 'Đơn hàng của bạn đang được chuẩn bị giao. Vui lòng chuẩn bị {total}₫ vào thời gian giao dự kiến {ship_time}. Cảm ơn bạn đã đặt hàng.';
+const DEFAULT_COD_NOTIFY_TEMPLATE_ZH = '您的訂單已開始出貨準備中，請於預計出貨時間 {ship_time} 準備收款金額 {total}。謝謝您的訂購。';
+const DEFAULT_COD_NOTIFY_TEMPLATE_EN = 'Your order is being prepared for shipment. Please have the payment amount of {total} ready by the estimated shipping time {ship_time}. Thank you for your order.';
+const DEFAULT_COD_NOTIFY_TEMPLATE_VI = 'Đơn hàng của bạn đang được chuẩn bị giao. Vui lòng chuẩn bị số tiền {total} vào thời gian giao dự kiến {ship_time}. Cảm ơn bạn đã đặt hàng.';
 const DEFAULT_OTHER_NOTIFY_TEMPLATE_ZH = '您的訂單將於確認收款後，於預計出貨時間 {ship_time} 送貨到府。謝謝您的訂購。';
 const DEFAULT_OTHER_NOTIFY_TEMPLATE_EN = 'Once payment is confirmed, your order will be delivered at the estimated shipping time {ship_time}. Thank you for your order.';
 const DEFAULT_OTHER_NOTIFY_TEMPLATE_VI = 'Sau khi xác nhận thanh toán, đơn hàng của bạn sẽ được giao vào thời gian dự kiến {ship_time}. Cảm ơn bạn đã đặt hàng.';
@@ -1221,11 +1221,13 @@ async function sendOrderProcessedEmail(o) {
   const kind = o.payment_method === 'cod' ? 'cod' : 'other';
   const keyPrefix = kind === 'cod' ? 'cod_notify_template' : 'other_notify_template';
   const template = s[keyPrefix + '_' + lang] || (lang === 'zh' ? s[keyPrefix] : '') || s[keyPrefix + '_zh'] || s[keyPrefix] || defaults[kind][lang] || defaults[kind].zh;
+  // {total} is substituted with the amount formatted in the order's actual charged currency
+  // (o.lang), not the wording language above — template text should not hardcode a symbol.
   const message = template
     .replace(/\{order_number\}/g, o.order_number || ('#'+o.id))
     .replace(/\{customer_name\}/g, o.customer_name || '')
     .replace(/\{phone\}/g, o.phone || '')
-    .replace(/\{total\}/g, o.total)
+    .replace(/\{total\}/g, fmtOrderAmount({total: o.total, lang: o.lang || 'zh'}))
     .replace(/\{ship_time\}/g, shipTimeStr);
   try {
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
