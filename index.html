@@ -543,7 +543,7 @@ async function openContact() {
   document.getElementById('contactModal').classList.remove('hidden');
 }
 function closeContact() { document.getElementById('contactModal').classList.add('hidden'); }
-const LANG_LABEL = { zh: '中文', en: 'English', vi: 'Tiếng Việt' };
+const LANG_LABEL = { zh: '繁體中文', cn: '简体中文', en: 'English', vi: 'Tiếng Việt' };
 async function sendFrontContact() {
   const email = document.getElementById('frontContactEmail').value;
   const subject = document.getElementById('frontContactSubject').value.trim();
@@ -803,7 +803,8 @@ async function confirmPaymentAndOrder() {
     payment_method: document.getElementById('paymentMethod').value,
     items, total,
     status: 'pending',
-    lang: cartCurrencyLang()
+    lang: cartCurrencyLang(), // the currency this order was charged in (for amount formatting)
+    ui_lang: currentLang      // the customer's own site language at order time (for notification wording)
   }).select().single();
   if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent=t('confirm_paid');} return alert(t('alert_order_failed_prefix') + error.message); }
   cart = []; saveCart(); updateCartUI();

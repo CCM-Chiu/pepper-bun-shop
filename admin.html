@@ -336,14 +336,16 @@
             <div>
               <label class="block text-sm font-bold mb-1">通知內容模板（依顧客下單時選擇的語言自動套用）</label>
               <div class="flex gap-1 mb-2">
-                <button type="button" onclick="switchLangField('emailTemplate', 'zh')" id="emailTemplateLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">中文</button>
+                <button type="button" onclick="switchLangField('emailTemplate', 'zh')" id="emailTemplateLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">繁體中文</button>
+                <button type="button" onclick="switchLangField('emailTemplate', 'cn')" id="emailTemplateLangBtn-cn" class="lang-tab-btn px-3 py-1 rounded text-sm">簡體中文</button>
                 <button type="button" onclick="switchLangField('emailTemplate', 'en')" id="emailTemplateLangBtn-en" class="lang-tab-btn px-3 py-1 rounded text-sm">EN</button>
                 <button type="button" onclick="switchLangField('emailTemplate', 'vi')" id="emailTemplateLangBtn-vi" class="lang-tab-btn px-3 py-1 rounded text-sm">VI</button>
               </div>
               <textarea id="emailTemplate_zh" autocomplete="off" rows="8" class="border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="emailTemplate" data-lang="zh"></textarea>
+              <textarea id="emailTemplate_cn" autocomplete="off" rows="8" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="emailTemplate" data-lang="cn"></textarea>
               <textarea id="emailTemplate_en" autocomplete="off" rows="8" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="emailTemplate" data-lang="en"></textarea>
               <textarea id="emailTemplate_vi" autocomplete="off" rows="8" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="emailTemplate" data-lang="vi"></textarea>
-              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{email}、{total}；英文/越南文留空則該語言顧客會收到中文版</p>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{email}、{total}；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
             </div>
             <button onclick="saveEmailSettings()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
             <button onclick="testEmail()" class="ml-2 bg-blue-600 text-white px-4 py-2 rounded">寄送測試</button>
@@ -360,11 +362,13 @@
             <div>
               <label class="block text-sm font-bold mb-1">預設主旨（依顧客前台語言顯示）</label>
               <div class="flex gap-1 mb-2">
-                <button type="button" onclick="switchLangField('contactSubject', 'zh')" id="contactSubjectLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">中文</button>
+                <button type="button" onclick="switchLangField('contactSubject', 'zh')" id="contactSubjectLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">繁體中文</button>
+                <button type="button" onclick="switchLangField('contactSubject', 'cn')" id="contactSubjectLangBtn-cn" class="lang-tab-btn px-3 py-1 rounded text-sm">簡體中文</button>
                 <button type="button" onclick="switchLangField('contactSubject', 'en')" id="contactSubjectLangBtn-en" class="lang-tab-btn px-3 py-1 rounded text-sm">EN</button>
                 <button type="button" onclick="switchLangField('contactSubject', 'vi')" id="contactSubjectLangBtn-vi" class="lang-tab-btn px-3 py-1 rounded text-sm">VI</button>
               </div>
               <input id="contactSubject_zh" placeholder="請輸入主旨" class="border p-2 rounded w-full bg-gray-100 lang-field-area" data-field="contactSubject" data-lang="zh" readonly>
+              <input id="contactSubject_cn" placeholder="请输入主旨" class="hidden border p-2 rounded w-full bg-gray-100 lang-field-area" data-field="contactSubject" data-lang="cn" readonly>
               <input id="contactSubject_en" placeholder="Subject" class="hidden border p-2 rounded w-full bg-gray-100 lang-field-area" data-field="contactSubject" data-lang="en" readonly>
               <input id="contactSubject_vi" placeholder="Chủ đề" class="hidden border p-2 rounded w-full bg-gray-100 lang-field-area" data-field="contactSubject" data-lang="vi" readonly>
             </div>
@@ -382,14 +386,16 @@
             <div>
               <label class="block text-sm font-bold mb-1">通知內容模板（依顧客下單時選擇的語言自動套用）</label>
               <div class="flex gap-1 mb-2">
-                <button type="button" onclick="switchLangField('codNotifyTemplate', 'zh')" id="codNotifyTemplateLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">中文</button>
+                <button type="button" onclick="switchLangField('codNotifyTemplate', 'zh')" id="codNotifyTemplateLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">繁體中文</button>
+                <button type="button" onclick="switchLangField('codNotifyTemplate', 'cn')" id="codNotifyTemplateLangBtn-cn" class="lang-tab-btn px-3 py-1 rounded text-sm">簡體中文</button>
                 <button type="button" onclick="switchLangField('codNotifyTemplate', 'en')" id="codNotifyTemplateLangBtn-en" class="lang-tab-btn px-3 py-1 rounded text-sm">EN</button>
                 <button type="button" onclick="switchLangField('codNotifyTemplate', 'vi')" id="codNotifyTemplateLangBtn-vi" class="lang-tab-btn px-3 py-1 rounded text-sm">VI</button>
               </div>
               <textarea id="codNotifyTemplate_zh" autocomplete="off" rows="6" class="border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="codNotifyTemplate" data-lang="zh"></textarea>
+              <textarea id="codNotifyTemplate_cn" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="codNotifyTemplate" data-lang="cn"></textarea>
               <textarea id="codNotifyTemplate_en" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="codNotifyTemplate" data-lang="en"></textarea>
               <textarea id="codNotifyTemplate_vi" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="codNotifyTemplate" data-lang="vi"></textarea>
-              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；英文/越南文留空則該語言顧客會收到中文版</p>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
             </div>
             <button onclick="saveCodNotifyTemplate()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
           </div>
@@ -401,14 +407,16 @@
             <div>
               <label class="block text-sm font-bold mb-1">通知內容模板（依顧客下單時選擇的語言自動套用）</label>
               <div class="flex gap-1 mb-2">
-                <button type="button" onclick="switchLangField('otherNotifyTemplate', 'zh')" id="otherNotifyTemplateLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">中文</button>
+                <button type="button" onclick="switchLangField('otherNotifyTemplate', 'zh')" id="otherNotifyTemplateLangBtn-zh" class="lang-tab-btn px-3 py-1 rounded text-sm">繁體中文</button>
+                <button type="button" onclick="switchLangField('otherNotifyTemplate', 'cn')" id="otherNotifyTemplateLangBtn-cn" class="lang-tab-btn px-3 py-1 rounded text-sm">簡體中文</button>
                 <button type="button" onclick="switchLangField('otherNotifyTemplate', 'en')" id="otherNotifyTemplateLangBtn-en" class="lang-tab-btn px-3 py-1 rounded text-sm">EN</button>
                 <button type="button" onclick="switchLangField('otherNotifyTemplate', 'vi')" id="otherNotifyTemplateLangBtn-vi" class="lang-tab-btn px-3 py-1 rounded text-sm">VI</button>
               </div>
               <textarea id="otherNotifyTemplate_zh" autocomplete="off" rows="6" class="border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="otherNotifyTemplate" data-lang="zh"></textarea>
+              <textarea id="otherNotifyTemplate_cn" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="otherNotifyTemplate" data-lang="cn"></textarea>
               <textarea id="otherNotifyTemplate_en" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="otherNotifyTemplate" data-lang="en"></textarea>
               <textarea id="otherNotifyTemplate_vi" autocomplete="off" rows="6" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="otherNotifyTemplate" data-lang="vi"></textarea>
-              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；英文/越南文留空則該語言顧客會收到中文版</p>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{total}、{ship_time}；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
             </div>
             <button onclick="saveOtherNotifyTemplate()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
           </div>
@@ -622,7 +630,7 @@ async function delPayment(id) {
   renderPayments();
 }
 function switchLangField(field, lang) {
-  ['zh','en','vi'].forEach(l => {
+  ['zh','cn','en','vi'].forEach(l => {
     const el = document.getElementById(field + '_' + l);
     if (el) el.classList.toggle('hidden', l !== lang);
     const btn = document.getElementById(field + 'LangBtn-' + l);
@@ -641,11 +649,12 @@ function closeEmailSettings() {
   document.querySelector('#tab-settings .grid').classList.remove('hidden');
 }
 async function openContactService() {
-  const { data } = await db.from('settings').select('*').in('key', ['contact_to', 'contact_subject', 'contact_subject_zh', 'contact_subject_en', 'contact_subject_vi']);
+  const { data } = await db.from('settings').select('*').in('key', ['contact_to', 'contact_subject', 'contact_subject_zh', 'contact_subject_cn', 'contact_subject_en', 'contact_subject_vi']);
   const s = {};
   (data||[]).forEach(x => s[x.key] = x.value);
   document.getElementById('contactTo').value = s.contact_to || 'jiegu.chen@gmail.com';
   document.getElementById('contactSubject_zh').value = s.contact_subject_zh || s.contact_subject || '';
+  document.getElementById('contactSubject_cn').value = s.contact_subject_cn || '';
   document.getElementById('contactSubject_en').value = s.contact_subject_en || '';
   document.getElementById('contactSubject_vi').value = s.contact_subject_vi || '';
   document.getElementById('contactPanel').classList.remove('hidden');
@@ -663,10 +672,11 @@ const DEFAULT_OTHER_NOTIFY_TEMPLATE_ZH = '您的訂單將於確認收款後，�
 const DEFAULT_OTHER_NOTIFY_TEMPLATE_EN = 'Once payment is confirmed, your order will be delivered at the estimated shipping time {ship_time}. Thank you for your order.';
 const DEFAULT_OTHER_NOTIFY_TEMPLATE_VI = 'Sau khi xác nhận thanh toán, đơn hàng của bạn sẽ được giao vào thời gian dự kiến {ship_time}. Cảm ơn bạn đã đặt hàng.';
 async function openCodNotifySettings() {
-  const { data } = await db.from('settings').select('*').in('key', ['cod_notify_template', 'cod_notify_template_zh', 'cod_notify_template_en', 'cod_notify_template_vi']);
+  const { data } = await db.from('settings').select('*').in('key', ['cod_notify_template', 'cod_notify_template_zh', 'cod_notify_template_cn', 'cod_notify_template_en', 'cod_notify_template_vi']);
   const s = {};
   (data||[]).forEach(x => s[x.key] = x.value);
   document.getElementById('codNotifyTemplate_zh').value = s.cod_notify_template_zh || s.cod_notify_template || DEFAULT_COD_NOTIFY_TEMPLATE_ZH;
+  document.getElementById('codNotifyTemplate_cn').value = s.cod_notify_template_cn || '';
   document.getElementById('codNotifyTemplate_en').value = s.cod_notify_template_en || '';
   document.getElementById('codNotifyTemplate_vi').value = s.cod_notify_template_vi || '';
   document.getElementById('codNotifyPanel').classList.remove('hidden');
@@ -679,15 +689,17 @@ function closeCodNotifySettings() {
 }
 async function saveCodNotifyTemplate() {
   await db.from('settings').upsert({key: 'cod_notify_template_zh', value: document.getElementById('codNotifyTemplate_zh').value});
+  await db.from('settings').upsert({key: 'cod_notify_template_cn', value: document.getElementById('codNotifyTemplate_cn').value});
   await db.from('settings').upsert({key: 'cod_notify_template_en', value: document.getElementById('codNotifyTemplate_en').value});
   await db.from('settings').upsert({key: 'cod_notify_template_vi', value: document.getElementById('codNotifyTemplate_vi').value});
   alert('設定已儲存');
 }
 async function openOtherNotifySettings() {
-  const { data } = await db.from('settings').select('*').in('key', ['other_notify_template', 'other_notify_template_zh', 'other_notify_template_en', 'other_notify_template_vi']);
+  const { data } = await db.from('settings').select('*').in('key', ['other_notify_template', 'other_notify_template_zh', 'other_notify_template_cn', 'other_notify_template_en', 'other_notify_template_vi']);
   const s = {};
   (data||[]).forEach(x => s[x.key] = x.value);
   document.getElementById('otherNotifyTemplate_zh').value = s.other_notify_template_zh || s.other_notify_template || DEFAULT_OTHER_NOTIFY_TEMPLATE_ZH;
+  document.getElementById('otherNotifyTemplate_cn').value = s.other_notify_template_cn || '';
   document.getElementById('otherNotifyTemplate_en').value = s.other_notify_template_en || '';
   document.getElementById('otherNotifyTemplate_vi').value = s.other_notify_template_vi || '';
   document.getElementById('otherNotifyPanel').classList.remove('hidden');
@@ -700,6 +712,7 @@ function closeOtherNotifySettings() {
 }
 async function saveOtherNotifyTemplate() {
   await db.from('settings').upsert({key: 'other_notify_template_zh', value: document.getElementById('otherNotifyTemplate_zh').value});
+  await db.from('settings').upsert({key: 'other_notify_template_cn', value: document.getElementById('otherNotifyTemplate_cn').value});
   await db.from('settings').upsert({key: 'other_notify_template_en', value: document.getElementById('otherNotifyTemplate_en').value});
   await db.from('settings').upsert({key: 'other_notify_template_vi', value: document.getElementById('otherNotifyTemplate_vi').value});
   alert('設定已儲存');
@@ -707,7 +720,7 @@ async function saveOtherNotifyTemplate() {
 function editContactSettings() {
   document.getElementById('contactTo').readOnly = false;
   document.getElementById('contactTo').classList.remove('bg-gray-100');
-  ['zh','en','vi'].forEach(l => {
+  ['zh','cn','en','vi'].forEach(l => {
     document.getElementById('contactSubject_'+l).readOnly = false;
     document.getElementById('contactSubject_'+l).classList.remove('bg-gray-100');
   });
@@ -719,11 +732,12 @@ async function saveContactSettings() {
   if (!to) return alert('請填寫收件者');
   await db.from('settings').upsert({key: 'contact_to', value: to});
   await db.from('settings').upsert({key: 'contact_subject_zh', value: document.getElementById('contactSubject_zh').value.trim()});
+  await db.from('settings').upsert({key: 'contact_subject_cn', value: document.getElementById('contactSubject_cn').value.trim()});
   await db.from('settings').upsert({key: 'contact_subject_en', value: document.getElementById('contactSubject_en').value.trim()});
   await db.from('settings').upsert({key: 'contact_subject_vi', value: document.getElementById('contactSubject_vi').value.trim()});
   document.getElementById('contactTo').readOnly = true;
   document.getElementById('contactTo').classList.add('bg-gray-100');
-  ['zh','en','vi'].forEach(l => {
+  ['zh','cn','en','vi'].forEach(l => {
     document.getElementById('contactSubject_'+l).readOnly = true;
     document.getElementById('contactSubject_'+l).classList.add('bg-gray-100');
   });
@@ -785,6 +799,7 @@ async function loadSettings() {
   document.getElementById('emailBCC').value = settings.email_bcc || '';
   document.getElementById('emailSubject').value = settings.email_subject || '';
   document.getElementById('emailTemplate_zh').value = settings.email_template_zh || settings.email_template || '';
+  document.getElementById('emailTemplate_cn').value = settings.email_template_cn || '';
   document.getElementById('emailTemplate_en').value = settings.email_template_en || '';
   document.getElementById('emailTemplate_vi').value = settings.email_template_vi || '';
 }
@@ -812,6 +827,7 @@ async function saveEmailSettings() {
     {key: 'email_bcc', value: document.getElementById('emailBCC').value.trim()},
     {key: 'email_subject', value: document.getElementById('emailSubject').value.trim()},
     {key: 'email_template_zh', value: document.getElementById('emailTemplate_zh').value},
+    {key: 'email_template_cn', value: document.getElementById('emailTemplate_cn').value},
     {key: 'email_template_en', value: document.getElementById('emailTemplate_en').value},
     {key: 'email_template_vi', value: document.getElementById('emailTemplate_vi').value}
   ];
@@ -1187,11 +1203,14 @@ async function viewOrder(id) {
 }
 async function sendOrderProcessedEmail(o) {
   if (!o.email) return false;
-  const lang = o.lang || 'zh';
+  // ui_lang is the customer's own site language at order time (for wording); lang is the
+  // currency the order was charged in (for amounts) — they can differ when a product has a
+  // fixed default_currency, so prefer ui_lang here and only fall back to lang for old orders.
+  const lang = o.ui_lang || o.lang || 'zh';
   const shipTimeStr = o.ship_time ? new Date(o.ship_time).toLocaleString() : '（尚未填寫）';
   const { data } = await db.from('settings').select('*').in('key', [
-    'cod_notify_template', 'cod_notify_template_zh', 'cod_notify_template_en', 'cod_notify_template_vi',
-    'other_notify_template', 'other_notify_template_zh', 'other_notify_template_en', 'other_notify_template_vi'
+    'cod_notify_template', 'cod_notify_template_zh', 'cod_notify_template_cn', 'cod_notify_template_en', 'cod_notify_template_vi',
+    'other_notify_template', 'other_notify_template_zh', 'other_notify_template_cn', 'other_notify_template_en', 'other_notify_template_vi'
   ]);
   const s = {};
   (data||[]).forEach(x => s[x.key] = x.value);
