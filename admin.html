@@ -804,7 +804,8 @@ async function renderProducts() {
   `).join('');
 }
 async function toggleProduct(id, hidden) {
-  await db.from('products').update({hidden: !hidden}).eq('id', id);
+  const { error } = await db.from('products').update({hidden: !hidden}).eq('id', id);
+  if (error) return alert('上架狀態更新失敗：' + error.message + '\n\n若訊息提到 hidden 欄位不存在，請先在 Supabase 執行：\nalter table public.products add column if not exists hidden boolean default false;');
   renderProducts();
 }
 async function editProduct(id) {
