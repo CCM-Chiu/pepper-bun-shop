@@ -89,8 +89,30 @@
             </div>
           </div>
         </div>
+        <div id="translateModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div class="bg-white p-6 rounded-xl w-[420px]">
+            <h3 class="text-xl font-bold mb-1">多語翻譯</h3>
+            <p id="translateProdName" class="text-sm text-gray-500 mb-4"></p>
+            <input type="hidden" id="translateId">
+            <div class="mb-4">
+              <p class="text-sm font-bold text-amber-700 mb-2">EN 英文</p>
+              <input id="transNameEn" placeholder="產品名稱（英文）" class="border p-2 rounded w-full mb-2">
+              <textarea id="transDescEn" placeholder="說明（英文）" class="border p-2 rounded w-full" rows="2"></textarea>
+            </div>
+            <div class="mb-4">
+              <p class="text-sm font-bold text-amber-700 mb-2">VI 越南文</p>
+              <input id="transNameVi" placeholder="產品名稱（越南文）" class="border p-2 rounded w-full mb-2">
+              <textarea id="transDescVi" placeholder="說明（越南文）" class="border p-2 rounded w-full" rows="2"></textarea>
+            </div>
+            <p class="text-xs text-gray-400 mb-3">留空則前台該語言會自動顯示中文內容</p>
+            <div class="flex gap-3">
+              <button onclick="closeTranslate()" class="flex-1 border py-2 rounded">取消</button>
+              <button onclick="saveTranslate()" class="flex-1 bg-amber-600 text-white py-2 rounded">儲存翻譯</button>
+            </div>
+          </div>
+        </div>
         <div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
-          <table class="w-full min-w-[800px]">
+          <table class="w-full min-w-[900px]">
             <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">換圖</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
             <tbody id="productsTable"></tbody>
           </table>
@@ -797,6 +819,7 @@ async function renderProducts() {
       <td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.hidden?'bg-gray-100':'bg-green-100'}">${p.hidden?'已下架':'上架中'}</span></td>
       <td class="p-3">
         <button onclick="editProduct(${p.id})" class="text-amber-700 text-sm">修改</button>
+        <button onclick="openTranslate(${p.id})" class="text-purple-600 text-sm ml-2">翻譯</button>
         <button onclick="toggleProduct(${p.id}, ${!!p.hidden})" class="text-blue-500 text-sm ml-2">${p.hidden?'上架':'下架'}</button>
         <button onclick="delProduct(${p.id})" class="text-red-500 text-sm ml-2">刪除</button>
       </td>
@@ -807,6 +830,31 @@ async function toggleProduct(id, hidden) {
   const { error } = await db.from('products').update({hidden: !hidden}).eq('id', id);
   if (error) return alert('上架狀態更新失敗：' + error.message + '\n\n若訊息提到 hidden 欄位不存在，請先在 Supabase 執行：\nalter table public.products add column if not exists hidden boolean default false;');
   renderProducts();
+}
+async function openTranslate(id) {
+  const products = await getProducts();
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('translateId').value = id;
+  document.getElementById('translateProdName').textContent = '產品：' + p.name;
+  document.getElementById('transNameEn').value = p.name_en || '';
+  document.getElementById('transDescEn').value = p.description_en || '';
+  document.getElementById('transNameVi').value = p.name_vi || '';
+  document.getElementById('transDescVi').value = p.description_vi || '';
+  document.getElementById('translateModal').classList.remove('hidden');
+}
+function closeTranslate() { document.getElementById('translateModal').classList.add('hidden'); }
+async function saveTranslate() {
+  const id = parseInt(document.getElementById('translateId').value);
+  const payload = {
+    name_en: document.getElementById('transNameEn').value.trim() || null,
+    description_en: document.getElementById('transDescEn').value.trim() || null,
+    name_vi: document.getElementById('transNameVi').value.trim() || null,
+    description_vi: document.getElementById('transDescVi').value.trim() || null,
+  };
+  const { error } = await db.from('products').update(payload).eq('id', id);
+  if (error) return alert('翻譯儲存失敗：' + error.message + '\n\n若訊息提到 name_en/description_en/name_vi/description_vi 欄位不存在，請先在 Supabase 執行：\nalter table public.products add column if not exists name_en text;\nalter table public.products add column if not exists description_en text;\nalter table public.products add column if not exists name_vi text;\nalter table public.products add column if not exists description_vi text;');
+  closeTranslate();
 }
 async function editProduct(id) {
   const products = await getProducts();
