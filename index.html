@@ -51,9 +51,9 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </header>
 <div class="bg-amber-950 text-white text-xs py-1.5">
   <div class="container mx-auto px-4 flex justify-end gap-1.5">
-    <button onclick="setLang('zh')" data-lang-btn="zh" class="lang-btn px-2 py-0.5 rounded">中文</button>
-    <button onclick="setLang('en')" data-lang-btn="en" class="lang-btn px-2 py-0.5 rounded">EN</button>
-    <button onclick="setLang('vi')" data-lang-btn="vi" class="lang-btn px-2 py-0.5 rounded">VI</button>
+    <button onclick="setLang('zh')" data-lang-btn="zh" class="lang-btn px-2 py-0.5 rounded" data-i18n="lang_zh">中文</button>
+    <button onclick="setLang('en')" data-lang-btn="en" class="lang-btn px-2 py-0.5 rounded" data-i18n="lang_en">英文</button>
+    <button onclick="setLang('vi')" data-lang-btn="vi" class="lang-btn px-2 py-0.5 rounded" data-i18n="lang_vi">越南文</button>
   </div>
 </div>
 <div id="imgModal" onclick="closeImg()"><img id="imgModalSrc" src="" alt=""></div>
@@ -181,6 +181,7 @@ emailjs.init("XFphbJmE0tVNT_iyR");
 const I18N = {
   zh: {
     brand_name: '越來越胡椒餅',
+    lang_zh: '中文', lang_en: '英文', lang_vi: '越南文',
     menu_label: '選單 ▾', login: '登入', register: '註冊', lookup_order: '查詢訂單', profile: '個人資料',
     contact: '聯絡客服', change_pw: '修改密碼', admin_link: '後台管理', logout: '登出',
     hero_sub1: '純手工製作，美味一口接一口', hero_sub2: '每週一、三、五新鮮開爐製作', order_now: '立即訂購',
@@ -219,6 +220,7 @@ const I18N = {
   },
   en: {
     brand_name: 'Yue Lai Yue Pepper Bun',
+    lang_zh: 'Chinese', lang_en: 'English', lang_vi: 'Vietnamese',
     menu_label: 'Menu ▾', login: 'Log In', register: 'Register', lookup_order: 'Order Lookup', profile: 'Profile',
     contact: 'Contact Us', change_pw: 'Change Password', admin_link: 'Admin', logout: 'Log Out',
     hero_sub1: 'Handmade with care, delicious in every bite', hero_sub2: 'Freshly baked every Monday, Wednesday and Friday', order_now: 'Order Now',
@@ -257,6 +259,7 @@ const I18N = {
   },
   vi: {
     brand_name: 'Bánh Tiêu Yue Lai Yue',
+    lang_zh: 'Tiếng Trung', lang_en: 'Tiếng Anh', lang_vi: 'Tiếng Việt',
     menu_label: 'Menu ▾', login: 'Đăng nhập', register: 'Đăng ký', lookup_order: 'Tra cứu đơn hàng', profile: 'Hồ sơ cá nhân',
     contact: 'Liên hệ hỗ trợ', change_pw: 'Đổi mật khẩu', admin_link: 'Quản trị', logout: 'Đăng xuất',
     hero_sub1: 'Làm thủ công, ngon trong từng miếng', hero_sub2: 'Nướng mới mỗi Thứ Hai, Thứ Tư và Thứ Sáu', order_now: 'Đặt hàng ngay',
