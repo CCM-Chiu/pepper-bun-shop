@@ -345,7 +345,7 @@
               <textarea id="emailTemplate_cn" autocomplete="off" rows="8" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="emailTemplate" data-lang="cn"></textarea>
               <textarea id="emailTemplate_en" autocomplete="off" rows="8" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="emailTemplate" data-lang="en"></textarea>
               <textarea id="emailTemplate_vi" autocomplete="off" rows="8" class="hidden border p-2 rounded w-full font-mono text-sm lang-field-area" data-field="emailTemplate" data-lang="vi"></textarea>
-              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{email}、{total}；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
+              <p class="text-xs text-gray-500 mt-1">可用變數：{order_number}、{customer_name}、{phone}、{email}、{total}；{total} 會自動依該訂單實際幣別帶入正確符號（例如 ¥100、US$100、100,000₫），文字裡不用自己加錢幣符號；簡體中文/英文/越南文留空則該語言顧客會收到繁體中文版</p>
             </div>
             <button onclick="saveEmailSettings()" class="bg-amber-600 text-white px-4 py-2 rounded">儲存設定</button>
             <button onclick="testEmail()" class="ml-2 bg-blue-600 text-white px-4 py-2 rounded">寄送測試</button>

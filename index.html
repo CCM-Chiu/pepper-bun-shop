@@ -827,7 +827,11 @@ async function confirmPaymentAndOrder() {
         customer_name: name,
         phone: phone,
         total: total,
-        message: template.replace(/\\n/g, '\n').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', total)
+        // {total} is substituted with the amount already formatted in the order's actual
+        // charged currency (data.lang), not the customer's UI language — those can differ
+        // when a product has a fixed default_currency — so the template text itself should
+        // NOT hardcode a currency symbol before {total}.
+        message: template.replace(/\\n/g, '\n').replace('{order_number}', data.order_number).replace('{customer_name}', name).replace('{phone}', phone).replace('{email}', email).replace('{total}', formatAmountForLang(total, data.lang || 'zh'))
       });
       emailSent = true;
     }
