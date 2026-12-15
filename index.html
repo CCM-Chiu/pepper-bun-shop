@@ -578,14 +578,13 @@ async function sendFrontContact() {
   if (btn) { btn.disabled = true; btn.textContent = '發送中...'; }
   try {
     const phone = document.getElementById('frontContactPhone').value.trim();
-    await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
+    await emailjs.send('service_hpoc27k', 'template_zia0n8l', {
       email: to,
       cc: email,
-      order_id: '客服訊息',
+      subject: subject,
       customer_name: email,
       phone: phone,
-      total: '',
-      message: '[Lang: ' + (LANG_LABEL[currentLang] || currentLang) + ']\n主旨：' + subject + '\n\n' + message
+      message: '[Lang: ' + (LANG_LABEL[currentLang] || currentLang) + ']\n\n' + message
     });
     alert(t('alert_message_sent'));
     closeContact();
