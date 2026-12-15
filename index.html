@@ -134,6 +134,10 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <input id="frontContactEmail" class="border p-2 rounded w-full bg-gray-100" readonly>
     </div>
     <div class="mb-4">
+      <label class="block text-sm font-bold mb-1" data-i18n="phone_label">聯絡電話</label>
+      <input id="frontContactPhone" class="border p-2 rounded w-full">
+    </div>
+    <div class="mb-4">
       <label class="block text-sm font-bold mb-1" data-i18n="subject_label">主旨 *</label>
       <input id="frontContactSubject" class="border p-2 rounded w-full">
     </div>
@@ -553,6 +557,7 @@ async function openContact() {
   const s = {};
   (data||[]).forEach(x => s[x.key] = x.value);
   document.getElementById('frontContactEmail').value = user.email || '';
+  document.getElementById('frontContactPhone').value = user.phone || '';
   document.getElementById('frontContactSubject').value = s['contact_subject_' + currentLang] || (currentLang === 'zh' ? s.contact_subject : '') || s.contact_subject_zh || s.contact_subject || '';
   document.getElementById('frontContactMessage').value = '';
   document.getElementById('contactModal').dataset.to = s.contact_to || 'jiegu.chen@gmail.com';
@@ -572,12 +577,13 @@ async function sendFrontContact() {
   const btn = document.querySelector('#contactModal button[onclick="sendFrontContact()"]');
   if (btn) { btn.disabled = true; btn.textContent = '發送中...'; }
   try {
+    const phone = document.getElementById('frontContactPhone').value.trim();
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
       email: to,
       cc: email,
       order_id: '客服訊息',
       customer_name: email,
-      phone: '',
+      phone: phone,
       total: '',
       message: '[Lang: ' + (LANG_LABEL[currentLang] || currentLang) + ']\n主旨：' + subject + '\n\n' + message
     });
