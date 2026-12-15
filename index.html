@@ -127,12 +127,24 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   </div>
 </div>
 <div id="contactModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-  <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
-    <h3 class="text-2xl font-bold mb-4" data-i18n="contact">聯絡客服</h3>
-    <input id="frontContactEmail" data-i18n-placeholder="your_email_placeholder" placeholder="您的 Email" class="w-full border p-3 mb-3 rounded">
-    <input id="frontContactSubject" data-i18n-placeholder="subject_placeholder" placeholder="主旨 *" class="w-full border p-3 mb-3 rounded">
-    <textarea id="frontContactMessage" data-i18n-placeholder="message_placeholder" placeholder="訊息內容 *" class="w-full border p-3 mb-4 rounded" rows="4"></textarea>
-    <div class="flex gap-3"><button onclick="closeContact()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button><button onclick="sendFrontContact()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="send_btn">發送</button></div>
+  <div class="bg-white p-6 rounded-xl w-[480px]">
+    <h3 class="text-xl font-bold mb-4" data-i18n="contact">聯絡客服</h3>
+    <div class="mb-4">
+      <label class="block text-sm font-bold mb-1" data-i18n="your_email_label">您的 Email</label>
+      <input id="frontContactEmail" class="border p-2 rounded w-full bg-gray-100" readonly>
+    </div>
+    <div class="mb-4">
+      <label class="block text-sm font-bold mb-1" data-i18n="subject_label">主旨 *</label>
+      <input id="frontContactSubject" class="border p-2 rounded w-full">
+    </div>
+    <div class="mb-4">
+      <label class="block text-sm font-bold mb-1" data-i18n="message_label">訊息內容 *</label>
+      <textarea id="frontContactMessage" class="border p-2 rounded w-full" rows="4"></textarea>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="closeContact()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button>
+      <button onclick="sendFrontContact()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="send_btn">發送</button>
+    </div>
   </div>
 </div>
 <section class="container mx-auto px-4 py-6"><div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto"><img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)"></div></section>
@@ -198,6 +210,7 @@ const I18N = {
     old_pass_placeholder: '舊密碼', new_pass_placeholder: '新密碼', confirm_pass_placeholder: '確認新密碼', confirm_change: '確認修改',
     lookup_placeholder: '訂單編號 / 電話 / Email', search_btn: '查詢', close_btn: '關閉', no_orders_found: '查無此訂單',
     your_email_placeholder: '您的 Email', subject_placeholder: '主旨 *', message_placeholder: '訊息內容 *', send_btn: '發送',
+    your_email_label: '您的 Email', subject_label: '主旨 *', message_label: '訊息內容 *',
     checkout_title: '填寫訂購資料', name_req: '姓名 *', phone_req: '電話 *', email_req: 'Email *', address_req: '地址 *',
     payment_method_label: '結帳方式 *', notes_placeholder: '備註（ 選填 ）', next_to_payment: '下一步：前往付款',
     payment_title: '請完成付款', payment_hint: '請依下方資訊完成付款，付款完成後點擊「我已完成付款」送出訂單',
@@ -237,6 +250,7 @@ const I18N = {
     old_pass_placeholder: '旧密码', new_pass_placeholder: '新密码', confirm_pass_placeholder: '确认新密码', confirm_change: '确认修改',
     lookup_placeholder: '订单编号 / 电话 / Email', search_btn: '查询', close_btn: '关闭', no_orders_found: '查无此订单',
     your_email_placeholder: '您的 Email', subject_placeholder: '主题 *', message_placeholder: '消息内容 *', send_btn: '发送',
+    your_email_label: '您的 Email', subject_label: '主题 *', message_label: '消息内容 *',
     checkout_title: '填写订购资料', name_req: '姓名 *', phone_req: '电话 *', email_req: 'Email *', address_req: '地址 *',
     payment_method_label: '结账方式 *', notes_placeholder: '备注（ 选填 ）', next_to_payment: '下一步：前往付款',
     payment_title: '请完成付款', payment_hint: '请依下方信息完成付款，付款完成后点击"我已完成付款"提交订单',
@@ -276,6 +290,7 @@ const I18N = {
     old_pass_placeholder: 'Old Password', new_pass_placeholder: 'New Password', confirm_pass_placeholder: 'Confirm New Password', confirm_change: 'Confirm',
     lookup_placeholder: 'Order Number / Phone / Email', search_btn: 'Search', close_btn: 'Close', no_orders_found: 'No matching orders found',
     your_email_placeholder: 'Your Email', subject_placeholder: 'Subject *', message_placeholder: 'Message *', send_btn: 'Send',
+    your_email_label: 'Your Email', subject_label: 'Subject *', message_label: 'Message *',
     checkout_title: 'Order Details', name_req: 'Name *', phone_req: 'Phone *', email_req: 'Email *', address_req: 'Address *',
     payment_method_label: 'Payment Method *', notes_placeholder: 'Notes (optional)', next_to_payment: 'Next: Proceed to Payment',
     payment_title: 'Please Complete Payment', payment_hint: 'Please complete payment using the information below, then click "I Have Paid" to submit your order',
@@ -315,6 +330,7 @@ const I18N = {
     old_pass_placeholder: 'Mật khẩu cũ', new_pass_placeholder: 'Mật khẩu mới', confirm_pass_placeholder: 'Xác nhận mật khẩu mới', confirm_change: 'Xác nhận',
     lookup_placeholder: 'Mã đơn hàng / SĐT / Email', search_btn: 'Tra cứu', close_btn: 'Đóng', no_orders_found: 'Không tìm thấy đơn hàng',
     your_email_placeholder: 'Email của bạn', subject_placeholder: 'Chủ đề *', message_placeholder: 'Nội dung *', send_btn: 'Gửi',
+    your_email_label: 'Email của bạn', subject_label: 'Chủ đề *', message_label: 'Nội dung *',
     checkout_title: 'Thông tin đặt hàng', name_req: 'Họ tên *', phone_req: 'Số điện thoại *', email_req: 'Email *', address_req: 'Địa chỉ *',
     payment_method_label: 'Phương thức thanh toán *', notes_placeholder: 'Ghi chú (không bắt buộc)', next_to_payment: 'Tiếp theo: Thanh toán',
     payment_title: 'Vui lòng hoàn tất thanh toán', payment_hint: 'Vui lòng thanh toán theo thông tin bên dưới, sau đó nhấn "Tôi đã thanh toán" để gửi đơn hàng',
