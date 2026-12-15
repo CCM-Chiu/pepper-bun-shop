@@ -544,12 +544,17 @@ async function openContact() {
 }
 function closeContact() { document.getElementById('contactModal').classList.add('hidden'); }
 const LANG_LABEL = { zh: '繁體中文', cn: '简体中文', en: 'English', vi: 'Tiếng Việt' };
+let contactSending = false;
 async function sendFrontContact() {
+  if (contactSending) return;
   const email = document.getElementById('frontContactEmail').value;
   const subject = document.getElementById('frontContactSubject').value.trim();
   const message = document.getElementById('frontContactMessage').value.trim();
   const to = document.getElementById('contactModal').dataset.to || 'jiegu.chen@gmail.com';
   if (!subject || !message) return alert(t('alert_fill_subject_message'));
+  contactSending = true;
+  const btn = document.querySelector('#contactModal button[onclick="sendFrontContact()"]');
+  if (btn) { btn.disabled = true; btn.textContent = '發送中...'; }
   try {
     await emailjs.send('service_hpoc27k', 'template_vt9qwei', {
       email: to,
@@ -565,6 +570,8 @@ async function sendFrontContact() {
   } catch(e) {
     alert(t('alert_send_failed_prefix') + (e.text || e.message));
   }
+  contactSending = false;
+  if (btn) { btn.disabled = false; btn.textContent = t('send_btn') || '發送'; }
 }
 async function openProfile() {
   const current = getCurrentUser();
