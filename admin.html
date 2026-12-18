@@ -47,6 +47,7 @@
       <button onclick="showTab('customers')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">👤</span><span class="text-xs mt-1 leading-tight text-center">客戶<br>排行</span></button>
       <button onclick="showTab('orders')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">📋</span><span class="text-xs mt-1 leading-tight text-center">訂單<br>管理</span></button>
       <button onclick="showTab('products')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">📦</span><span class="text-xs mt-1 leading-tight text-center">產品<br>上架</span></button>
+      <button onclick="showTab('promotions')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">🎉</span><span class="text-xs mt-1 leading-tight text-center">促銷<br>專案</span></button>
       <button onclick="showTab('inventory')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">📦</span><span class="text-xs mt-1 leading-tight text-center">備料<br>庫存</span></button>
       <button onclick="showTab('suppliers')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">🏭</span><span class="text-xs mt-1 leading-tight text-center">供貨<br>廠商</span></button>
       <button onclick="showTab('costs')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">💰</span><span class="text-xs mt-1 leading-tight text-center">成本<br>營利</span></button>
@@ -140,6 +141,36 @@
           </table>
         </div>
         <p class="text-sm text-gray-500 mt-4">修改後前台會同步更新。圖片請上傳（建議小於 500KB）。</p>
+      </div>
+      <div id="tab-promotions" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">促銷專案管理</h2>
+        <button onclick="openAddPromo()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">＋ 新增促銷</button>
+        <div id="addPromoModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div class="bg-white p-6 rounded-xl w-96 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">新增促銷專案</h3>
+            <div class="space-y-3">
+              <input id="promoTitle" placeholder="標題 *" class="border p-2 rounded w-full">
+              <textarea id="promoDesc" placeholder="說明" class="border p-2 rounded w-full" rows="3"></textarea>
+              <div>
+                <label class="text-sm">促銷圖片</label>
+                <input type="file" id="promoImg" accept="image/*" class="border p-2 rounded w-full">
+              </div>
+              <div>
+                <label class="text-sm">開始日期</label>
+                <input type="date" id="promoStart" class="border p-2 rounded w-full">
+              </div>
+              <div>
+                <label class="text-sm">結束日期</label>
+                <input type="date" id="promoEnd" class="border p-2 rounded w-full">
+              </div>
+            </div>
+            <div class="flex gap-3 mt-4">
+              <button onclick="closeAddPromo()" class="flex-1 border py-2 rounded">取消</button>
+              <button onclick="addPromo()" class="flex-1 bg-green-600 text-white py-2 rounded">新增</button>
+            </div>
+          </div>
+        </div>
+        <div id="promotionsList" class="space-y-4"></div>
       </div>
       <div id="tab-customers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">客戶消費排行</h2>
@@ -842,6 +873,98 @@ function showUserInfo(user) {
   userInfo.classList.remove('hidden');
 }
 function toggleMenu() { document.getElementById('dropdownMenu').classList.toggle('hidden'); }
+async function getPromotions() {
+  const { data } = await db.from('promotions').select('*').order('start_date', {ascending: false});
+  return data || [];
+}
+async function renderPromotions() {
+  const promos = await getPromotions();
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('promotionsList').innerHTML = promos.map(p => {
+    const isActive = (!p.start_date || p.start_date <= today) && (!p.end_date || p.end_date >= today);
+    return `
+    <div class="bg-white p-4 rounded-xl shadow flex gap-4" id="promorow-${p.id}">
+      ${p.image ? `<img src="${p.image}" class="w-24 h-24 object-cover rounded">` : '<div class="w-24 h-24 bg-gray-200 rounded flex items-center justify-center text-gray-400">無圖</div>'}
+      <div class="flex-1">
+        <h4 class="font-bold">${p.title}</h4>
+        <p class="text-sm text-gray-600">${p.description || ''}</p>
+        <p class="text-xs text-gray-400 mt-1">${p.start_date || '?'} ~ ${p.end_date || '?'}</p>
+        <span class="text-xs px-2 py-1 rounded ${isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100'}">${isActive ? '進行中' : '未進行'}</span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <button onclick="editPromo(${p.id})" class="text-amber-700 text-sm">修改</button>
+        <button onclick="delPromo(${p.id})" class="text-red-500 text-sm">刪除</button>
+      </div>
+    </div>`;
+  }).join('') || '<p class="text-gray-500">尚無促銷專案</p>';
+}
+function openAddPromo() { document.getElementById('addPromoModal').classList.remove('hidden'); }
+function closeAddPromo() { document.getElementById('addPromoModal').classList.add('hidden'); }
+async function addPromo() {
+  const title = document.getElementById('promoTitle').value.trim();
+  if (!title) return alert('請填寫標題');
+  const description = document.getElementById('promoDesc').value.trim();
+  const start_date = document.getElementById('promoStart').value || null;
+  const end_date = document.getElementById('promoEnd').value || null;
+  let image = null;
+  const fileInput = document.getElementById('promoImg');
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    image = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
+  }
+  const { error } = await db.from('promotions').insert({title, description, image, start_date, end_date});
+  if (error) return alert('新增失敗：' + error.message);
+  closeAddPromo();
+  document.getElementById('promoTitle').value = '';
+  document.getElementById('promoDesc').value = '';
+  document.getElementById('promoStart').value = '';
+  document.getElementById('promoEnd').value = '';
+  document.getElementById('promoImg').value = '';
+  renderPromotions();
+}
+async function editPromo(id) {
+  const promos = await getPromotions();
+  const p = promos.find(x => x.id === id);
+  if (!p) return;
+  const row = document.getElementById('promorow-'+id);
+  row.innerHTML = `
+    <div class="flex-1 space-y-2">
+      <input id="editPromoTitle-${id}" value="${p.title}" class="border p-1 rounded w-full">
+      <textarea id="editPromoDesc-${id}" class="border p-1 rounded w-full" rows="2">${p.description||''}</textarea>
+      <div class="flex gap-2">
+        <input type="date" id="editPromoStart-${id}" value="${p.start_date||''}" class="border p-1 rounded">
+        <input type="date" id="editPromoEnd-${id}" value="${p.end_date||''}" class="border p-1 rounded">
+      </div>
+      <input type="file" id="editPromoImg-${id}" accept="image/*" class="text-sm">
+    </div>
+    <div class="flex flex-col gap-1">
+      <button onclick="savePromo(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
+      <button onclick="renderPromotions()" class="text-gray-500 text-sm">取消</button>
+    </div>
+  `;
+}
+async function savePromo(id) {
+  const title = document.getElementById('editPromoTitle-'+id).value.trim();
+  if (!title) return alert('請填寫標題');
+  let payload = {
+    title,
+    description: document.getElementById('editPromoDesc-'+id).value.trim(),
+    start_date: document.getElementById('editPromoStart-'+id).value || null,
+    end_date: document.getElementById('editPromoEnd-'+id).value || null
+  };
+  const fileInput = document.getElementById('editPromoImg-'+id);
+  if (fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    payload.image = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
+  }
+  await db.from('promotions').update(payload).eq('id', id);
+  renderPromotions();
+}
+async function delPromo(id) {
+  if (!confirm('確定刪除？')) return;
+  await db.from('promotions').delete().eq('id', id);
+  renderPromotions();
+}
 function checkAuth() {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (user && user.role === 'admin') { document.getElementById('adminPanel').classList.remove('hidden'); showUserInfo(user); showTab('dashboard'); }
@@ -864,10 +987,11 @@ async function login() {
 }
 function logout() { localStorage.removeItem('currentUser'); location.href = 'index.html'; }
 function showTab(tab) {
-  ['dashboard','products','customers','orders','inventory','suppliers','costs','payments','settings','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
+  ['dashboard','products','promotions','customers','orders','inventory','suppliers','costs','payments','settings','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
   document.getElementById('tab-'+tab).classList.remove('hidden');
   if (tab === 'dashboard') renderDashboard();
   if (tab === 'products') renderProducts();
+  if (tab === 'promotions') renderPromotions();
   if (tab === 'customers') renderCustomers();
   if (tab === 'orders') renderOrders();
   if (tab === 'inventory') renderInventory();
