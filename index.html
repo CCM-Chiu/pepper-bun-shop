@@ -151,6 +151,10 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     </div>
   </div>
 </div>
+<section id="promotionsSection" class="container mx-auto px-4 py-6 hidden">
+  <h2 class="text-2xl font-bold text-center text-amber-900 mb-6" data-i18n="promotions_heading">🎉 促銷活動</h2>
+  <div id="promotionsList" class="grid md:grid-cols-2 gap-6"></div>
+</section>
 <section class="container mx-auto px-4 py-6"><div class="bg-white rounded-2xl shadow-lg overflow-hidden max-w-4xl mx-auto"><img src="images/promo.jpg" class="w-full object-contain cursor-pointer" alt="促銷DM" onclick="openImg(this.src)"></div></section>
 <section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2" data-i18n="brand_name">越來越胡椒餅</h2><p class="text-xl mb-4" data-i18n="hero_sub1">純手工製作，美味一口接一口</p><p class="text-lg mb-6" data-i18n="hero_sub2">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold" data-i18n="order_now">立即訂購</a></div></section>
 <section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10" data-i18n="menu_heading">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
@@ -697,7 +701,24 @@ async function lookupOrder() {
 }
 let PRODUCTS = getProducts();
 let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-async function init() { applyI18n(); PRODUCTS = await getProducts(); renderProducts(); updateCartUI(); updateAuthUI(); }
+async function renderPromotions() {
+  const today = new Date().toISOString().split('T')[0];
+  const { data } = await db.from('promotions').select('*');
+  const active = (data||[]).filter(p => (!p.start_date || p.start_date <= today) && (!p.end_date || p.end_date >= today));
+  if (!active.length) return;
+  document.getElementById('promotionsSection').classList.remove('hidden');
+  document.getElementById('promotionsList').innerHTML = active.map(p => `
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+      ${p.image ? `<img src="${p.image}" class="w-full h-48 object-cover cursor-pointer" onclick="openImg('${p.image}')">` : ''}
+      <div class="p-4">
+        <h3 class="text-xl font-bold text-amber-900">${p.title}</h3>
+        <p class="text-gray-600 mt-1">${p.description || ''}</p>
+        <p class="text-sm text-gray-400 mt-2">${p.start_date || ''} ~ ${p.end_date || ''}</p>
+      </div>
+    </div>
+  `).join('');
+}
+async function init() { applyI18n(); PRODUCTS = await getProducts(); renderProducts(); renderPromotions(); updateCartUI(); updateAuthUI(); }
 async function renderProducts() {
   PRODUCTS = await getProducts();
   document.getElementById('productList').innerHTML = PRODUCTS.filter(p => !p.hidden).map(p => `
