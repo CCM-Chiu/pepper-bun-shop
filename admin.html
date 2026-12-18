@@ -170,7 +170,13 @@
             </div>
           </div>
         </div>
-        <div id="promotionsList" class="space-y-4"></div>
+        <div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
+          <table class="w-full min-w-[800px]">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">標題</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">期間</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
+            <tbody id="promotionsTable"></tbody>
+          </table>
+        </div>
+        <p class="text-sm text-gray-500 mt-4">修改後前台會同步更新。只顯示期間內的促銷。</p>
       </div>
       <div id="tab-customers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">客戶消費排行</h2>
@@ -880,23 +886,21 @@ async function getPromotions() {
 async function renderPromotions() {
   const promos = await getPromotions();
   const today = new Date().toISOString().split('T')[0];
-  document.getElementById('promotionsList').innerHTML = promos.map(p => {
+  document.getElementById('promotionsTable').innerHTML = promos.map(p => {
     const isActive = (!p.start_date || p.start_date <= today) && (!p.end_date || p.end_date >= today);
     return `
-    <div class="bg-white p-4 rounded-xl shadow flex gap-4" id="promorow-${p.id}">
-      ${p.image ? `<img src="${p.image}" class="w-24 h-24 object-cover rounded">` : '<div class="w-24 h-24 bg-gray-200 rounded flex items-center justify-center text-gray-400">無圖</div>'}
-      <div class="flex-1">
-        <h4 class="font-bold">${p.title}</h4>
-        <p class="text-sm text-gray-600">${p.description || ''}</p>
-        <p class="text-xs text-gray-400 mt-1">${p.start_date || '?'} ~ ${p.end_date || '?'}</p>
-        <span class="text-xs px-2 py-1 rounded ${isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100'}">${isActive ? '進行中' : '未進行'}</span>
-      </div>
-      <div class="flex flex-col gap-1">
+    <tr class="border-t" id="promorow-${p.id}">
+      <td class="p-3">${p.image ? `<img src="${p.image}" class="w-16 h-16 object-cover rounded">` : '<span class="text-gray-400">無圖</span>'}</td>
+      <td class="p-3">${p.title}</td>
+      <td class="p-3 text-sm">${p.description || '-'}</td>
+      <td class="p-3 text-sm">${p.start_date || '?'} ~ ${p.end_date || '?'}</td>
+      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${isActive ? 'bg-green-100 text-green-700' : 'bg-gray-100'}">${isActive ? '進行中' : '未進行'}</span></td>
+      <td class="p-3">
         <button onclick="editPromo(${p.id})" class="text-amber-700 text-sm">修改</button>
-        <button onclick="delPromo(${p.id})" class="text-red-500 text-sm">刪除</button>
-      </div>
-    </div>`;
-  }).join('') || '<p class="text-gray-500">尚無促銷專案</p>';
+        <button onclick="delPromo(${p.id})" class="text-red-500 text-sm ml-2">刪除</button>
+      </td>
+    </tr>`;
+  }).join('');
 }
 function openAddPromo() { document.getElementById('addPromoModal').classList.remove('hidden'); }
 function closeAddPromo() { document.getElementById('addPromoModal').classList.add('hidden'); }
@@ -928,19 +932,18 @@ async function editPromo(id) {
   if (!p) return;
   const row = document.getElementById('promorow-'+id);
   row.innerHTML = `
-    <div class="flex-1 space-y-2">
-      <input id="editPromoTitle-${id}" value="${p.title}" class="border p-1 rounded w-full">
-      <textarea id="editPromoDesc-${id}" class="border p-1 rounded w-full" rows="2">${p.description||''}</textarea>
-      <div class="flex gap-2">
-        <input type="date" id="editPromoStart-${id}" value="${p.start_date||''}" class="border p-1 rounded">
-        <input type="date" id="editPromoEnd-${id}" value="${p.end_date||''}" class="border p-1 rounded">
-      </div>
-      <input type="file" id="editPromoImg-${id}" accept="image/*" class="text-sm">
-    </div>
-    <div class="flex flex-col gap-1">
+    <td class="p-3"><input type="file" id="editPromoImg-${id}" accept="image/*" class="text-xs w-20"></td>
+    <td class="p-3"><input id="editPromoTitle-${id}" value="${p.title}" class="border p-1 rounded w-full"></td>
+    <td class="p-3"><textarea id="editPromoDesc-${id}" class="border p-1 rounded w-full" rows="2">${p.description||''}</textarea></td>
+    <td class="p-3">
+      <input type="date" id="editPromoStart-${id}" value="${p.start_date||''}" class="border p-1 rounded text-xs mb-1"><br>
+      <input type="date" id="editPromoEnd-${id}" value="${p.end_date||''}" class="border p-1 rounded text-xs">
+    </td>
+    <td class="p-3">-</td>
+    <td class="p-3">
       <button onclick="savePromo(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
-      <button onclick="renderPromotions()" class="text-gray-500 text-sm">取消</button>
-    </div>
+      <button onclick="renderPromotions()" class="text-gray-500 text-sm ml-1">取消</button>
+    </td>
   `;
 }
 async function savePromo(id) {
