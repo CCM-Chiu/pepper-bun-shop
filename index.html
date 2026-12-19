@@ -163,10 +163,42 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   <div id="freshSection" class="mb-12">
     <h3 class="text-2xl font-bold text-amber-800 mb-6 flex items-center gap-2" data-i18n="fresh_section">🔥 現烤熱食</h3>
     <div id="freshList" class="grid md:grid-cols-3 gap-8"></div>
+    <div id="freshCombo" class="mt-6 bg-amber-50 border-2 border-amber-300 rounded-xl p-4">
+      <h4 class="font-bold text-amber-800 mb-2">🎁 組合優惠</h4>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-bold">三色混搭組</p>
+          <p class="text-sm text-gray-600">越式+中式+芝士 各1顆</p>
+          <p class="text-xl font-black text-amber-700">110,000盾</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="changeComboQty('fresh',-1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">-</button>
+          <span id="freshComboQty" class="w-8 text-center font-bold">1</span>
+          <button onclick="changeComboQty('fresh',1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">+</button>
+          <button onclick="addComboToCart('fresh')" class="bg-amber-600 text-white px-4 py-2 rounded-full ml-2">加入購物車</button>
+        </div>
+      </div>
+    </div>
   </div>
   <div id="frozenSection">
     <h3 class="text-2xl font-bold text-blue-800 mb-6 flex items-center gap-2" data-i18n="frozen_section">❄️ 冷凍包</h3>
     <div id="frozenList" class="grid md:grid-cols-3 gap-8"></div>
+    <div id="frozenCombo" class="mt-6 bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
+      <h4 class="font-bold text-blue-800 mb-2">🎁 組合優惠</h4>
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="font-bold">三色混搭組</p>
+          <p class="text-sm text-gray-600">越式+中式+芝士 各1包（共12顆）</p>
+          <p class="text-xl font-black text-blue-700">400,000盾</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="changeComboQty('frozen',-1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">-</button>
+          <span id="frozenComboQty" class="w-8 text-center font-bold">1</span>
+          <button onclick="changeComboQty('frozen',1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">+</button>
+          <button onclick="addComboToCart('frozen')" class="bg-blue-600 text-white px-4 py-2 rounded-full ml-2">加入購物車</button>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 <div id="cartSidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform z-50 p-6 overflow-y-auto">
@@ -749,6 +781,26 @@ async function renderProducts() {
   document.getElementById('freshSection').classList.toggle('hidden', !fresh.length);
   document.getElementById('frozenSection').classList.toggle('hidden', !frozen.length);
 }
+const COMBO = {
+  fresh: {id: 'combo_fresh', name: '現烤三色混搭組', price: 110000, desc: '越式+中式+芝士 各1顆'},
+  frozen: {id: 'combo_frozen', name: '冷凍三色混搭組', price: 400000, desc: '越式+中式+芝士 各1包'}
+};
+function changeComboQty(type, delta) {
+  const el = document.getElementById(type+'ComboQty');
+  let qty = parseInt(el.textContent) + delta;
+  if (qty < 1) qty = 1;
+  el.textContent = qty;
+}
+function addComboToCart(type) {
+  const combo = COMBO[type];
+  const qty = parseInt(document.getElementById(type+'ComboQty').textContent);
+  const item = cart.find(i => i.id === combo.id);
+  if (item) item.qty += qty;
+  else cart.push({id: combo.id, name: combo.name, price: combo.price, qty: qty, isCombo: true});
+  saveCart(); updateCartUI();
+  document.getElementById(type+'ComboQty').textContent = 1;
+  alert('已加入購物車：' + combo.name + ' x' + qty);
+}
 function addToCart(id) {
   const item = cart.find(i => i.id === id);
   if (item) item.qty++; else cart.push({id, qty:1});
@@ -760,10 +812,18 @@ async function updateCartUI() {
   const itemsDiv = document.getElementById('cartItems');
   if (!cart.length) { itemsDiv.innerHTML = `<p class="text-gray-500">${t('cart_empty')}</p>`; document.getElementById('cartTotal').textContent = formatAmount(0); return; }
   itemsDiv.innerHTML = cart.map(item => {
+    if (item.isCombo) {
+      return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${item.name}</p><p class="text-sm text-gray-500">${item.price.toLocaleString()}盾 x ${item.qty}</p></div><div><button onclick="changeQty('${item.id}', -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty('${item.id}', 1)" class="px-2">+</button></div></div>`;
+    }
     const p = PRODUCTS.find(x => x.id === item.id);
     return `<div class="flex justify-between items-center mb-3"><div><p class="font-medium">${prodName(p)}</p><p class="text-sm text-gray-500">${formatPrice(p)} x ${item.qty}</p></div><div><button onclick="changeQty(${item.id}, -1)" class="px-2">-</button><span>${item.qty}</span><button onclick="changeQty(${item.id}, 1)" class="px-2">+</button></div></div>`;
   }).join('');
-  document.getElementById('cartTotal').textContent = formatAmountForLang(cart.reduce((s,i)=>{ const p = PRODUCTS.find(x=>x.id===i.id); return s + (p ? prodPrice(p)*i.qty : 0); },0), cartCurrencyLang());
+  const total = cart.reduce((s,i) => {
+    if (i.isCombo) return s + i.price * i.qty;
+    const p = PRODUCTS.find(x=>x.id===i.id);
+    return s + (p ? prodPrice(p)*i.qty : 0);
+  }, 0);
+  document.getElementById('cartTotal').textContent = formatAmountForLang(total, cartCurrencyLang());
 }
 function changeQty(id, delta) {
   const item = cart.find(i => i.id === id);
