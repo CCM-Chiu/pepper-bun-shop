@@ -164,18 +164,47 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <h3 class="text-2xl font-bold text-amber-800 mb-6 flex items-center gap-2" data-i18n="fresh_section">🔥 現烤熱食</h3>
     <div id="freshList" class="grid md:grid-cols-3 gap-8"></div>
     <div id="freshCombo" class="mt-6 bg-amber-50 border-2 border-amber-300 rounded-xl p-4">
-      <h4 class="font-bold text-amber-800 mb-2">🎁 組合優惠</h4>
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="font-bold">三色混搭組</p>
-          <p class="text-sm text-gray-600">越式+中式+芝士 各1顆</p>
-          <p class="text-xl font-black text-amber-700">110,000盾</p>
+      <h4 class="font-bold text-amber-800 mb-3">🎁 組合優惠</h4>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold">越式 買2送1</p><p class="text-sm text-gray-500">實得3顆</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-700">80,000</span>
+            <button onclick="changeComboQty('fresh_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="fresh_vnQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('fresh_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('fresh_vn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="changeComboQty('fresh',-1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">-</button>
-          <span id="freshComboQty" class="w-8 text-center font-bold">1</span>
-          <button onclick="changeComboQty('fresh',1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">+</button>
-          <button onclick="addComboToCart('fresh')" class="bg-amber-600 text-white px-4 py-2 rounded-full ml-2">加入購物車</button>
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold">中式 買2送1</p><p class="text-sm text-gray-500">實得3顆</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-700">100,000</span>
+            <button onclick="changeComboQty('fresh_cn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="fresh_cnQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('fresh_cn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('fresh_cn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold">芝士 買2送1</p><p class="text-sm text-gray-500">實得3顆</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-700">120,000</span>
+            <button onclick="changeComboQty('fresh_ch',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="fresh_chQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('fresh_ch',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('fresh_ch')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between bg-amber-100 p-3 rounded">
+          <div><p class="font-bold">三色混搭</p><p class="text-sm text-gray-500">越式+中式+芝士 各1顆</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-700">110,000</span>
+            <button onclick="changeComboQty('fresh_mix',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="fresh_mixQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('fresh_mix',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('fresh_mix')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
         </div>
       </div>
     </div>
@@ -184,18 +213,47 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <h3 class="text-2xl font-bold text-blue-800 mb-6 flex items-center gap-2" data-i18n="frozen_section">❄️ 冷凍包</h3>
     <div id="frozenList" class="grid md:grid-cols-3 gap-8"></div>
     <div id="frozenCombo" class="mt-6 bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
-      <h4 class="font-bold text-blue-800 mb-2">🎁 組合優惠</h4>
-      <div class="flex items-center justify-between">
-        <div>
-          <p class="font-bold">三色混搭組</p>
-          <p class="text-sm text-gray-600">越式+中式+芝士 各1包（共12顆）</p>
-          <p class="text-xl font-black text-blue-700">400,000盾</p>
+      <h4 class="font-bold text-blue-800 mb-3">🎁 組合優惠</h4>
+      <div class="space-y-3">
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold">越式 買2送1</p><p class="text-sm text-gray-500">實得3包(12顆)</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-blue-700">360,000</span>
+            <button onclick="changeComboQty('frozen_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="frozen_vnQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('frozen_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('frozen_vn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="changeComboQty('frozen',-1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">-</button>
-          <span id="frozenComboQty" class="w-8 text-center font-bold">1</span>
-          <button onclick="changeComboQty('frozen',1)" class="w-8 h-8 bg-gray-200 rounded-full font-bold">+</button>
-          <button onclick="addComboToCart('frozen')" class="bg-blue-600 text-white px-4 py-2 rounded-full ml-2">加入購物車</button>
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold">中式 買2送1</p><p class="text-sm text-gray-500">實得3包(12顆)</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-blue-700">400,000</span>
+            <button onclick="changeComboQty('frozen_cn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="frozen_cnQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('frozen_cn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('frozen_cn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold">芝士 買2送1</p><p class="text-sm text-gray-500">實得3包(12顆)</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-blue-700">440,000</span>
+            <button onclick="changeComboQty('frozen_ch',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="frozen_chQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('frozen_ch',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('frozen_ch')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between bg-blue-100 p-3 rounded">
+          <div><p class="font-bold">三色混搭</p><p class="text-sm text-gray-500">越式+中式+芝士 各1包</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-blue-700">400,000</span>
+            <button onclick="changeComboQty('frozen_mix',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="frozen_mixQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('frozen_mix',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('frozen_mix')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
+          </div>
         </div>
       </div>
     </div>
@@ -782,8 +840,14 @@ async function renderProducts() {
   document.getElementById('frozenSection').classList.toggle('hidden', !frozen.length);
 }
 const COMBO = {
-  fresh: {id: 'combo_fresh', name: '現烤三色混搭組', price: 110000, desc: '越式+中式+芝士 各1顆'},
-  frozen: {id: 'combo_frozen', name: '冷凍三色混搭組', price: 400000, desc: '越式+中式+芝士 各1包'}
+  fresh_vn: {id: 'combo_fresh_vn', name: '越式現烤 買2送1', price: 80000},
+  fresh_cn: {id: 'combo_fresh_cn', name: '中式現烤 買2送1', price: 100000},
+  fresh_ch: {id: 'combo_fresh_ch', name: '芝士現烤 買2送1', price: 120000},
+  fresh_mix: {id: 'combo_fresh_mix', name: '現烤三色混搭', price: 110000},
+  frozen_vn: {id: 'combo_frozen_vn', name: '越式冷凍 買2送1', price: 360000},
+  frozen_cn: {id: 'combo_frozen_cn', name: '中式冷凍 買2送1', price: 400000},
+  frozen_ch: {id: 'combo_frozen_ch', name: '芝士冷凍 買2送1', price: 440000},
+  frozen_mix: {id: 'combo_frozen_mix', name: '冷凍三色混搭', price: 400000}
 };
 function changeComboQty(type, delta) {
   const el = document.getElementById(type+'ComboQty');
