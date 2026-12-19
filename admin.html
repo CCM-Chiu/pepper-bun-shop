@@ -545,10 +545,13 @@ async function updateProduct(id) {
   const name = document.getElementById('name-'+id).value.trim();
   const desc = document.getElementById('desc-'+id).value.trim();
   const price = parseInt(document.getElementById('price-'+id).value);
-  const defaultCurrency = document.getElementById('currency-'+id).value || null;
+  const category = document.getElementById('cat-'+id).value;
+  const price_cn = document.getElementById('priceCn-'+id).value ? parseFloat(document.getElementById('priceCn-'+id).value) : null;
+  const price_en = document.getElementById('priceEn-'+id).value ? parseFloat(document.getElementById('priceEn-'+id).value) : null;
+  const price_vi = document.getElementById('priceVi-'+id).value ? parseFloat(document.getElementById('priceVi-'+id).value) : null;
   const fileInput = document.getElementById('img-'+id);
   if (!name || !price) return alert('請填寫名稱與價格');
-  let payload = {name, description: desc, price, default_currency: defaultCurrency};
+  let payload = {name, description: desc, price, category, price_cn, price_en, price_vi};
   if (fileInput.files && fileInput.files[0]) {
     const reader = new FileReader();
     payload.img = await new Promise(r => { reader.onload = e => r(e.target.result); reader.readAsDataURL(fileInput.files[0]); });
