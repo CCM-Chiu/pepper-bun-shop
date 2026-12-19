@@ -1156,16 +1156,18 @@ async function editProduct(id) {
   row.innerHTML = `
     <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded"></td>
     <td class="p-3"><input id="name-${id}" value="${p.name}" class="border p-1 rounded w-full"></td>
+    <td class="p-3">
+      <select id="cat-${id}" class="border p-1 rounded text-xs">
+        <option value="fresh" ${p.category!=='frozen'?'selected':''}>現烤</option>
+        <option value="frozen" ${p.category==='frozen'?'selected':''}>冷凍包</option>
+      </select>
+    </td>
     <td class="p-3"><input id="desc-${id}" value="${p.desc||''}" class="border p-1 rounded w-full"></td>
     <td class="p-3">
-      <input type="number" id="price-${id}" value="${p.price}" class="border p-1 rounded w-20 mb-1">
-      <select id="currency-${id}" class="border p-1 rounded text-xs w-full">
-        <option value="" ${!p.default_currency?'selected':''}>跟隨語系</option>
-        <option value="twd" ${p.default_currency==='twd'?'selected':''}>台幣</option>
-        <option value="usd" ${p.default_currency==='usd'?'selected':''}>美金</option>
-        <option value="vnd" ${p.default_currency==='vnd'?'selected':''}>越南盾</option>
-        <option value="cny" ${p.default_currency==='cny'?'selected':''}>人民幣</option>
-      </select>
+      <div class="text-xs mb-1">台幣: <input type="number" id="price-${id}" value="${p.price}" class="border p-1 rounded w-16"></div>
+      <div class="text-xs mb-1">人民幣: <input type="number" id="priceCn-${id}" value="${p.price_cn||''}" placeholder="選填" class="border p-1 rounded w-16"></div>
+      <div class="text-xs mb-1">美金: <input type="number" id="priceEn-${id}" value="${p.price_en||''}" placeholder="選填" class="border p-1 rounded w-16"></div>
+      <div class="text-xs">越南盾: <input type="number" id="priceVi-${id}" value="${p.price_vi||''}" placeholder="選填" class="border p-1 rounded w-16"></div>
     </td>
     <td class="p-3"><input id="img-${id}" type="file" accept="image/*" class="text-xs w-28"></td>
     <td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.hidden?'bg-gray-100':'bg-green-100'}">${p.hidden?'已下架':'上架中'}</span></td>
