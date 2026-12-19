@@ -156,7 +156,17 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 </section>
 
 <section class="hero-bg text-white py-16 text-center"><div class="container mx-auto"><h2 class="text-4xl font-black mb-2" data-i18n="brand_name">艋舺林董手工胡椒餅</h2><p class="text-xl mb-4" data-i18n="hero_sub1">純手工製作，美味一口接一口</p><p class="text-lg mb-6" data-i18n="hero_sub2">每週一、三、五新鮮開爐製作</p><a href="#menu" class="bg-amber-500 hover:bg-amber-600 text-white px-8 py-3 rounded-full text-lg font-bold" data-i18n="order_now">立即訂購</a></div></section>
-<section id="menu" class="container mx-auto px-4 py-12"><h2 class="text-4xl font-black text-center text-amber-900 mb-10" data-i18n="menu_heading">菜單 Menu</h2><div id="productList" class="grid md:grid-cols-3 gap-8"></div></section>
+<section id="menu" class="container mx-auto px-4 py-12">
+  <h2 class="text-4xl font-black text-center text-amber-900 mb-10" data-i18n="menu_heading">菜單 Menu</h2>
+  <div id="freshSection" class="mb-12">
+    <h3 class="text-2xl font-bold text-amber-800 mb-6 flex items-center gap-2">🔥 現烤熱食</h3>
+    <div id="freshList" class="grid md:grid-cols-3 gap-8"></div>
+  </div>
+  <div id="frozenSection">
+    <h3 class="text-2xl font-bold text-blue-800 mb-6 flex items-center gap-2">❄️ 冷凍包</h3>
+    <div id="frozenList" class="grid md:grid-cols-3 gap-8"></div>
+  </div>
+</section>
 <div id="cartSidebar" class="fixed top-0 right-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform z-50 p-6 overflow-y-auto">
   <div class="flex justify-between items-center mb-6"><h3 class="text-2xl font-bold" data-i18n="cart_title">購物車</h3><button onclick="toggleCart()" class="text-2xl">&times;</button></div>
   <div id="cartItems"></div>
@@ -713,9 +723,8 @@ async function renderPromotions() {
   ` : '').join('');
 }
 async function init() { applyI18n(); PRODUCTS = await getProducts(); renderProducts(); renderPromotions(); updateCartUI(); updateAuthUI(); }
-async function renderProducts() {
-  PRODUCTS = await getProducts();
-  document.getElementById('productList').innerHTML = PRODUCTS.filter(p => !p.hidden).map(p => `
+function productCard(p) {
+  return `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
       <img src="${p.img}" class="w-full h-48 object-cover cursor-pointer" onclick="openImg('${p.img}')">
       <div class="p-6">
@@ -726,8 +735,17 @@ async function renderProducts() {
           <button onclick="addToCart(${p.id})" class="bg-amber-600 text-white px-4 py-2 rounded-full hover:bg-amber-700">${t('add_to_cart')}</button>
         </div>
       </div>
-    </div>
-  `).join('');
+    </div>`;
+}
+async function renderProducts() {
+  PRODUCTS = await getProducts();
+  const visible = PRODUCTS.filter(p => !p.hidden);
+  const fresh = visible.filter(p => p.category !== 'frozen');
+  const frozen = visible.filter(p => p.category === 'frozen');
+  document.getElementById('freshList').innerHTML = fresh.map(productCard).join('') || '<p class="text-gray-400">暫無產品</p>';
+  document.getElementById('frozenList').innerHTML = frozen.map(productCard).join('') || '<p class="text-gray-400">暫無產品</p>';
+  document.getElementById('freshSection').classList.toggle('hidden', !fresh.length);
+  document.getElementById('frozenSection').classList.toggle('hidden', !frozen.length);
 }
 function addToCart(id) {
   const item = cart.find(i => i.id === id);
