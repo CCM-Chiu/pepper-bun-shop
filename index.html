@@ -103,7 +103,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <div class="mb-4 bg-amber-50 p-3 rounded">
       <label class="block text-sm font-bold mb-1">🎁 累積點數</label>
       <p id="profilePoints" class="text-2xl font-bold text-amber-700">0 點</p>
-      <p class="text-xs text-gray-500">每下1筆訂單累積1點，滿8點可兌換贈品</p>
+      <p class="text-xs text-gray-500">購買冷凍包組合優惠，一組1點，滿8點可兌換贈品</p>
     </div>
     <div class="mb-4">
       <label class="block text-sm font-bold mb-1" data-i18n="address_label">地址</label>
@@ -1000,14 +1000,17 @@ async function confirmPaymentAndOrder() {
     ui_lang: currentLang      // the customer's own site language at order time (for notification wording)
   }).select().single();
   if (error) { orderSubmitting = false; if(btn){btn.disabled=false;btn.textContent=t('confirm_paid');} return alert(t('alert_order_failed_prefix') + error.message); }
-  // Accumulate points
+  // Accumulate points for frozen combo purchases (1 point per combo)
   const currentUser = getCurrentUser();
   if (currentUser) {
-    const { data: userData } = await db.from('users').select('points').eq('username', currentUser.username).single();
-    const newPoints = (userData?.points || 0) + 1;
-    await db.from('users').update({points: newPoints}).eq('username', currentUser.username);
-    currentUser.points = newPoints;
-    setCurrentUser(currentUser);
+    const frozenComboPoints = cart.filter(i => i.isCombo && i.id && i.id.startsWith('combo_frozen')).reduce((s, i) => s + i.qty, 0);
+    if (frozenComboPoints > 0) {
+      const { data: userData } = await db.from('users').select('points').eq('username', currentUser.username).single();
+      const newPoints = (userData?.points || 0) + frozenComboPoints;
+      await db.from('users').update({points: newPoints}).eq('username', currentUser.username);
+      currentUser.points = newPoints;
+      setCurrentUser(currentUser);
+    }
   }
   cart = []; saveCart(); updateCartUI();
   document.getElementById('cartSidebar').classList.add('translate-x-full');
