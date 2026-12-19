@@ -167,27 +167,27 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <h4 class="font-bold text-amber-800 mb-3">🎁 組合優惠</h4>
       <div class="space-y-3">
         <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold">越式 買2送1</p><p class="text-sm text-gray-500">實得3顆</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-700">80,000</span>
-            <button onclick="changeComboQty('fresh_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="fresh_vnQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('fresh_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('fresh_vn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold">中式 買2送1</p><p class="text-sm text-gray-500">實得3顆</p></div>
+          <div><p class="font-bold" data-i18n="combo_cn_fresh">中式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3">實得3顆</p></div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-amber-700">100,000</span>
             <button onclick="changeComboQty('fresh_cn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
             <span id="fresh_cnQty" class="w-6 text-center">1</span>
             <button onclick="changeComboQty('fresh_cn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('fresh_cn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
+            <button onclick="addComboToCart('fresh_cn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
           </div>
         </div>
         <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold">芝士 買2送1</p><p class="text-sm text-gray-500">實得3顆</p></div>
+          <div><p class="font-bold" data-i18n="combo_vn_fresh">越式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3">實得3顆</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-700">80,000</span>
+            <button onclick="changeComboQty('fresh_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="fresh_vnQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('fresh_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('fresh_vn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold" data-i18n="combo_ch_fresh">芝士 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3">實得3顆</p></div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-amber-700">120,000</span>
             <button onclick="changeComboQty('fresh_ch',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
@@ -197,7 +197,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
           </div>
         </div>
         <div class="flex items-center justify-between bg-amber-100 p-3 rounded">
-          <div><p class="font-bold">三色混搭</p><p class="text-sm text-gray-500">越式+中式+芝士 各1顆</p></div>
+          <div><p class="font-bold" data-i18n="combo_mix">三色混搭</p><p class="text-sm text-gray-500" data-i18n="combo_mix_fresh_desc">中式+越式+芝士 各1顆</p></div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-amber-700">110,000</span>
             <button onclick="changeComboQty('fresh_mix',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
@@ -216,27 +216,27 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <h4 class="font-bold text-blue-800 mb-3">🎁 組合優惠</h4>
       <div class="space-y-3">
         <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold">越式 買2送1</p><p class="text-sm text-gray-500">實得3包(12顆)</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-blue-700">360,000</span>
-            <button onclick="changeComboQty('frozen_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="frozen_vnQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('frozen_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('frozen_vn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold">中式 買2送1</p><p class="text-sm text-gray-500">實得3包(12顆)</p></div>
+          <div><p class="font-bold" data-i18n="combo_cn_frozen">中式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3pack">實得3包(12顆)</p></div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-blue-700">400,000</span>
             <button onclick="changeComboQty('frozen_cn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
             <span id="frozen_cnQty" class="w-6 text-center">1</span>
             <button onclick="changeComboQty('frozen_cn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('frozen_cn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
+            <button onclick="addComboToCart('frozen_cn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
           </div>
         </div>
         <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold">芝士 買2送1</p><p class="text-sm text-gray-500">實得3包(12顆)</p></div>
+          <div><p class="font-bold" data-i18n="combo_vn_frozen">越式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3pack">實得3包(12顆)</p></div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-blue-700">360,000</span>
+            <button onclick="changeComboQty('frozen_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+            <span id="frozen_vnQty" class="w-6 text-center">1</span>
+            <button onclick="changeComboQty('frozen_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+            <button onclick="addComboToCart('frozen_vn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between bg-white p-3 rounded">
+          <div><p class="font-bold" data-i18n="combo_ch_frozen">芝士 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3pack">實得3包(12顆)</p></div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-blue-700">440,000</span>
             <button onclick="changeComboQty('frozen_ch',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
@@ -246,7 +246,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
           </div>
         </div>
         <div class="flex items-center justify-between bg-blue-100 p-3 rounded">
-          <div><p class="font-bold">三色混搭</p><p class="text-sm text-gray-500">越式+中式+芝士 各1包</p></div>
+          <div><p class="font-bold" data-i18n="combo_mix">三色混搭</p><p class="text-sm text-gray-500" data-i18n="combo_mix_frozen_desc">中式+越式+芝士 各1包</p></div>
           <div class="flex items-center gap-2">
             <span class="font-bold text-blue-700">400,000</span>
             <button onclick="changeComboQty('frozen_mix',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
@@ -309,7 +309,7 @@ const I18N = {
     menu_label: '選單 ▾', login: '登入', register: '註冊', lookup_order: '查詢訂單', profile: '個人資料',
     contact: '聯絡客服', change_pw: '修改密碼', admin_link: '後台管理', logout: '登出',
     hero_sub1: '純手工製作，美味一口接一口', hero_sub2: '每週一、三、五新鮮開爐製作', order_now: '立即訂購',
-    menu_heading: '菜單 Menu', fresh_section: '🔥 現烤熱食', frozen_section: '❄️ 冷凍包', add_to_cart: '加入購物車',
+    menu_heading: '菜單 Menu', fresh_section: '🔥 現烤熱食', frozen_section: '❄️ 冷凍包', combo_cn_fresh: '中式 買2送1', combo_vn_fresh: '越式 買2送1', combo_ch_fresh: '芝士 買2送1', combo_cn_frozen: '中式 買2送1', combo_vn_frozen: '越式 買2送1', combo_ch_frozen: '芝士 買2送1', combo_mix: '三色混搭', combo_get3: '實得3顆', combo_get3pack: '實得3包(12顆)', combo_mix_fresh_desc: '中式+越式+芝士 各1顆', combo_mix_frozen_desc: '中式+越式+芝士 各1包', add_btn: '加入', add_to_cart: '加入購物車',
     cart_title: '購物車', cart_empty: '購物車是空的', cart_total: '總計', checkout_btn: '結帳',
     verify_title: '帳號驗證', verify_your_code: '您的驗證碼是：', verify_hint: '請記下驗證碼，然後在下方輸入',
     verify_placeholder: '輸入驗證碼', verify_confirm: '確認驗證',
@@ -349,7 +349,7 @@ const I18N = {
     menu_label: '菜单 ▾', login: '登录', register: '注册', lookup_order: '查询订单', profile: '个人资料',
     contact: '联系客服', change_pw: '修改密码', admin_link: '后台管理', logout: '登出',
     hero_sub1: '纯手工制作，美味一口接一口', hero_sub2: '每周一、三、五新鲜开炉制作', order_now: '立即订购',
-    menu_heading: '菜单 Menu', fresh_section: '🔥 现烤热食', frozen_section: '❄️ 冷冻包', add_to_cart: '加入购物车',
+    menu_heading: '菜单 Menu', fresh_section: '🔥 现烤热食', frozen_section: '❄️ 冷冻包', combo_cn_fresh: '中式 买2送1', combo_vn_fresh: '越式 买2送1', combo_ch_fresh: '芝士 买2送1', combo_cn_frozen: '中式 买2送1', combo_vn_frozen: '越式 买2送1', combo_ch_frozen: '芝士 买2送1', combo_mix: '三色混搭', combo_get3: '实得3颗', combo_get3pack: '实得3包(12颗)', combo_mix_fresh_desc: '中式+越式+芝士 各1颗', combo_mix_frozen_desc: '中式+越式+芝士 各1包', add_btn: '加入', add_to_cart: '加入购物车',
     cart_title: '购物车', cart_empty: '购物车是空的', cart_total: '总计', checkout_btn: '结账',
     verify_title: '账号验证', verify_your_code: '您的验证码是：', verify_hint: '请记下验证码，然后在下方输入',
     verify_placeholder: '输入验证码', verify_confirm: '确认验证',
@@ -389,7 +389,7 @@ const I18N = {
     menu_label: 'Menu ▾', login: 'Log In', register: 'Register', lookup_order: 'Order Lookup', profile: 'Profile',
     contact: 'Contact Us', change_pw: 'Change Password', admin_link: 'Admin', logout: 'Log Out',
     hero_sub1: 'Handmade with care, delicious in every bite', hero_sub2: 'Freshly baked every Monday, Wednesday and Friday', order_now: 'Order Now',
-    menu_heading: 'Menu', fresh_section: '🔥 Fresh Baked', frozen_section: '❄️ Frozen Pack', add_to_cart: 'Add to Cart',
+    menu_heading: 'Menu', fresh_section: '🔥 Fresh Baked', frozen_section: '❄️ Frozen Pack', combo_cn_fresh: 'Chinese Buy 2 Get 1', combo_vn_fresh: 'Vietnamese Buy 2 Get 1', combo_ch_fresh: 'Cheese Buy 2 Get 1', combo_cn_frozen: 'Chinese Buy 2 Get 1', combo_vn_frozen: 'Vietnamese Buy 2 Get 1', combo_ch_frozen: 'Cheese Buy 2 Get 1', combo_mix: 'Mix Combo', combo_get3: 'Get 3 pcs', combo_get3pack: 'Get 3 packs (12 pcs)', combo_mix_fresh_desc: 'CN+VN+Cheese 1 each', combo_mix_frozen_desc: 'CN+VN+Cheese 1 pack each', add_btn: 'Add', add_to_cart: 'Add to Cart',
     cart_title: 'Cart', cart_empty: 'Your cart is empty', cart_total: 'Total', checkout_btn: 'Checkout',
     verify_title: 'Account Verification', verify_your_code: 'Your verification code is:', verify_hint: 'Please note the code and enter it below',
     verify_placeholder: 'Enter verification code', verify_confirm: 'Confirm',
@@ -429,7 +429,7 @@ const I18N = {
     menu_label: 'Menu ▾', login: 'Đăng nhập', register: 'Đăng ký', lookup_order: 'Tra cứu đơn hàng', profile: 'Hồ sơ cá nhân',
     contact: 'Liên hệ hỗ trợ', change_pw: 'Đổi mật khẩu', admin_link: 'Quản trị', logout: 'Đăng xuất',
     hero_sub1: 'Làm thủ công, ngon trong từng miếng', hero_sub2: 'Nướng mới mỗi Thứ Hai, Thứ Tư và Thứ Sáu', order_now: 'Đặt hàng ngay',
-    menu_heading: 'Thực đơn', fresh_section: '🔥 Nướng tươi', frozen_section: '❄️ Gói đông lạnh', add_to_cart: 'Thêm vào giỏ',
+    menu_heading: 'Thực đơn', fresh_section: '🔥 Nướng tươi', frozen_section: '❄️ Gói đông lạnh', combo_cn_fresh: 'Trung Hoa mua 2 tặng 1', combo_vn_fresh: 'Việt Nam mua 2 tặng 1', combo_ch_fresh: 'Phô mai mua 2 tặng 1', combo_cn_frozen: 'Trung Hoa mua 2 tặng 1', combo_vn_frozen: 'Việt Nam mua 2 tặng 1', combo_ch_frozen: 'Phô mai mua 2 tặng 1', combo_mix: 'Combo 3 vị', combo_get3: 'Được 3 cái', combo_get3pack: 'Được 3 gói (12 cái)', combo_mix_fresh_desc: 'TQ+VN+Phô mai mỗi loại 1', combo_mix_frozen_desc: 'TQ+VN+Phô mai mỗi gói 1', add_btn: 'Thêm', add_to_cart: 'Thêm vào giỏ',
     cart_title: 'Giỏ hàng', cart_empty: 'Giỏ hàng trống', cart_total: 'Tổng cộng', checkout_btn: 'Thanh toán',
     verify_title: 'Xác minh tài khoản', verify_your_code: 'Mã xác minh của bạn là:', verify_hint: 'Vui lòng ghi lại mã rồi nhập bên dưới',
     verify_placeholder: 'Nhập mã xác minh', verify_confirm: 'Xác nhận',
