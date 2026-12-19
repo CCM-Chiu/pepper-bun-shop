@@ -485,7 +485,7 @@
           </div>
         </div>
         <div id="usersListView">
-          <div class="bg-white rounded-xl shadow overflow-x-auto"><table class="w-full min-w-[500px]"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
+          <div class="bg-white rounded-xl shadow overflow-x-auto"><table class="w-full min-w-[500px]"><thead class="bg-gray-50"><tr><th class="p-3 text-left">帳號</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">群組</th><th class="p-3 text-left">點數</th><th class="p-3">操作</th></tr></thead><tbody id="usersTable"></tbody></table></div>
         </div>
         <div id="userDetailView" class="hidden bg-white p-6 rounded-xl shadow">
           <button onclick="backToUsers()" class="mb-4 text-amber-700">← 返回清單</button>
@@ -1715,7 +1715,7 @@ async function renderUsers() {
   document.getElementById('usersListView').classList.remove('hidden');
   document.getElementById('userDetailView').classList.add('hidden');
   const users = await getUsers();
-  document.getElementById('usersTable').innerHTML = users.map(u => `<tr class="border-t"><td class="p-3">${u.username}</td><td class="p-3">${u.name||'-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td><td class="p-3 space-x-3"><button onclick="viewUser(${u.id})" class="text-amber-700 text-sm font-bold">修改</button><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td></tr>`).join('');
+  document.getElementById('usersTable').innerHTML = users.map(u => `<tr class="border-t"><td class="p-3">${u.username}</td><td class="p-3">${u.name||'-'}</td><td class="p-3"><span class="px-2 py-1 rounded text-xs ${u.role==='admin'?'bg-red-100':'bg-blue-100'}">${u.role==='admin'?'管理員':'會員'}</span></td><td class="p-3 font-bold text-amber-700">${u.points||0}</td><td class="p-3 space-x-3"><button onclick="viewUser(${u.id})" class="text-amber-700 text-sm font-bold">修改</button><button onclick="delUser('${u.username}')" class="text-red-500 text-sm">刪除</button></td></tr>`).join('');
 }
 async function viewUser(id) {
   const { data: u } = await db.from('users').select('*').eq('id', id).single();
