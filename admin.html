@@ -136,7 +136,7 @@
         </div>
         <div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
           <table class="w-full min-w-[900px]">
-            <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">換圖</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">圖片</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">分類</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">換圖</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
             <tbody id="productsTable"></tbody>
           </table>
         </div>
@@ -1095,6 +1095,7 @@ async function renderProducts() {
     <tr class="border-t" id="prodrow-${p.id}">
       <td class="p-3"><img src="${p.img}" class="w-16 h-16 object-cover rounded" onerror="this.src='images/logo.jpg'"></td>
       <td class="p-3" id="pname-${p.id}">${p.name}</td>
+      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${p.category==='frozen'?'bg-blue-100 text-blue-700':'bg-amber-100 text-amber-700'}">${p.category==='frozen'?'冷凍包':'現烤'}</span></td>
       <td class="p-3" id="pdesc-${p.id}">${p.desc||''}</td>
       <td class="p-3" id="pprice-${p.id}">$${p.price}${p.default_currency ? `<br><span class="text-xs text-gray-400">固定幣別：${({twd:'台幣',usd:'美金',vnd:'越南盾',cny:'人民幣'})[p.default_currency]||p.default_currency}</span>` : ''}</td>
       <td class="p-3" id="pimg-${p.id}"><span class="text-xs text-gray-400">目前圖片</span></td>
