@@ -168,99 +168,13 @@ body { font-family: 'Noto Sans TC', sans-serif; }
   <div id="freshSection" class="mb-12">
     <h3 class="text-2xl font-bold text-amber-800 mb-6 flex items-center gap-2" data-i18n="fresh_section">🔥 現烤熱食</h3>
     <div id="freshList" class="grid md:grid-cols-3 gap-8"></div>
-    <div id="freshCombo" class="mt-6 bg-amber-50 border-2 border-amber-300 rounded-xl p-4">
-      <h4 class="font-bold text-amber-800 mb-3">🎁 組合優惠</h4>
-      <div class="space-y-3">
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_cn_fresh">中式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3">實得3顆</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-700">100,000</span>
-            <button onclick="changeComboQty('fresh_cn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="fresh_cnQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('fresh_cn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('fresh_cn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_vn_fresh">越式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3">實得3顆</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-700">80,000</span>
-            <button onclick="changeComboQty('fresh_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="fresh_vnQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('fresh_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('fresh_vn')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_ch_fresh">芝士 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3">實得3顆</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-700">120,000</span>
-            <button onclick="changeComboQty('fresh_ch',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="fresh_chQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('fresh_ch',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('fresh_ch')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-amber-100 p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_mix">三色混搭</p><p class="text-sm text-gray-500" data-i18n="combo_mix_fresh_desc">中式+越式+芝士 各1顆</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-700">110,000</span>
-            <button onclick="changeComboQty('fresh_mix',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="fresh_mixQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('fresh_mix',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('fresh_mix')" class="bg-amber-600 text-white px-3 py-1 rounded text-sm">加入</button>
-          </div>
-        </div>
-      </div>
+    <div id="freshComboList"></div>
     </div>
   </div>
   <div id="frozenSection">
     <h3 class="text-2xl font-bold text-blue-800 mb-6 flex items-center gap-2" data-i18n="frozen_section">❄️ 冷凍包</h3>
     <div id="frozenList" class="grid md:grid-cols-3 gap-8"></div>
-    <div id="frozenCombo" class="mt-6 bg-blue-50 border-2 border-blue-300 rounded-xl p-4">
-      <h4 class="font-bold text-blue-800 mb-3">🎁 組合優惠</h4>
-      <div class="space-y-3">
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_cn_frozen">中式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3pack">實得3包(12顆)</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-blue-700">400,000</span>
-            <button onclick="changeComboQty('frozen_cn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="frozen_cnQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('frozen_cn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('frozen_cn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_vn_frozen">越式 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3pack">實得3包(12顆)</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-blue-700">360,000</span>
-            <button onclick="changeComboQty('frozen_vn',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="frozen_vnQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('frozen_vn',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('frozen_vn')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm" data-i18n="add_btn">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-white p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_ch_frozen">芝士 買2送1</p><p class="text-sm text-gray-500" data-i18n="combo_get3pack">實得3包(12顆)</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-blue-700">440,000</span>
-            <button onclick="changeComboQty('frozen_ch',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="frozen_chQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('frozen_ch',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('frozen_ch')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between bg-blue-100 p-3 rounded">
-          <div><p class="font-bold" data-i18n="combo_mix">三色混搭</p><p class="text-sm text-gray-500" data-i18n="combo_mix_frozen_desc">中式+越式+芝士 各1包</p></div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-blue-700">400,000</span>
-            <button onclick="changeComboQty('frozen_mix',-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
-            <span id="frozen_mixQty" class="w-6 text-center">1</span>
-            <button onclick="changeComboQty('frozen_mix',1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
-            <button onclick="addComboToCart('frozen_mix')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm">加入</button>
-          </div>
-        </div>
-      </div>
+    <div id="frozenComboList"></div>
     </div>
   </div>
 </section>
@@ -820,7 +734,7 @@ async function renderPromotions() {
     </div>
   ` : '').join('');
 }
-async function init() { applyI18n(); PRODUCTS = await getProducts(); renderProducts(); renderPromotions(); updateCartUI(); updateAuthUI(); }
+async function init() { applyI18n(); PRODUCTS = await getProducts(); renderProducts(); renderPromotions(); await loadCombos(); updateCartUI(); updateAuthUI(); }
 function productCard(p) {
   return `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
@@ -845,31 +759,66 @@ async function renderProducts() {
   document.getElementById('freshSection').classList.toggle('hidden', !fresh.length);
   document.getElementById('frozenSection').classList.toggle('hidden', !frozen.length);
 }
-const COMBO = {
-  fresh_vn: {id: 'combo_fresh_vn', name: '越式現烤 買2送1', price: 80000},
-  fresh_cn: {id: 'combo_fresh_cn', name: '中式現烤 買2送1', price: 100000},
-  fresh_ch: {id: 'combo_fresh_ch', name: '芝士現烤 買2送1', price: 120000},
-  fresh_mix: {id: 'combo_fresh_mix', name: '現烤三色混搭', price: 110000},
-  frozen_vn: {id: 'combo_frozen_vn', name: '越式冷凍 買2送1', price: 360000},
-  frozen_cn: {id: 'combo_frozen_cn', name: '中式冷凍 買2送1', price: 400000},
-  frozen_ch: {id: 'combo_frozen_ch', name: '芝士冷凍 買2送1', price: 440000},
-  frozen_mix: {id: 'combo_frozen_mix', name: '冷凍三色混搭', price: 400000}
-};
-function changeComboQty(type, delta) {
-  const el = document.getElementById(type+'ComboQty');
+let COMBOS = [];
+async function loadCombos() {
+  const { data } = await db.from('combos').select('*').eq('enabled', true).order('sort_order');
+  COMBOS = data || [];
+  renderComboSection('fresh');
+  renderComboSection('frozen');
+}
+function getComboName(c) {
+  if (currentLang === 'zh') return c.name;
+  return c['name_' + currentLang] || c.name;
+}
+function getComboDesc(c) {
+  if (currentLang === 'zh') return c.description || '';
+  return c['description_' + currentLang] || c.description || '';
+}
+function renderComboSection(cat) {
+  const list = COMBOS.filter(c => c.category === cat);
+  const container = document.getElementById(cat + 'ComboList');
+  if (!container) return;
+  if (!list.length) { container.innerHTML = ''; return; }
+  const bg = cat === 'fresh' ? 'amber' : 'blue';
+  container.innerHTML = `
+    <div class="mt-6 bg-${bg}-50 border-2 border-${bg}-300 rounded-xl p-4">
+      <h4 class="font-bold text-${bg}-800 mb-3">🎁 組合優惠</h4>
+      <div class="space-y-3">
+        ${list.map(c => `
+          <div class="flex items-center justify-between bg-white p-3 rounded">
+            <div>
+              <p class="font-bold">${getComboName(c)}</p>
+              <p class="text-sm text-gray-500">${getComboDesc(c)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-${bg}-700">${c.price.toLocaleString()}</span>
+              <button onclick="changeComboQty(${c.id},-1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">-</button>
+              <span id="comboQty_${c.id}" class="w-6 text-center">1</span>
+              <button onclick="changeComboQty(${c.id},1)" class="w-6 h-6 bg-gray-200 rounded-full text-sm">+</button>
+              <button onclick="addComboToCart(${c.id})" class="bg-${bg}-600 text-white px-3 py-1 rounded text-sm">${t('add_btn') || '加入'}</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+}
+function changeComboQty(id, delta) {
+  const el = document.getElementById('comboQty_' + id);
   let qty = parseInt(el.textContent) + delta;
   if (qty < 1) qty = 1;
   el.textContent = qty;
 }
-function addComboToCart(type) {
-  const combo = COMBO[type];
-  const qty = parseInt(document.getElementById(type+'ComboQty').textContent);
-  const item = cart.find(i => i.id === combo.id);
+function addComboToCart(id) {
+  const combo = COMBOS.find(c => c.id === id);
+  if (!combo) return;
+  const qty = parseInt(document.getElementById('comboQty_' + id).textContent);
+  const cartId = 'combo_' + id;
+  const item = cart.find(i => i.id === cartId);
   if (item) item.qty += qty;
-  else cart.push({id: combo.id, name: combo.name, price: combo.price, qty: qty, isCombo: true});
+  else cart.push({id: cartId, name: getComboName(combo), price: combo.price, qty: qty, isCombo: true, points: combo.points || 0, category: combo.category});
   saveCart(); updateCartUI();
-  document.getElementById(type+'ComboQty').textContent = 1;
-  alert('已加入購物車：' + combo.name + ' x' + qty);
+  document.getElementById('comboQty_' + id).textContent = 1;
+  alert('已加入購物車：' + getComboName(combo) + ' x' + qty);
 }
 function addToCart(id) {
   const item = cart.find(i => i.id === id);
@@ -1003,10 +952,10 @@ async function confirmPaymentAndOrder() {
   // Accumulate points for frozen combo purchases (1 point per combo)
   const currentUser = getCurrentUser();
   if (currentUser) {
-    const frozenComboPoints = cart.filter(i => i.isCombo && i.id && i.id.startsWith('combo_frozen')).reduce((s, i) => s + i.qty, 0);
-    if (frozenComboPoints > 0) {
+    const earnedPoints = cart.filter(i => i.isCombo).reduce((s, i) => s + (i.points || 0) * i.qty, 0);
+    if (earnedPoints > 0) {
       const { data: userData } = await db.from('users').select('points').eq('username', currentUser.username).single();
-      const newPoints = (userData?.points || 0) + frozenComboPoints;
+      const newPoints = (userData?.points || 0) + earnedPoints;
       await db.from('users').update({points: newPoints}).eq('username', currentUser.username);
       currentUser.points = newPoints;
       setCurrentUser(currentUser);
