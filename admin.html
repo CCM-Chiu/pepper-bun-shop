@@ -48,6 +48,7 @@
       <button onclick="showTab('orders')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">📋</span><span class="text-xs mt-1 leading-tight text-center">訂單<br>管理</span></button>
       <button onclick="showTab('products')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">📦</span><span class="text-xs mt-1 leading-tight text-center">產品<br>上架</span></button>
       <button onclick="showTab('promotions')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">🎉</span><span class="text-xs mt-1 leading-tight text-center">促銷<br>專案</span></button>
+      <button onclick="showTab('combos')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">🎁</span><span class="text-xs mt-1 leading-tight text-center">組合<br>優惠</span></button>
       <button onclick="showTab('inventory')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">📦</span><span class="text-xs mt-1 leading-tight text-center">備料<br>庫存</span></button>
       <button onclick="showTab('suppliers')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">🏭</span><span class="text-xs mt-1 leading-tight text-center">供貨<br>廠商</span></button>
       <button onclick="showTab('costs')" class="w-full flex flex-col items-center justify-center text-center p-1 hover:bg-amber-100 rounded mb-1"><span class="text-xl">💰</span><span class="text-xs mt-1 leading-tight text-center">成本<br>營利</span></button>
@@ -177,6 +178,42 @@
           </table>
         </div>
         <p class="text-sm text-gray-500 mt-4">修改後前台會同步更新。只顯示期間內的促銷。</p>
+      </div>
+      <div id="tab-combos" class="hidden">
+        <h2 class="text-2xl font-bold mb-4">組合優惠管理</h2>
+        <button onclick="openAddCombo()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded">＋ 新增組合</button>
+        <div id="addComboModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div class="bg-white p-6 rounded-xl w-96 max-h-[90vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">新增組合優惠</h3>
+            <div class="space-y-3">
+              <select id="comboCat" class="border p-2 rounded w-full">
+                <option value="fresh">現烤熱食</option>
+                <option value="frozen">冷凍包</option>
+              </select>
+              <input id="comboName" placeholder="名稱（繁體）*" class="border p-2 rounded w-full">
+              <input id="comboNameCn" placeholder="名稱（簡體）" class="border p-2 rounded w-full">
+              <input id="comboNameEn" placeholder="名稱（英文）" class="border p-2 rounded w-full">
+              <input id="comboNameVi" placeholder="名稱（越南文）" class="border p-2 rounded w-full">
+              <input id="comboDesc" placeholder="說明（繁體）" class="border p-2 rounded w-full">
+              <input id="comboDescCn" placeholder="說明（簡體）" class="border p-2 rounded w-full">
+              <input id="comboDescEn" placeholder="說明（英文）" class="border p-2 rounded w-full">
+              <input id="comboDescVi" placeholder="說明（越南文）" class="border p-2 rounded w-full">
+              <input id="comboPrice" type="number" placeholder="價格 *" class="border p-2 rounded w-full">
+              <input id="comboPoints" type="number" placeholder="可獲得點數" value="0" class="border p-2 rounded w-full">
+              <input id="comboSort" type="number" placeholder="排序" value="0" class="border p-2 rounded w-full">
+            </div>
+            <div class="flex gap-3 mt-4">
+              <button onclick="closeAddCombo()" class="flex-1 border py-2 rounded">取消</button>
+              <button onclick="addCombo()" class="flex-1 bg-green-600 text-white py-2 rounded">新增</button>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow overflow-x-auto">
+          <table class="w-full min-w-[800px]">
+            <thead class="bg-gray-50"><tr><th class="p-3 text-left">分類</th><th class="p-3 text-left">名稱</th><th class="p-3 text-left">說明</th><th class="p-3 text-left">價格</th><th class="p-3 text-left">點數</th><th class="p-3 text-left">狀態</th><th class="p-3">操作</th></tr></thead>
+            <tbody id="combosTable"></tbody>
+          </table>
+        </div>
       </div>
       <div id="tab-customers" class="hidden">
         <h2 class="text-2xl font-bold mb-4">客戶消費排行</h2>
@@ -971,6 +1008,98 @@ async function delPromo(id) {
   await db.from('promotions').delete().eq('id', id);
   renderPromotions();
 }
+async function getCombos() {
+  const { data } = await db.from('combos').select('*').order('sort_order');
+  return data || [];
+}
+async function renderCombos() {
+  const combos = await getCombos();
+  document.getElementById('combosTable').innerHTML = combos.map(c => `
+    <tr class="border-t" id="comborow-${c.id}">
+      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${c.category==='frozen'?'bg-blue-100 text-blue-700':'bg-amber-100 text-amber-700'}">${c.category==='frozen'?'冷凍':'現烤'}</span></td>
+      <td class="p-3">${c.name}</td>
+      <td class="p-3 text-sm">${c.description||'-'}</td>
+      <td class="p-3">${c.price.toLocaleString()}</td>
+      <td class="p-3">${c.points||0}</td>
+      <td class="p-3"><span class="px-2 py-1 rounded text-xs ${c.enabled?'bg-green-100':'bg-gray-100'}">${c.enabled?'啟用':'停用'}</span></td>
+      <td class="p-3 whitespace-nowrap">
+        <button onclick="editCombo(${c.id})" class="text-amber-700 text-sm">修改</button>
+        <button onclick="toggleCombo(${c.id}, ${!!c.enabled})" class="text-blue-500 text-sm ml-2">${c.enabled?'停用':'啟用'}</button>
+        <button onclick="delCombo(${c.id})" class="text-red-500 text-sm ml-2">刪除</button>
+      </td>
+    </tr>
+  `).join('');
+}
+function openAddCombo() { document.getElementById('addComboModal').classList.remove('hidden'); }
+function closeAddCombo() { document.getElementById('addComboModal').classList.add('hidden'); }
+async function addCombo() {
+  const name = document.getElementById('comboName').value.trim();
+  const price = parseInt(document.getElementById('comboPrice').value);
+  if (!name || !price) return alert('請填寫名稱與價格');
+  const payload = {
+    category: document.getElementById('comboCat').value,
+    name,
+    name_cn: document.getElementById('comboNameCn').value.trim() || null,
+    name_en: document.getElementById('comboNameEn').value.trim() || null,
+    name_vi: document.getElementById('comboNameVi').value.trim() || null,
+    description: document.getElementById('comboDesc').value.trim() || null,
+    description_cn: document.getElementById('comboDescCn').value.trim() || null,
+    description_en: document.getElementById('comboDescEn').value.trim() || null,
+    description_vi: document.getElementById('comboDescVi').value.trim() || null,
+    price,
+    points: parseInt(document.getElementById('comboPoints').value) || 0,
+    sort_order: parseInt(document.getElementById('comboSort').value) || 0
+  };
+  const { error } = await db.from('combos').insert(payload);
+  if (error) return alert('新增失敗：' + error.message);
+  closeAddCombo();
+  ['comboName','comboNameCn','comboNameEn','comboNameVi','comboDesc','comboDescCn','comboDescEn','comboDescVi','comboPrice','comboPoints','comboSort'].forEach(id => document.getElementById(id).value = '');
+  renderCombos();
+}
+async function editCombo(id) {
+  const combos = await getCombos();
+  const c = combos.find(x => x.id === id);
+  if (!c) return;
+  const row = document.getElementById('comborow-'+id);
+  row.innerHTML = `
+    <td class="p-3">
+      <select id="editCat-${id}" class="border p-1 rounded text-xs">
+        <option value="fresh" ${c.category!=='frozen'?'selected':''}>現烤</option>
+        <option value="frozen" ${c.category==='frozen'?'selected':''}>冷凍</option>
+      </select>
+    </td>
+    <td class="p-3"><input id="editName-${id}" value="${c.name}" class="border p-1 rounded w-full"></td>
+    <td class="p-3"><input id="editDesc-${id}" value="${c.description||''}" class="border p-1 rounded w-full"></td>
+    <td class="p-3"><input type="number" id="editPrice-${id}" value="${c.price}" class="border p-1 rounded w-20"></td>
+    <td class="p-3"><input type="number" id="editPoints-${id}" value="${c.points||0}" class="border p-1 rounded w-16"></td>
+    <td class="p-3">-</td>
+    <td class="p-3">
+      <button onclick="saveCombo(${id})" class="bg-amber-600 text-white px-2 py-1 rounded text-sm">儲存</button>
+      <button onclick="renderCombos()" class="text-gray-500 text-sm ml-1">取消</button>
+    </td>
+  `;
+}
+async function saveCombo(id) {
+  const payload = {
+    category: document.getElementById('editCat-'+id).value,
+    name: document.getElementById('editName-'+id).value.trim(),
+    description: document.getElementById('editDesc-'+id).value.trim(),
+    price: parseInt(document.getElementById('editPrice-'+id).value),
+    points: parseInt(document.getElementById('editPoints-'+id).value) || 0
+  };
+  if (!payload.name || !payload.price) return alert('請填寫名稱與價格');
+  await db.from('combos').update(payload).eq('id', id);
+  renderCombos();
+}
+async function toggleCombo(id, enabled) {
+  await db.from('combos').update({enabled: !enabled}).eq('id', id);
+  renderCombos();
+}
+async function delCombo(id) {
+  if (!confirm('確定刪除？')) return;
+  await db.from('combos').delete().eq('id', id);
+  renderCombos();
+}
 function checkAuth() {
   const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
   if (user && user.role === 'admin') { document.getElementById('adminPanel').classList.remove('hidden'); showUserInfo(user); showTab('dashboard'); }
@@ -993,11 +1122,12 @@ async function login() {
 }
 function logout() { localStorage.removeItem('currentUser'); location.href = 'index.html'; }
 function showTab(tab) {
-  ['dashboard','products','promotions','customers','orders','inventory','suppliers','costs','payments','settings','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
+  ['dashboard','products','promotions','combos','customers','orders','inventory','suppliers','costs','payments','settings','users'].forEach(t => document.getElementById('tab-'+t).classList.add('hidden'));
   document.getElementById('tab-'+tab).classList.remove('hidden');
   if (tab === 'dashboard') renderDashboard();
   if (tab === 'products') renderProducts();
   if (tab === 'promotions') renderPromotions();
+  if (tab === 'combos') renderCombos();
   if (tab === 'customers') renderCustomers();
   if (tab === 'orders') renderOrders();
   if (tab === 'inventory') renderInventory();
