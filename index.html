@@ -538,16 +538,26 @@ async function doAuth() {
     return alert('登入失敗：' + error.message);
   }
   // Fetch or create user profile
-  let { data: userProfile } = await db.from('users').select('*').eq('email', email).single();
+  let userProfile = null;
+  try {
+    const { data } = await db.from('users').select('*').eq('email', email).single();
+    userProfile = data;
+  } catch(e) {}
   if (!userProfile) {
-    await db.from('users').insert({
-      username: email,
-      email: email,
-      role: 'member',
-      name: email.split('@')[0]
-    });
-    const res = await db.from('users').select('*').eq('email', email).single();
-    userProfile = res.data;
+    try {
+      await db.from('users').insert({
+        username: email,
+        email: email,
+        role: 'member',
+        name: email.split('@')[0]
+      });
+      const { data } = await db.from('users').select('*').eq('email', email).single();
+      userProfile = data;
+    } catch(e) {}
+  }
+  // Fallback: create a basic user object so UI updates
+  if (!userProfile) {
+    userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
   }
   setCurrentUser(userProfile);
   document.getElementById('authUser').value = '';
@@ -748,8 +758,15 @@ async function init() {
   const { data: { session } } = await db.auth.getSession();
   if (session) {
     const email = session.user.email;
-    let { data: userProfile } = await db.from('users').select('*').eq('email', email).single();
-    if (userProfile) setCurrentUser(userProfile);
+    let userProfile = null;
+    try {
+      const { data } = await db.from('users').select('*').eq('email', email).single();
+      userProfile = data;
+    } catch(e) {}
+    if (!userProfile) {
+      userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
+    }
+    setCurrentUser(userProfile);
   }
   updateAuthUI();
 }
