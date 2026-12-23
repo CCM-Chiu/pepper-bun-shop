@@ -128,9 +128,18 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <div id="changePwModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
     <h3 class="text-2xl font-bold mb-4" data-i18n="change_pw">修改密碼</h3>
-    <input id="oldPass" type="password" data-i18n-placeholder="old_pass_placeholder" placeholder="舊密碼" class="w-full border p-3 mb-3 rounded">
-    <input id="newPass" type="password" data-i18n-placeholder="new_pass_placeholder" placeholder="新密碼" class="w-full border p-3 mb-3 rounded">
-    <input id="confirmPass" type="password" data-i18n-placeholder="confirm_pass_placeholder" placeholder="確認新密碼" class="w-full border p-3 mb-4 rounded">
+    <div class="relative mb-3">
+      <input id="oldPass" type="password" placeholder="舊密碼" class="w-full border p-3 rounded pr-10">
+      <button type="button" onclick="toggleField('oldPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">👁️</button>
+    </div>
+    <div class="relative mb-3">
+      <input id="newPass" type="password" placeholder="新密碼" class="w-full border p-3 rounded pr-10">
+      <button type="button" onclick="toggleField('newPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">👁️</button>
+    </div>
+    <div class="relative mb-4">
+      <input id="confirmPass" type="password" placeholder="確認新密碼" class="w-full border p-3 rounded pr-10">
+      <button type="button" onclick="toggleField('confirmPass')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">👁️</button>
+    </div>
     <div class="flex gap-3"><button onclick="closeChangePw()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button><button onclick="changePassword()" class="flex-1 bg-blue-600 text-white py-2 rounded font-bold" data-i18n="confirm_change">確認修改</button></div>
   </div>
 </div>
@@ -543,6 +552,10 @@ function setLoginAttempts(username, attempts) {
   const data = JSON.parse(localStorage.getItem('loginAttempts') || '{}');
   data[username] = attempts;
   localStorage.setItem('loginAttempts', JSON.stringify(data));
+}
+function toggleField(id) {
+  const input = document.getElementById(id);
+  if (input) input.type = input.type === 'password' ? 'text' : 'password';
 }
 function togglePassVisibility() {
   const input = document.getElementById('authPass');
