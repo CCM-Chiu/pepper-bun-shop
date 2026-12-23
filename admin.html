@@ -1877,7 +1877,11 @@ async function viewUser(id) {
     <div class="grid md:grid-cols-2 gap-4 mb-4">
       <div><label class="block text-sm font-bold mb-1">姓名</label><input id="editName" value="${u.name||''}" class="border p-2 rounded w-full"></div>
       <div><label class="block text-sm font-bold mb-1">電話</label><input id="editPhone" value="${u.phone||''}" class="border p-2 rounded w-full"></div>
-      <div><label class="block text-sm font-bold mb-1">Email</label><input id="editEmail" value="${u.email||''}" class="border p-2 rounded w-full"></div>
+      <div>
+        <label class="block text-sm font-bold mb-1">Email</label>
+        <input id="editEmail" value="${u.email||''}" class="border p-2 rounded w-full">
+        <p class="text-xs mt-1 ${u.verified ? 'text-green-600' : 'text-red-500'}">${u.verified ? '✓ 已驗證' : '✗ 未驗證'}</p>
+      </div>
       <div class="md:col-span-2"><label class="block text-sm font-bold mb-1">地址</label><input id="editAddress" value="${u.address||''}" class="border p-2 rounded w-full"></div>
       <div><label class="block text-sm font-bold mb-1">群組</label>
         <select id="editRole" class="border p-2 rounded w-full">
