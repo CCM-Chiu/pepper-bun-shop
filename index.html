@@ -485,6 +485,10 @@ function openAuth(mode) {
   document.getElementById('authTitle').textContent = mode === 'login' ? t('auth_login_title') : t('auth_register_title');
   const hint = document.getElementById('authEmailHint');
   if (hint) hint.textContent = mode === 'login' ? '請使用註冊時填寫的 Email 登入' : '請輸入有效的 Email，註冊後需到信箱驗證';
+  const emailInput = document.getElementById('authUser');
+  const passInput = document.getElementById('authPass');
+  if (emailInput) emailInput.placeholder = mode === 'login' ? '請輸入已註冊的 Email' : '請輸入要註冊的 Email';
+  if (passInput) passInput.placeholder = mode === 'login' ? '請輸入密碼' : '請設定密碼（至少6碼）';
   document.getElementById('authSubmit').textContent = mode === 'login' ? t('login') : t('register');
   document.getElementById('authModal').classList.remove('hidden');
 }
