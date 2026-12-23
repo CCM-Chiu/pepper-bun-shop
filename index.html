@@ -227,6 +227,9 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <script>
 const SUPABASE_URL = 'https://hbrjzaqbchjnrwmbedwz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_e8ta6cR9ZpDSOcbNtfiNrQ_zVLBHwJP';
+// Fixed production URL for email-confirmation links, so testing from localhost or any other
+// origin never produces a broken verification link — always send people back to the real site.
+const SITE_URL = 'https://ccm-chiu.github.io/pepper-bun-shop/';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 emailjs.init("XFphbJmE0tVNT_iyR");
 
@@ -561,7 +564,7 @@ async function doAuth() {
     const { data, error } = await db.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: window.location.origin }
+      options: { emailRedirectTo: SITE_URL }
     });
     if (error) return alert('註冊失敗：' + error.message);
     // Create corresponding record in users table, unless one already exists for this email
@@ -590,7 +593,7 @@ async function doAuth() {
     // of just showing a generic failure.
     const { data: oldMember } = await db.from('users').select('id').eq('email', email).maybeSingle();
     if (oldMember && confirm('登入失敗，偵測到您是舊會員尚未設定新密碼。是否要用剛才輸入的密碼設定帳號並寄送驗證信？')) {
-      const { error: suErr } = await db.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+      const { error: suErr } = await db.auth.signUp({ email, password, options: { emailRedirectTo: SITE_URL } });
       if (suErr) return alert('設定失敗：' + suErr.message);
       alert(t('alert_verify_mail_sent'));
       return;
@@ -723,7 +726,7 @@ async function sendVerificationEmail() {
   if (!user || !user.email) return;
   const pass = document.getElementById('profileVerifyPass').value;
   if (!pass || pass.length < 8) return alert('密碼至少需要 8 碼');
-  const { error } = await db.auth.signUp({ email: user.email, password: pass, options: { emailRedirectTo: window.location.origin } });
+  const { error } = await db.auth.signUp({ email: user.email, password: pass, options: { emailRedirectTo: SITE_URL } });
   if (error) return alert('設定失敗：' + error.message);
   alert(t('alert_verify_mail_sent'));
 }
