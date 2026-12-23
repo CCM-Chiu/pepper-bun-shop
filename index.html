@@ -544,25 +544,25 @@ async function doAuth() {
     document.getElementById('authPass').value = '';
     return alert('登入失敗：' + error.message);
   }
-  // Fetch or create user profile
+  // Fetch user profile by email or username
   let userProfile = null;
-  try {
-    const { data } = await db.from('users').select('*').eq('email', email).single();
-    userProfile = data;
-  } catch(e) {}
+  const { data: byEmail } = await db.from('users').select('*').eq('email', email).maybeSingle();
+  if (byEmail) userProfile = byEmail;
   if (!userProfile) {
-    try {
-      await db.from('users').insert({
-        username: email,
-        email: email,
-        role: 'member',
-        name: email.split('@')[0]
-      });
-      const { data } = await db.from('users').select('*').eq('email', email).single();
-      userProfile = data;
-    } catch(e) {}
+    const { data: byUsername } = await db.from('users').select('*').eq('username', email).maybeSingle();
+    if (byUsername) userProfile = byUsername;
   }
-  // Fallback: create a basic user object so UI updates
+  if (!userProfile) {
+    // Create new profile
+    await db.from('users').insert({
+      username: email,
+      email: email,
+      role: 'member',
+      name: email.split('@')[0]
+    });
+    const { data } = await db.from('users').select('*').eq('email', email).maybeSingle();
+    userProfile = data;
+  }
   if (!userProfile) {
     userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
   }
@@ -766,10 +766,12 @@ async function init() {
   if (session) {
     const email = session.user.email;
     let userProfile = null;
-    try {
-      const { data } = await db.from('users').select('*').eq('email', email).single();
-      userProfile = data;
-    } catch(e) {}
+    const { data: byEmail } = await db.from('users').select('*').eq('email', email).maybeSingle();
+    if (byEmail) userProfile = byEmail;
+    if (!userProfile) {
+      const { data: byUsername } = await db.from('users').select('*').eq('username', email).maybeSingle();
+      if (byUsername) userProfile = byUsername;
+    }
     if (!userProfile) {
       userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
     }
