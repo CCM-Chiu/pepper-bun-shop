@@ -77,7 +77,7 @@ body { font-family: 'Noto Sans TC', sans-serif; }
     <h3 id="authTitle" class="text-2xl font-bold mb-4" data-i18n="auth_login_title">會員登入</h3>
     <label class="block text-sm font-bold mb-1">Email</label>
     <input id="authUser" type="email" placeholder="請輸入註冊時的 Email" class="w-full border p-3 mb-1 rounded">
-    <p class="text-xs text-gray-500 mb-3">請使用註冊時填寫的 Email 登入</p>
+    <p id="authEmailHint" class="text-xs text-gray-500 mb-3">請使用註冊時填寫的 Email 登入</p>
     <label class="block text-sm font-bold mb-1">密碼</label>
     <div class="relative mb-4">
       <input id="authPass" type="password" placeholder="請輸入密碼" class="w-full border p-3 rounded pr-10" onkeypress="if(event.key==='Enter')doAuth()">
@@ -483,6 +483,8 @@ async function submitVerify() {
 function openAuth(mode) {
   authMode = mode;
   document.getElementById('authTitle').textContent = mode === 'login' ? t('auth_login_title') : t('auth_register_title');
+  const hint = document.getElementById('authEmailHint');
+  if (hint) hint.textContent = mode === 'login' ? '請使用註冊時填寫的 Email 登入' : '請輸入有效的 Email，註冊後需到信箱驗證';
   document.getElementById('authSubmit').textContent = mode === 'login' ? t('login') : t('register');
   document.getElementById('authModal').classList.remove('hidden');
 }
