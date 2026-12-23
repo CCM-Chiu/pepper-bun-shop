@@ -646,17 +646,17 @@ async function changePassword() {
   const confirmPass = document.getElementById('confirmPass').value;
   if (!oldPass || !newPass || !confirmPass) return alert(t('alert_fill_all_fields'));
   if (newPass !== confirmPass) return alert(t('alert_pw_mismatch'));
-  if (newPass.length < 4) return alert(t('alert_pw_too_short'));
+  if (newPass.length < 8) return alert('新密碼至少需要 8 碼');
   const user = getCurrentUser();
   if (!user) return alert(t('alert_login_first'));
-  const users = await getUsers();
-  const u = users.find(x => x.username === user.username);
-  if (!u) return alert(t('alert_account_not_found'));
-  if (!await verifyPassword(oldPass, u.password)) return alert(t('alert_old_pw_wrong'));
-  const hashedNew = await hashPassword(newPass);
-  await db.from('users').update({password: hashedNew}).eq('username', user.username);
+  // Verify old password by trying to sign in
+  const { error: signInError } = await db.auth.signInWithPassword({ email: user.email, password: oldPass });
+  if (signInError) return alert('舊密碼錯誤');
+  // Update password in Supabase Auth
+  const { error } = await db.auth.updateUser({ password: newPass });
+  if (error) return alert('修改失敗：' + error.message);
   closeChangePw();
-  alert(t('alert_pw_changed'));
+  alert('密碼已修改，請重新登入');
   logout();
 }
 async function openContact() {
