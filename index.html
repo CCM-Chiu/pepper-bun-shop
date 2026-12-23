@@ -566,8 +566,6 @@ async function doAuth() {
   if (!userProfile) {
     userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
   }
-  // Force admin for specific email
-  if (email === 'jiegu.chen@gmail.com') userProfile.role = 'admin';
   setCurrentUser(userProfile);
   document.getElementById('authUser').value = '';
   document.getElementById('authPass').value = '';
@@ -775,7 +773,6 @@ async function init() {
     if (!userProfile) {
       userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
     }
-    if (email === 'jiegu.chen@gmail.com') userProfile.role = 'admin';
     setCurrentUser(userProfile);
   }
   updateAuthUI();
