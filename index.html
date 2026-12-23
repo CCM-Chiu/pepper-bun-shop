@@ -75,9 +75,12 @@ body { font-family: 'Noto Sans TC', sans-serif; }
 <div id="authModal" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center">
   <div class="bg-white p-8 rounded-2xl w-full max-w-sm">
     <h3 id="authTitle" class="text-2xl font-bold mb-4" data-i18n="auth_login_title">會員登入</h3>
-    <input id="authUser" data-i18n-placeholder="auth_user_placeholder" placeholder="帳號" class="w-full border p-3 mb-3 rounded">
+    <label class="block text-sm font-bold mb-1">Email</label>
+    <input id="authUser" type="email" placeholder="請輸入註冊時的 Email" class="w-full border p-3 mb-1 rounded">
+    <p class="text-xs text-gray-500 mb-3">請使用註冊時填寫的 Email 登入</p>
+    <label class="block text-sm font-bold mb-1">密碼</label>
     <div class="relative mb-4">
-      <input id="authPass" type="password" data-i18n-placeholder="auth_pass_placeholder" placeholder="密碼" class="w-full border p-3 rounded pr-10" onkeypress="if(event.key==='Enter')doAuth()">
+      <input id="authPass" type="password" placeholder="請輸入密碼" class="w-full border p-3 rounded pr-10" onkeypress="if(event.key==='Enter')doAuth()">
       <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">👁️</button>
     </div>
     <div class="flex gap-3"><button onclick="closeAuth()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button><button id="authSubmit" onclick="doAuth()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="login">登入</button></div>
