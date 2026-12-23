@@ -734,7 +734,22 @@ async function renderPromotions() {
     </div>
   ` : '').join('');
 }
-async function init() { applyI18n(); PRODUCTS = await getProducts(); renderProducts(); renderPromotions(); await loadCombos(); updateCartUI(); updateAuthUI(); }
+async function init() {
+  applyI18n();
+  PRODUCTS = await getProducts();
+  renderProducts();
+  renderPromotions();
+  await loadCombos();
+  updateCartUI();
+  // Restore Supabase session
+  const { data: { session } } = await db.auth.getSession();
+  if (session) {
+    const email = session.user.email;
+    let { data: userProfile } = await db.from('users').select('*').eq('email', email).single();
+    if (userProfile) setCurrentUser(userProfile);
+  }
+  updateAuthUI();
+}
 function productCard(p) {
   return `
     <div class="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
