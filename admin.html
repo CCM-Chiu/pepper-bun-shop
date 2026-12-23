@@ -1107,7 +1107,7 @@ async function toggleField(id) {
   const input = document.getElementById(id);
   if (input) input.type = input.type === 'password' ? 'text' : 'password';
 }
-function checkAuth() {
+async function checkAuth() {
   const { data: { session } } = await db.auth.getSession();
   if (session) {
     const email = session.user.email;
