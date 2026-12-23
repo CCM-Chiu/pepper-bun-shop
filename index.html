@@ -615,7 +615,8 @@ async function doAuth() {
       username: email,
       email: email,
       role: 'member',
-      name: email.split('@')[0]
+      name: email.split('@')[0],
+      password: 'supabase_auth'
     });
     const { data } = await db.from('users').select('*').eq('email', email).maybeSingle();
     userProfile = data;
