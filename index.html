@@ -112,6 +112,13 @@ body { font-family: 'Noto Sans TC', sans-serif; }
       <label class="block text-sm font-bold mb-1" data-i18n="address_label">地址</label>
       <input id="profileAddress" class="border p-2 rounded w-full">
     </div>
+    <div id="profileVerifiedBadge" class="hidden mb-4 text-green-600 font-bold text-sm" data-i18n="badge_verified">✅ 已驗證</div>
+    <div id="profileVerifyBlock" class="hidden mb-4 bg-red-50 border border-red-200 p-3 rounded">
+      <p class="font-bold text-red-700 text-sm mb-1" data-i18n="profile_verify_title">⚠️ 帳號尚未完成 Email 驗證</p>
+      <p class="text-xs text-gray-600 mb-2" data-i18n="profile_verify_desc">請設定密碼以啟用驗證信寄送，完成驗證後才能下單結帳</p>
+      <input id="profileVerifyPass" type="password" data-i18n-placeholder="profile_verify_new_pass_placeholder" placeholder="設定密碼（至少8碼）" class="w-full border p-2 rounded mb-2 text-sm">
+      <button onclick="sendVerificationEmail()" class="w-full bg-red-600 text-white py-2 rounded font-bold text-sm" data-i18n="profile_verify_btn">設定密碼並寄送驗證信</button>
+    </div>
     <div class="flex gap-3">
       <button onclick="closeProfile()" class="flex-1 border py-2 rounded" data-i18n="cancel">取消</button>
       <button onclick="saveProfile()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold" data-i18n="save_btn">儲存</button>
@@ -263,6 +270,14 @@ const I18N = {
     alert_message_sent: '訊息已發送！', alert_send_failed_prefix: '發送失敗：', alert_profile_updated: '個人資料已更新',
     alert_lookup_failed: '查詢失敗', alert_enter_lookup_key: '請輸入訂單編號、電話或 Email',
     alert_login_required_order: '請先登入才能下單', alert_fill_checkout_fields: '請填寫姓名、電話、Email與地址',
+    alert_verify_required_checkout: '您的帳號尚未完成 Email 驗證，請先至「個人資料」完成驗證後才能結帳',
+    alert_verify_mail_sent: '驗證信已寄出，請至信箱點擊連結完成驗證',
+    alert_email_verified_success: 'Email 驗證成功！',
+    profile_verify_title: '⚠️ 帳號尚未完成 Email 驗證',
+    profile_verify_desc: '請設定密碼以啟用驗證信寄送，完成驗證後才能下單結帳',
+    profile_verify_new_pass_placeholder: '設定密碼（至少8碼）',
+    profile_verify_btn: '設定密碼並寄送驗證信',
+    badge_verified: '✅ 已驗證',
     alert_choose_payment: '請選擇結帳方式', alert_order_failed_prefix: '訂單送出失敗：',
   },
   cn: {
@@ -303,6 +318,14 @@ const I18N = {
     alert_message_sent: '消息已发送！', alert_send_failed_prefix: '发送失败：', alert_profile_updated: '个人资料已更新',
     alert_lookup_failed: '查询失败', alert_enter_lookup_key: '请输入订单编号、电话或 Email',
     alert_login_required_order: '请先登录才能下单', alert_fill_checkout_fields: '请填写姓名、电话、Email与地址',
+    alert_verify_required_checkout: '您的账号尚未完成 Email 验证，请先至「个人资料」完成验证后才能结账',
+    alert_verify_mail_sent: '验证信已寄出，请至信箱点击链接完成验证',
+    alert_email_verified_success: 'Email 验证成功！',
+    profile_verify_title: '⚠️ 账号尚未完成 Email 验证',
+    profile_verify_desc: '请设定密码以启用验证信寄送，完成验证后才能下单结账',
+    profile_verify_new_pass_placeholder: '设定密码（至少8码）',
+    profile_verify_btn: '设定密码并寄送验证信',
+    badge_verified: '✅ 已验证',
     alert_choose_payment: '请选择结账方式', alert_order_failed_prefix: '订单提交失败：',
   },
   en: {
@@ -343,6 +366,14 @@ const I18N = {
     alert_message_sent: 'Message sent!', alert_send_failed_prefix: 'Failed to send: ', alert_profile_updated: 'Profile updated',
     alert_lookup_failed: 'Lookup failed', alert_enter_lookup_key: 'Please enter an order number, phone number or email',
     alert_login_required_order: 'Please log in before placing an order', alert_fill_checkout_fields: 'Please fill in name, phone, email and address',
+    alert_verify_required_checkout: 'Your account has not completed email verification. Please verify in "My Profile" before checking out',
+    alert_verify_mail_sent: 'Verification email sent. Please click the link in your inbox to complete verification',
+    alert_email_verified_success: 'Email verified successfully!',
+    profile_verify_title: '⚠️ Email not yet verified',
+    profile_verify_desc: 'Please set a password to enable sending a verification email. You can check out once verified',
+    profile_verify_new_pass_placeholder: 'Set a password (min 8 characters)',
+    profile_verify_btn: 'Set password & send verification email',
+    badge_verified: '✅ Verified',
     alert_choose_payment: 'Please choose a payment method', alert_order_failed_prefix: 'Order submission failed: ',
   },
   vi: {
@@ -383,6 +414,14 @@ const I18N = {
     alert_message_sent: 'Tin nhắn đã được gửi!', alert_send_failed_prefix: 'Gửi thất bại: ', alert_profile_updated: 'Hồ sơ đã được cập nhật',
     alert_lookup_failed: 'Tra cứu thất bại', alert_enter_lookup_key: 'Vui lòng nhập mã đơn hàng, số điện thoại hoặc email',
     alert_login_required_order: 'Vui lòng đăng nhập trước khi đặt hàng', alert_fill_checkout_fields: 'Vui lòng điền họ tên, số điện thoại, email và địa chỉ',
+    alert_verify_required_checkout: 'Tài khoản của bạn chưa xác minh Email. Vui lòng xác minh trong "Hồ sơ cá nhân" trước khi thanh toán',
+    alert_verify_mail_sent: 'Email xác minh đã được gửi. Vui lòng nhấp vào liên kết trong hộp thư để hoàn tất xác minh',
+    alert_email_verified_success: 'Xác minh Email thành công!',
+    profile_verify_title: '⚠️ Email chưa được xác minh',
+    profile_verify_desc: 'Vui lòng đặt mật khẩu để gửi email xác minh. Sau khi xác minh bạn mới có thể thanh toán',
+    profile_verify_new_pass_placeholder: 'Đặt mật khẩu (ít nhất 8 ký tự)',
+    profile_verify_btn: 'Đặt mật khẩu & gửi email xác minh',
+    badge_verified: '✅ Đã xác minh',
     alert_choose_payment: 'Vui lòng chọn phương thức thanh toán', alert_order_failed_prefix: 'Gửi đơn hàng thất bại: ',
   },
 };
@@ -525,14 +564,18 @@ async function doAuth() {
       options: { emailRedirectTo: window.location.origin }
     });
     if (error) return alert('註冊失敗：' + error.message);
-    // Create corresponding record in users table
-    await db.from('users').insert({
-      username: email,
-      email: email,
-      role: 'member',
-      name: email.split('@')[0],
-      verified: false
-    });
+    // Create corresponding record in users table, unless one already exists for this email
+    // (e.g. an old member row from before Supabase Auth — don't overwrite their existing name/role/points).
+    const { data: existingRow } = await db.from('users').select('id').eq('email', email).maybeSingle();
+    if (!existingRow) {
+      await db.from('users').insert({
+        username: email,
+        email: email,
+        role: 'member',
+        name: email.split('@')[0],
+        verified: false
+      });
+    }
     alert('註冊成功！請到信箱點擊驗證連結後再登入。');
     closeAuth();
     return;
@@ -542,15 +585,26 @@ async function doAuth() {
   const { data, error } = await db.auth.signInWithPassword({ email, password });
   if (error) {
     document.getElementById('authPass').value = '';
+    // If this email already belongs to a member row but has no working Supabase Auth login
+    // (e.g. an old pre-migration account), guide them to set a password and verify instead
+    // of just showing a generic failure.
+    const { data: oldMember } = await db.from('users').select('id').eq('email', email).maybeSingle();
+    if (oldMember && confirm('登入失敗，偵測到您是舊會員尚未設定新密碼。是否要用剛才輸入的密碼設定帳號並寄送驗證信？')) {
+      const { error: suErr } = await db.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+      if (suErr) return alert('設定失敗：' + suErr.message);
+      alert(t('alert_verify_mail_sent'));
+      return;
+    }
     return alert('登入失敗：' + error.message);
   }
   // Fetch user profile by email or username
   let userProfile = null;
+  let fromDb = false;
   const { data: byEmail } = await db.from('users').select('*').eq('email', email).maybeSingle();
-  if (byEmail) userProfile = byEmail;
+  if (byEmail) { userProfile = byEmail; fromDb = true; }
   if (!userProfile) {
     const { data: byUsername } = await db.from('users').select('*').eq('username', email).maybeSingle();
-    if (byUsername) userProfile = byUsername;
+    if (byUsername) { userProfile = byUsername; fromDb = true; }
   }
   if (!userProfile) {
     // Create new profile
@@ -562,9 +616,16 @@ async function doAuth() {
     });
     const { data } = await db.from('users').select('*').eq('email', email).maybeSingle();
     userProfile = data;
+    fromDb = !!data;
   }
   if (!userProfile) {
     userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
+  }
+  // If Supabase Auth confirms the email is verified but our own users row hasn't caught up yet, sync it now.
+  if (fromDb && data.user && data.user.email_confirmed_at && !userProfile.verified) {
+    await db.from('users').update({ verified: true }).eq('email', email);
+    userProfile.verified = true;
+    alert(t('alert_email_verified_success'));
   }
   setCurrentUser(userProfile);
   document.getElementById('authUser').value = '';
@@ -649,8 +710,22 @@ async function openProfile() {
     document.getElementById('profilePoints').textContent = (user.points || 0) + ' 點';
     document.getElementById('profileAddress').value = user.address || '';
     setCurrentUser(user);
+    document.getElementById('profileVerifiedBadge').classList.toggle('hidden', !user.verified);
+    document.getElementById('profileVerifyBlock').classList.toggle('hidden', !!user.verified);
+    document.getElementById('profileVerifyPass').value = '';
   }
   document.getElementById('profileModal').classList.remove('hidden');
+}
+// Lets a member (new unverified signup, or an old member without a working Supabase Auth account)
+// set/reset a password and (re)send the Supabase email-confirmation link, without creating a duplicate users row.
+async function sendVerificationEmail() {
+  const user = getCurrentUser();
+  if (!user || !user.email) return;
+  const pass = document.getElementById('profileVerifyPass').value;
+  if (!pass || pass.length < 8) return alert('密碼至少需要 8 碼');
+  const { error } = await db.auth.signUp({ email: user.email, password: pass, options: { emailRedirectTo: window.location.origin } });
+  if (error) return alert('設定失敗：' + error.message);
+  alert(t('alert_verify_mail_sent'));
 }
 function closeProfile() { document.getElementById('profileModal').classList.add('hidden'); }
 async function saveProfile() {
@@ -766,14 +841,22 @@ async function init() {
   if (session) {
     const email = session.user.email;
     let userProfile = null;
+    let fromDb = false;
     const { data: byEmail } = await db.from('users').select('*').eq('email', email).maybeSingle();
-    if (byEmail) userProfile = byEmail;
+    if (byEmail) { userProfile = byEmail; fromDb = true; }
     if (!userProfile) {
       const { data: byUsername } = await db.from('users').select('*').eq('username', email).maybeSingle();
-      if (byUsername) userProfile = byUsername;
+      if (byUsername) { userProfile = byUsername; fromDb = true; }
     }
     if (!userProfile) {
       userProfile = { username: email, email: email, name: email.split('@')[0], role: 'member' };
+    }
+    // If Supabase Auth confirms the email is verified but our own users row hasn't caught up yet
+    // (e.g. the member just clicked the confirmation link and landed back here), sync it now.
+    if (fromDb && session.user.email_confirmed_at && !userProfile.verified) {
+      await db.from('users').update({ verified: true }).eq('email', email);
+      userProfile.verified = true;
+      alert(t('alert_email_verified_success'));
     }
     setCurrentUser(userProfile);
   }
@@ -918,19 +1001,20 @@ function showPaymentQR() {
 async function openCheckout() {
   if (!getCurrentUser()) { document.getElementById('cartSidebar').classList.add('translate-x-full'); document.getElementById('overlay').classList.add('hidden'); alert(t('alert_login_required_order')); openAuth('login'); return; }
   if (!cart.length) return alert(t('cart_empty'));
+  const current = getCurrentUser();
+  // Fetch latest profile from database (so a just-verified account isn't blocked by a stale local cache)
+  const { data: user } = await db.from('users').select('*').eq('username', current.username).single();
+  if (user) setCurrentUser(user);
+  if (!(user || current).verified && (user || current).role !== 'admin') { alert(t('alert_verify_required_checkout')); openProfile(); return; }
   // Load payment methods (account info / QR code are not shown yet at this step)
   const { data: payments } = await db.from('payment_methods').select('*').eq('hidden', false).order('sort_order');
   window.paymentMethods = payments || [];
   document.getElementById('paymentMethod').innerHTML = window.paymentMethods.map(p => `<option value="${p.code}">${p.name}</option>`).join('');
-  const current = getCurrentUser();
-  // Fetch latest profile from database
-  const { data: user } = await db.from('users').select('*').eq('username', current.username).single();
   if (user) {
     document.getElementById('custName').value = user.name || '';
     document.getElementById('custPhone').value = user.phone || '';
     document.getElementById('custEmail').value = user.email || '';
     document.getElementById('custAddress').value = user.address || '';
-    setCurrentUser(user);
   }
   document.getElementById('checkoutModal').classList.remove('hidden');
 }
