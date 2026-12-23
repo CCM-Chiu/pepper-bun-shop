@@ -1918,7 +1918,16 @@ async function changePassword(id) {
   const p2 = document.getElementById('editPass2').value;
   if (!p1 && !p2) return alert('請輸入新密碼');
   if (p1 !== p2) return alert('兩次密碼不一致');
-  if (p1.length < 4) return alert('密碼長度至少 4 碼');
+  if (p1.length < 8) return alert('密碼長度至少 8 碼');
+  // Get the user being edited
+  const { data: targetUser } = await db.from('users').select('email').eq('id', id).single();
+  const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+  // If changing own password, use Supabase Auth
+  if (targetUser && targetUser.email === currentUser.email) {
+    const { error } = await db.auth.updateUser({ password: p1 });
+    if (error) return alert('修改失敗：' + error.message);
+  }
+  // Also update the users table for consistency
   const hashed = await dcodeIO.bcrypt.hash(p1, 10);
   await db.from('users').update({password: hashed}).eq('id', id);
   alert('密碼已變更');
