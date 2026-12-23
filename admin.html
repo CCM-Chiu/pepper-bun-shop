@@ -1103,7 +1103,11 @@ async function delCombo(id) {
   await db.from('combos').delete().eq('id', id);
   renderCombos();
 }
-async function checkAuth() {
+async function toggleField(id) {
+  const input = document.getElementById(id);
+  if (input) input.type = input.type === 'password' ? 'text' : 'password';
+}
+function checkAuth() {
   const { data: { session } } = await db.auth.getSession();
   if (session) {
     const email = session.user.email;
@@ -1889,8 +1893,20 @@ async function viewUser(id) {
     <div class="border-t pt-4">
       <h4 class="font-bold mb-2">變更密碼</h4>
       <div class="grid md:grid-cols-2 gap-4 mb-2">
-        <div><label class="block text-sm font-bold mb-1">新密碼</label><input id="editPass1" type="password" class="border p-2 rounded w-full"></div>
-        <div><label class="block text-sm font-bold mb-1">確認新密碼</label><input id="editPass2" type="password" class="border p-2 rounded w-full"></div>
+        <div>
+          <label class="block text-sm font-bold mb-1">新密碼</label>
+          <div class="relative">
+            <input id="editPass1" type="password" class="border p-2 rounded w-full pr-10">
+            <button type="button" onclick="toggleField('editPass1')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">👁️</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-1">確認新密碼</label>
+          <div class="relative">
+            <input id="editPass2" type="password" class="border p-2 rounded w-full pr-10">
+            <button type="button" onclick="toggleField('editPass2')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">👁️</button>
+          </div>
+        </div>
       </div>
       <button onclick="changePassword(${u.id})" class="bg-blue-600 text-white px-4 py-2 rounded">變更密碼</button>
       <p class="text-xs text-gray-500 mt-1">不需變更密碼請留空</p>
