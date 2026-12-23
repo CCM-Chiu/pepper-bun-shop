@@ -503,56 +503,56 @@ function clearLoginAttempts(username) {
   localStorage.setItem('loginAttempts', JSON.stringify(data));
 }
 async function doAuth() {
-  const username = document.getElementById('authUser').value.trim();
+  const email = document.getElementById('authUser').value.trim().toLowerCase();
   const password = document.getElementById('authPass').value;
-  if (!username || !password) return alert(t('alert_fill_user_pass'));
-  const users = await getUsers();
+  if (!email || !password) return alert(t('alert_fill_user_pass') || '請填寫 Email 與密碼');
+  if (!email.includes('@')) return alert('請輸入有效的 Email');
+
   if (authMode === 'register') {
-    if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) return alert(t('alert_account_exists'));
-    const verifyCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const hashedPw = await hashPassword(password);
-    const { error } = await db.from('users').insert({username, password: hashedPw, role:'member', name:username, verified: false, verify_code: verifyCode});
-    if (error) return alert(t('alert_register_failed_prefix') + error.message);
-    document.getElementById('verifyCodeDisplay').textContent = verifyCode;
-    document.getElementById('verifyInput').value = '';
-    document.getElementById('verifyInput').dataset.username = username;
-    document.getElementById('verifyInput').dataset.code = verifyCode;
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: window.location.origin }
+    });
+    if (error) return alert('註冊失敗：' + error.message);
+    // Create corresponding record in users table
+    await db.from('users').insert({
+      username: email,
+      email: email,
+      role: 'member',
+      name: email.split('@')[0],
+      verified: false
+    });
+    alert('註冊成功！請到信箱點擊驗證連結後再登入。');
     closeAuth();
-    document.getElementById('verifyModal').classList.remove('hidden');
     return;
   }
-  // Check lockout
-  const loginKey = username.toLowerCase();
-  const attempts = getLoginAttempts(loginKey);
-  if (attempts.lockUntil && Date.now() < attempts.lockUntil) {
-    const mins = Math.ceil((attempts.lockUntil - Date.now()) / 60000);
-    document.getElementById('authPass').value = ''; return alert(t('alert_locked'));
-  }
-  const user = users.find(u => u.username.toLowerCase() === loginKey);
-  const userMatch = (user && await verifyPassword(password, user.password)) ? user : null;
-  if (userMatch && !userMatch.verified) {
+
+  // Login
+  const { data, error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
     document.getElementById('authPass').value = '';
-    return alert(t('alert_not_verified'));
+    return alert('登入失敗：' + error.message);
   }
-  if (!userMatch) {
-    attempts.count = (attempts.count || 0) + 1;
-    if (attempts.count >= 5) {
-      attempts.lockUntil = Date.now() + 10 * 60 * 1000;
-      attempts.count = 0;
-      setLoginAttempts(loginKey, attempts);
-      document.getElementById('authPass').value = ''; return alert(t('alert_locked'));
-    }
-    setLoginAttempts(loginKey, attempts);
-    document.getElementById('authPass').value = ''; return alert(t('alert_wrong_credentials_prefix') + (5 - attempts.count) + t('alert_wrong_credentials_suffix'));
+  // Fetch or create user profile
+  let { data: userProfile } = await db.from('users').select('*').eq('email', email).single();
+  if (!userProfile) {
+    await db.from('users').insert({
+      username: email,
+      email: email,
+      role: 'member',
+      name: email.split('@')[0]
+    });
+    const res = await db.from('users').select('*').eq('email', email).single();
+    userProfile = res.data;
   }
-  clearLoginAttempts(loginKey);
-  setCurrentUser(user);
+  setCurrentUser(userProfile);
   document.getElementById('authUser').value = '';
   document.getElementById('authPass').value = '';
   closeAuth();
   updateAuthUI();
 }
-function logout() { localStorage.removeItem('currentUser'); updateAuthUI(); }
+async function logout() { await db.auth.signOut(); localStorage.removeItem('currentUser'); updateAuthUI(); }
 function openChangePw() { document.getElementById('changePwModal').classList.remove('hidden'); }
 function closeChangePw() { document.getElementById('changePwModal').classList.add('hidden'); }
 async function changePassword() {
